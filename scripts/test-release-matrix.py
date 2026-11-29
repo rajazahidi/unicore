@@ -697,7 +697,7 @@ grep -q '^UNICORE_TASKBAR_STYLE=floating$' /data/home/.config/unicore/personaliz
 grep -q '^UNICORE_KB_LAYOUT=my$' /data/home/.config/unicore/personalize.conf
 grep -q '^UNICORE_NATURAL_SCROLL=no$' /data/home/.config/unicore/personalize.conf
 grep -q 'gtk-application-prefer-dark-theme=0' /home/unicore/.config/gtk-3.0/settings.ini
-grep -q 'gtk-icon-theme-name=Papirus-Light' /home/unicore/.config/gtk-3.0/settings.ini
+grep -q 'gtk-icon-theme-name=Unicore-Icons-Light' /home/unicore/.config/gtk-3.0/settings.ini
 grep -qE '<name>UniCore-(Daylight|Light)</name>' /home/unicore/.config/labwc/rc.xml
 grep -q '<naturalScroll>no</naturalScroll>' /home/unicore/.config/labwc/rc.xml
 grep -q '<pointerSpeed>0.3</pointerSpeed>' /home/unicore/.config/labwc/rc.xml
@@ -947,7 +947,7 @@ test -s /tmp/v150_region.png
 test -s /tmp/v160_vpn.png
 test -s /tmp/v160_equalizer.png
 
-echo "Packaging 28 screenshots to virtio transfer block (/dev/vda)..."
+echo "Packaging 29 screenshots to virtio transfer block (/dev/vda)..."
 [ -b /dev/vda ] || modprobe virtio_blk >/dev/null 2>&1 || true
 sleep 0.2
 test -b /dev/vda || { echo "ERROR: /dev/vda screenshot transfer disk missing!"; ls -la /dev/vd* || true; exit 1; }
@@ -1047,7 +1047,7 @@ printf '\n===GATE1_OK===\n'
             missing = sorted(set(shot_map.keys()) - extracted)
             if missing:
                 raise RuntimeError(f"Missing screenshots in /dev/vda tar archive: {missing}")
-            print(f"    [PASS] Gate 1 passed! 28 Screenshots extracted via virtio tar in {dest_dir}")
+            print(f"    [PASS] Gate 1 passed! 29 Screenshots extracted via virtio tar in {dest_dir}")
         finally:
             h.close()
 
