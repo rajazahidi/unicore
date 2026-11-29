@@ -64,28 +64,6 @@ static inline float sdf_round_box(float x, float y, float cx, float cy, float hx
     return outside + inside - r;
 }
 
-/* Distance to a pointed leaf petal oriented along angle theta from (ox, oy) */
-static float sdf_leaf(float x, float y, float ox, float oy, float angle, float len, float wid) {
-    float dx = x - ox;
-    float dy = y - oy;
-    float ca = cosf(angle);
-    float sa = sinf(angle);
-    /* Local coordinates: lx along leaf axis (0..len), ly perpendicular */
-    float lx = dx * ca + dy * sa;
-    float ly = -dx * sa + dy * ca;
-    if (lx < -3.0f || lx > len + 3.0f) {
-        float clx = clampf(lx, 0.0f, len);
-        return sqrtf((lx - clx) * (lx - clx) + ly * ly);
-    }
-    float t = clampf(lx / len, 0.0f, 1.0f);
-    /* Pointed botanical leaf profile: widest around t = 0.38, tapered tip at t = 1 */
-    float half_w = wid * sinf(powf(t, 0.78f) * (float)M_PI);
-    float dy_edge = fabsf(ly) - half_w;
-    if (lx < 0.0f) return sqrtf(lx * lx + ly * ly);
-    if (lx > len) return sqrtf((lx - len) * (lx - len) + ly * ly);
-    return dy_edge;
-}
-
 /* Distance to a line segment (for the curved emerald stem) */
 static float sdf_segment(float x, float y, float ax, float ay, float bx, float by, float rad) {
     float pax = x - ax, pay = y - ay;
@@ -632,7 +610,6 @@ int main(int argc, char **argv) {
     int text_y = (int)(emblem_cy + 88.0f * scale);
 
     int emblem_y0 = (int)(emblem_cy - 175.0f * scale);
-    int emblem_y1 = (int)(emblem_cy + 175.0f * scale);
     int bar_y0 = (int)(bar_cy - bar_h * 0.5f - 12.0f);
     int bar_y1 = (int)(bar_cy + bar_h * 0.5f + 12.0f);
 
