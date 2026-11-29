@@ -683,6 +683,7 @@ static int find_screensaver_idx(const char *id) {
 }
 
 static void draw_clock_overlay(cairo_t *cr, int w, int h, double t) {
+    (void)w;
     time_t now = time(NULL);
     struct tm tm_now;
     localtime_r(&now, &tm_now);
