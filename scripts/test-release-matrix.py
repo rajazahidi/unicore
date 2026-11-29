@@ -259,7 +259,7 @@ command -v tlp
 command -v swaylock
 /usr/libexec/unicore-secureboot status | grep -q '^mok_cert=1$'
 /usr/libexec/unicore-secureboot status | grep -q '^shim_bundled=1$'
-/usr/libexec/unicore-browser-mgr status | grep -q '^default_browser=epiphany$'
+/usr/libexec/unicore-browser-mgr status | grep -q '^default_browser=chromium$'
 /usr/libexec/unicore-flatpak status | grep -q '^installed=1$'
 /usr/libexec/unicore-proton status | grep -q '^dir=/data/gaming/proton-ge$'
 /usr/libexec/unicore-ai status | grep -q '^provider=ollama$'
