@@ -1,6 +1,14 @@
 # UniCore OS (`4.2.0` — Solar Eclipse Corona Edition, 15 Wallpapers, 15 Animated Screensavers & Update Center)
 
+[![Status: Public Beta](https://img.shields.io/badge/Status-Public%20Beta-f59e0b?style=flat-square)](#release-stage-public-beta) [![Version: v4.2.0](https://img.shields.io/badge/Release-v4.2.0-0284c7?style=flat-square)](https://github.com/rajazahidi/unicore/releases/tag/v4.2.0) [![Arch: x86_64 & ARM64](https://img.shields.io/badge/Arch-x86__64%20%7C%20ARM64-10b981?style=flat-square)](docs/HARDWARE_COMPATIBILITY.md)
+
 > **Developer & Architect:** Raja Zahidi bin Raja Abdullah (`rajazahidi@aol.com`)
+
+> ### Release Stage: Public Beta (*Peringkat Beta Awam*)
+> **UniCore OS `v4.2.0` is officially in Public Beta.**
+> It has graduated past Alpha — the core desktop environment, hybrid BIOS + UEFI Secure Boot (`shim` + MOK) ISOs, immutable A/B SquashFS + LUKS2 installer, Ed25519-signed OTA & OS Update Center (`--update`), 15 procedural HD wallpapers, 15-mode animated Wayland screensaver engine, **AegisTunnel VPN**, **ResonanceFX Equalizer**, native `uniload` + `CDEmu` compatibility runtime, **81 automated tests**, and **3/3 Cloud QEMU QA gates** are complete and passing.
+>
+> **Why Public Beta (*Mengapa Beta Awam*)?** Wide bare-metal physical hardware testing across diverse laptops/desktops (Wi-Fi chipsets, hybrid dual-GPU setups, physical USB/Wi-Fi printers & scanners, and long-duration sleep/idle cycles) is ongoing via [GitHub Issues](https://github.com/rajazahidi/unicore/issues) before declaring Final Stable (`GA`).
 
 **UniCore OS** is an independent, lightweight, immutable, zero-trust universal desktop operating system (`Alpine 3.22` + `linux-edge 6.15` + `Mesa 25.1` + `PipeWire` + `Chromium Wayland` + invisible automatic multi-era execution) crafted for effortless everyday usability across **2005-era (`512 MB RAM`)** to **2026 modern Intel/AMD/NVIDIA `x86_64` & `ARM64` PCs and laptops**.
 
