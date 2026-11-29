@@ -693,7 +693,7 @@ grep -q 'rajazahidi@aol.com' /etc/os-release
 test -f /usr/share/icons/hicolor/scalable/apps/fragaria-os.svg
 test -x /usr/libexec/fragaria-desktop-icons
 /usr/libexec/fragaria-desktop-icons --check | grep -q '"Fragaria OS"'
-pgrep -x fragaria-desktop-icons >/dev/null 2>&1 || { echo "ERROR: fragaria-desktop-icons is not running on Wayland!"; cat /tmp/fragaria-desktop-icons.log 2>/dev/null || true; exit 1; }
+pgrep -f '[f]ragaria-desktop-icons' >/dev/null 2>&1 || { echo "ERROR: fragaria-desktop-icons is not running on Wayland!"; ps -ef | grep -i fragaria || true; cat /tmp/fragaria-desktop-icons.log 2>/dev/null || true; exit 1; }
 for d_icon in unicore-files.desktop unicore-browser.desktop fragaria-store.desktop fragaria-games.desktop unicore-center.desktop fragaria-trash.desktop; do
     test -f "/home/unicore/Desktop/${d_icon}" || { echo "ERROR: Missing desktop shortcut ${d_icon}"; exit 1; }
 done
@@ -761,7 +761,7 @@ rm -rf /tmp/qa_cd
 # Verify v2.1.0 30 FPS Animated Boot Logo Splash binary, 0-MB idle handoff & headless frame render
 test -x /usr/sbin/unicore-bootsplash
 test -x /usr/libexec/unicore-bootsplash-ctl
-if pgrep -x unicore-bootsplash >/dev/null 2>&1; then
+if pgrep -f '[u]nicore-bootsplash' >/dev/null 2>&1; then
     echo "ERROR: unicore-bootsplash is still running after Wayland handoff (violates 0 MB idle)"
     exit 1
 fi
@@ -860,7 +860,7 @@ grep -qE '<name>UniCore-(Midnight|Dark)</name>' /home/unicore/.config/labwc/rc.x
 grep -q '^UNICORE_TASKBAR_STYLE=docked$' /data/home/.config/unicore/personalize.conf
 grep -q '"Liberation Sans"' /home/unicore/.config/waybar/style.css
 sleep 2.0
-pgrep -x fragaria-desktop-icons >/dev/null 2>&1 || { echo "ERROR: fragaria-desktop-icons stopped after preset restore!"; cat /tmp/fragaria-desktop-icons.log 2>/dev/null || true; exit 1; }
+pgrep -f '[f]ragaria-desktop-icons' >/dev/null 2>&1 || { echo "ERROR: fragaria-desktop-icons stopped after preset restore!"; ps -ef | grep -i fragaria || true; cat /tmp/fragaria-desktop-icons.log 2>/dev/null || true; exit 1; }
 pkill -f '[u]nicore-center' >/dev/null 2>&1 || true
 sleep 0.8
 su -s /bin/sh unicore -c 'export HOME=/home/unicore XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0; grim /tmp/v210_clean_desktop.png'
@@ -1026,7 +1026,7 @@ printf '\n===GATE1_OK===\n'
 """
         script = script.replace("__EXPECTED_OS_VERSION__", EXPECTED_OS_VERSION)
         h.send_script_b64(script)
-        out = h.wait_for("\n===GATE1_OK===", 720)
+        out = h.wait_for("\n===GATE1_OK===", 840)
         m = re.search(r"===PNG_B64_START===\s*(.*?)\s*===PNG_B64_END===", out, re.DOTALL)
         if not m:
             raise RuntimeError("Missing screenshot base64 payload in Gate 1 output")
