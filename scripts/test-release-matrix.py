@@ -692,7 +692,7 @@ if pgrep -x unicore-bootsplash >/dev/null 2>&1; then
     exit 1
 fi
 grep -q 'menu.width.min: 230' /usr/share/themes/UniCore-Midnight/openbox-3/themerc
-/usr/sbin/unicore-bootsplash --render-ppm /tmp/v210_bootsplash.ppm --frame 18 --width 1280 --height 800
+/usr/sbin/unicore-bootsplash --render-ppm /tmp/v210_bootsplash.ppm --frame 26 --width 1280 --height 800
 test -s /tmp/v210_bootsplash.ppm
 python3 - <<'PY_PPM2PNG'
 import struct, zlib
@@ -784,7 +784,7 @@ su -s /bin/sh unicore -c '
 '
 grep -qE '<name>UniCore-(Midnight|Dark)</name>' /home/unicore/.config/labwc/rc.xml
 grep -q '^UNICORE_TASKBAR_STYLE=docked$' /data/home/.config/unicore/personalize.conf
-grep -q '"Carlito"' /home/unicore/.config/waybar/style.css
+grep -q '"Liberation Sans"' /home/unicore/.config/waybar/style.css
 sleep 1.5
 pkill -f '[u]nicore-center' >/dev/null 2>&1 || true
 sleep 0.8
@@ -797,6 +797,13 @@ test -s /tmp/v210_clean_desktop.png
 test -s /tmp/v210_start_dark.png
 test -s /tmp/v210_quick_dark.png
 test -s /tmp/v210_center.png
+# Verify Start Menu & Quick Settings visibly rendered (must differ substantially in PNG byte size from bare desktop!)
+CLEAN_SZ="$(wc -c < /tmp/v210_clean_desktop.png)"
+START_SZ="$(wc -c < /tmp/v210_start_dark.png)"
+QUICK_SZ="$(wc -c < /tmp/v210_quick_dark.png)"
+echo "Visual size check: clean=${CLEAN_SZ}B start=${START_SZ}B quick=${QUICK_SZ}B"
+[ "$((START_SZ - CLEAN_SZ))" -gt 4000 ] || { echo "ERROR: Start Menu did not visibly render over desktop!"; exit 1; }
+[ "$((QUICK_SZ - CLEAN_SZ))" -gt 2000 ] || { echo "ERROR: Quick Settings did not visibly render over desktop!"; exit 1; }
 test -s /tmp/phase20d.png
 test -s /tmp/v020_dev_ai.png
 test -s /tmp/v050_capture.png

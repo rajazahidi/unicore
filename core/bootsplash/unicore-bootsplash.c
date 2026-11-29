@@ -223,9 +223,9 @@ static void draw_spinner_ring(Canvas *c, float cx, float cy, float radius, float
     }
 
     const int kDots = 6;
-    const float kCycle = 2.6f; /* seconds per full orbit */
+    const float kCycle = 2.4f; /* seconds per full orbit */
     for (int i = 0; i < kDots; ++i) {
-        float phase = fmodf(t_sec - (float)i * 0.135f, kCycle);
+        float phase = fmodf(t_sec - (float)i * 0.165f, kCycle);
         if (phase < 0.0f) phase += kCycle;
         float u = phase / kCycle; /* 0..1 */
 
@@ -276,9 +276,9 @@ static void render_full_frame(Canvas *c, float t_sec) {
     draw_wordmark(c, "UNICORE OS", (int)cx, text_y, text_scale, 226, 232, 240);
 
     float spin_cy = (float)c->h * 0.72f;
-    float spin_r = 18.0f * scale;
-    float dot_r = 2.8f * scale;
-    if (dot_r < 2.2f) dot_r = 2.2f;
+    float spin_r = 24.0f * scale;
+    float dot_r = 3.4f * scale;
+    if (dot_r < 2.6f) dot_r = 2.6f;
     draw_spinner_ring(c, cx, spin_cy, spin_r, dot_r, t_sec);
 }
 
@@ -493,9 +493,9 @@ int main(int argc, char **argv) {
     float cx = (float)c.w * 0.5f;
     float emblem_cy = (float)c.h * 0.40f;
     float spin_cy = (float)c.h * 0.72f;
-    float spin_r = 18.0f * scale;
-    float dot_r = 2.8f * scale;
-    if (dot_r < 2.2f) dot_r = 2.2f;
+    float spin_r = 24.0f * scale;
+    float dot_r = 3.4f * scale;
+    if (dot_r < 2.6f) dot_r = 2.6f;
 
     int text_scale = (int)(2.6f * scale + 0.5f);
     if (text_scale < 2) text_scale = 2;

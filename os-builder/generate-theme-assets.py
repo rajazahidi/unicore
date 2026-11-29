@@ -612,11 +612,17 @@ def write_waybar_css(t: dict, out_path: str) -> None:
     sep_border = "rgba(15, 23, 42, 0.18)" if is_light else "rgba(255, 255, 255, 0.16)"
     btn_rad = min(t["btn_radius"], 6)
     css = f"""* {{
-    font-family: "Carlito", "Liberation Sans", "DejaVu Sans", "Font Awesome 6 Free", "Font Awesome 6 Free Solid", "Noto Color Emoji", sans-serif;
+    font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
     font-size: 12px;
     border: none;
     border-radius: 0;
     min-height: 0;
+}}
+
+tooltip,
+tooltip label {{
+    font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
+    font-size: 12px;
 }}
 
 window#waybar {{
@@ -638,6 +644,8 @@ window#waybar {{
 #pulseaudio,
 #battery,
 #custom-quick {{
+    font-family: "Font Awesome 6 Free Solid", "Font Awesome 6 Free", "DejaVu Sans", sans-serif;
+    font-weight: 900;
     background-color: transparent;
     color: {t["fg"]};
     font-size: 15px;
@@ -749,13 +757,14 @@ window#waybar {{
 }}
 
 #clock {{
+    font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
     padding: 2px 10px;
     margin: 4px 2px;
     background-color: transparent;
     border-radius: {btn_rad}px;
     color: {t["fg"]};
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 700;
 }}
 
 #clock:hover {{

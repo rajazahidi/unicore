@@ -6,6 +6,7 @@ GenericName=App & Security Center
 Comment=Run Windows, Android & Native apps and manage compatibility and permissions
 Exec=/usr/bin/unicore-center
 Icon=preferences-system
+StartupWMClass=unicore_center
 Terminal=false
 Categories=System;Settings;
 StartupNotify=true

@@ -388,8 +388,9 @@ mkdir -p \
     "${ROOTFS_DIR}/usr/share/unicore"
 
 cp -a "${SCRIPT_DIR}/overlay/." "${ROOTFS_DIR}/"
-rm -f "${ROOTFS_DIR}"/usr/share/applications/*dosbox*.desktop "${ROOTFS_DIR}"/usr/share/applications/*cups*.desktop
+rm -f "${ROOTFS_DIR}"/usr/share/applications/*dosbox*.desktop "${ROOTFS_DIR}"/usr/share/applications/*cups*.desktop "${ROOTFS_DIR}"/usr/share/applications/xfce4-about.desktop
 ln -snf /etc/xdg/mimeapps.list "${ROOTFS_DIR}/usr/share/applications/mimeapps.list"
+ln -snf unicore-center.desktop "${ROOTFS_DIR}/usr/share/applications/unicore_center.desktop"
 rm -rf \
     "${ROOTFS_DIR}/home/unicore/.config/labwc" \
     "${ROOTFS_DIR}/home/unicore/.config/waybar" \

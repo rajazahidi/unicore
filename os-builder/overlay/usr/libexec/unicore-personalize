@@ -546,8 +546,8 @@ apply_configs() {
             ;;
     esac
 
-    GTK_FONT="Carlito 10"
-    [ "${UNICORE_LARGE_TEXT}" = "yes" ] && GTK_FONT="Carlito 13"
+    GTK_FONT="Liberation Sans 10"
+    [ "${UNICORE_LARGE_TEXT}" = "yes" ] && GTK_FONT="Liberation Sans 13"
 
     cat <<EOF > "${CFG_ROOT}/gtk-3.0/settings.ini"
 [Settings]
