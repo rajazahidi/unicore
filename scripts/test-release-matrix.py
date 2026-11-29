@@ -9,6 +9,7 @@ Verifies the built hybrid ISO across:
 """
 
 import base64
+import codecs
 import glob
 import gzip
 import hashlib
@@ -18,6 +19,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import threading
 import time
@@ -93,23 +95,33 @@ class SerialHarness:
             stderr=subprocess.STDOUT,
             bufsize=0,
         )
-        self.buf = ""
+        self._chunks = []
+        self._decoder = codecs.getincrementaldecoder("utf-8")("replace")
+        self._closed = False
         self.lock = threading.Lock()
         self.reader = threading.Thread(target=self._read_loop, daemon=True)
         self.reader.start()
 
     def _read_loop(self):
+        fd = self.proc.stdout.fileno()
         while True:
-            chunk = self.proc.stdout.read(1)
+            chunk = os.read(fd, 65536)
             if not chunk:
+                tail = self._decoder.decode(b"", final=True)
+                if tail:
+                    with self.lock:
+                        self._chunks.append(tail)
                 break
-            txt = chunk.decode("utf-8", errors="replace")
-            with self.lock:
-                self.buf += txt
+            txt = self._decoder.decode(chunk)
+            if txt:
+                with self.lock:
+                    self._chunks.append(txt)
 
     def get_buf(self):
         with self.lock:
-            return self.buf
+            if len(self._chunks) > 1:
+                self._chunks = ["".join(self._chunks)]
+            return self._chunks[0] if self._chunks else ""
 
     def wait_for(self, marker, timeout_sec):
         deadline = time.time() + timeout_sec
@@ -145,9 +157,13 @@ class SerialHarness:
             time.sleep(0.04)
 
     def close(self):
+        if self._closed:
+            return
+        self._closed = True
         try:
-            self.send_raw("\npoweroff -f || true\n")
-            time.sleep(0.5)
+            if self.proc.poll() is None:
+                self.send_raw("\npoweroff -f || true\n")
+                time.sleep(0.5)
         except Exception:
             pass
         if self.proc.poll() is None:
@@ -188,26 +204,31 @@ def wait_for_shell(harness, timeout_sec):
 
 def gate1_bios_phase20d_and_ed25519():
     print("\n=== GATE 1: Legacy BIOS ISO + Phase 20D Personalization + Light Wayland UI + Ed25519 E2E ===")
-    h = SerialHarness(
-        [
-            "-name", "UniCore-QA-BIOS-20D",
-            "-m", "3072",
-            "-smp", "2",
-            "-cpu", "host" if DEFAULT_ACCEL == "kvm" else "qemu64,+sse4.2,+avx",
-            "-accel", DEFAULT_ACCEL,
-            "-vga", "std",
-            "-cdrom", ISO_PATH,
-            "-boot", "d",
-            "-display", "none",
-            "-serial", "stdio",
-            "-monitor", "none",
-            "-no-reboot",
-        ],
-        "Gate1-BIOS-20D",
-    )
-    try:
-        wait_for_shell(h, 240)
-        script = r"""#!/bin/sh
+    with tempfile.TemporaryDirectory(prefix="unicore_qa_shots_") as tmpdir:
+        shots_img = os.path.join(tmpdir, "qa_shots.img")
+        with open(shots_img, "wb") as sf:
+            sf.truncate(48 * 1024 * 1024)
+        h = SerialHarness(
+            [
+                "-name", "UniCore-QA-BIOS-20D",
+                "-m", "3072",
+                "-smp", "2",
+                "-cpu", "host" if DEFAULT_ACCEL == "kvm" else "qemu64,+sse4.2,+avx",
+                "-accel", DEFAULT_ACCEL,
+                "-vga", "std",
+                "-cdrom", ISO_PATH,
+                "-boot", "d",
+                "-drive", f"file={shots_img},format=raw,if=virtio",
+                "-display", "none",
+                "-serial", "stdio",
+                "-monitor", "none",
+                "-no-reboot",
+            ],
+            "Gate1-BIOS-20D",
+        )
+        try:
+            wait_for_shell(h, 240)
+            script = r"""#!/bin/sh
 set -eu
 
 echo "[1/5] Checking v__EXPECTED_OS_VERSION__ boot mode, wallpapers, Light theme & Phase 23/24/25 tools..."
@@ -908,90 +929,19 @@ test -s /tmp/v150_region.png
 test -s /tmp/v160_vpn.png
 test -s /tmp/v160_equalizer.png
 
-echo "===PNG_B64_START==="
-base64 /tmp/phase20d.png
-echo "===PNG_B64_END==="
-echo "===PNG_DEV_B64_START==="
-base64 /tmp/v020_dev_ai.png
-echo "===PNG_DEV_B64_END==="
-echo "===PNG_CAP_B64_START==="
-base64 /tmp/v050_capture.png
-echo "===PNG_CAP_B64_END==="
-echo "===PNG_START_B64_START==="
-base64 /tmp/v060_start.png
-echo "===PNG_START_B64_END==="
-echo "===PNG_RETRO_B64_START==="
-base64 /tmp/v070_retro.png
-echo "===PNG_RETRO_B64_END==="
-echo "===PNG_ECO_B64_START==="
-base64 /tmp/v080_ecosystem.png
-echo "===PNG_ECO_B64_END==="
-echo "===PNG_GAMES_B64_START==="
-base64 /tmp/v090_games.png
-echo "===PNG_GAMES_B64_END==="
-echo "===PNG_GUIDE_B64_START==="
-base64 /tmp/v100_guide.png
-echo "===PNG_GUIDE_B64_END==="
-echo "===PNG_WEBAPPS_B64_START==="
-base64 /tmp/v110_webapps.png
-echo "===PNG_WEBAPPS_B64_END==="
-echo "===PNG_DRIVERS_B64_START==="
-base64 /tmp/v120_drivers.png
-echo "===PNG_DRIVERS_B64_END==="
-echo "===PNG_THEMES_B64_START==="
-base64 /tmp/v130_themes.png
-echo "===PNG_THEMES_B64_END==="
-echo "===PNG_ANDROID_B64_START==="
-base64 /tmp/v140_android.png
-echo "===PNG_ANDROID_B64_END==="
-echo "===PNG_QUICK_B64_START==="
-base64 /tmp/v141_quick.png
-echo "===PNG_QUICK_B64_END==="
-echo "===PNG_PRINTERS_B64_START==="
-base64 /tmp/v141_printers.png
-echo "===PNG_PRINTERS_B64_END==="
-echo "===PNG_CPANEL_B64_START==="
-base64 /tmp/v150_cpanel.png
-echo "===PNG_CPANEL_B64_END==="
-echo "===PNG_DEVMGR_B64_START==="
-base64 /tmp/v150_devmgr.png
-echo "===PNG_DEVMGR_B64_END==="
-echo "===PNG_STORAGE_B64_START==="
-base64 /tmp/v150_storage.png
-echo "===PNG_STORAGE_B64_END==="
-echo "===PNG_REGION_B64_START==="
-base64 /tmp/v150_region.png
-echo "===PNG_REGION_B64_END==="
-echo "===PNG_VPN_B64_START==="
-base64 /tmp/v160_vpn.png
-echo "===PNG_VPN_B64_END==="
-echo "===PNG_EQ_B64_START==="
-base64 /tmp/v160_equalizer.png
-echo "===PNG_EQ_B64_END==="
-echo "===PNG_BOOTSPLASH_B64_START==="
-base64 /tmp/v210_bootsplash.png
-echo "===PNG_BOOTSPLASH_B64_END==="
-echo "===PNG_CLEAN_B64_START==="
-base64 /tmp/v210_clean_desktop.png
-echo "===PNG_CLEAN_B64_END==="
-echo "===PNG_START_DARK_B64_START==="
-base64 /tmp/v210_start_dark.png
-echo "===PNG_START_DARK_B64_END==="
-echo "===PNG_QUICK_DARK_B64_START==="
-base64 /tmp/v210_quick_dark.png
-echo "===PNG_QUICK_DARK_B64_END==="
-echo "===PNG_CENTER_B64_START==="
-base64 /tmp/v210_center.png
-echo "===PNG_CENTER_B64_END==="
-echo "===PNG_RETRO_SUITE_B64_START==="
-base64 /tmp/v220_retro_suite.png
-echo "===PNG_RETRO_SUITE_B64_END==="
-echo "===PNG_STORE_B64_START==="
-base64 /tmp/v220_store.png
-echo "===PNG_STORE_B64_END==="
-echo "===PNG_ABOUT_B64_START==="
-base64 /tmp/v300_about.png
-echo "===PNG_ABOUT_B64_END==="
+echo "Packaging 28 screenshots to virtio transfer block (/dev/vda)..."
+[ -b /dev/vda ] || modprobe virtio_blk >/dev/null 2>&1 || true
+sleep 0.2
+test -b /dev/vda || { echo "ERROR: /dev/vda screenshot transfer disk missing!"; ls -la /dev/vd* || true; exit 1; }
+tar -c -C /tmp \
+    phase20d.png v020_dev_ai.png v050_capture.png v060_start.png v070_retro.png \
+    v080_ecosystem.png v090_games.png v100_guide.png v110_webapps.png v120_drivers.png \
+    v130_themes.png v140_android.png v141_quick.png v141_printers.png v150_cpanel.png \
+    v150_devmgr.png v150_storage.png v150_region.png v160_vpn.png v160_equalizer.png \
+    v210_bootsplash.png v210_clean_desktop.png v210_start_dark.png v210_quick_dark.png \
+    v210_center.png v220_retro_suite.png v220_store.png v300_about.png \
+    | dd of=/dev/vda bs=65536 conv=fsync 2>&1
+sync
 
 echo "[5/5] Testing Ed25519 Release Manifest Signing & Tamper Rejection..."
 mkdir -p /tmp/ed25519_qa
@@ -1024,123 +974,63 @@ rm -rf /tmp/ed25519_qa
 
 printf '\n===GATE1_OK===\n'
 """
-        script = script.replace("__EXPECTED_OS_VERSION__", EXPECTED_OS_VERSION)
-        h.send_script_b64(script)
-        out = h.wait_for("\n===GATE1_OK===", 840)
-        m = re.search(r"===PNG_B64_START===\s*(.*?)\s*===PNG_B64_END===", out, re.DOTALL)
-        if not m:
-            raise RuntimeError("Missing screenshot base64 payload in Gate 1 output")
-        b64_clean = re.sub(r"\s+", "", m.group(1))
-        png_bytes = base64.b64decode(b64_clean)
-        os.makedirs(os.path.dirname(SCREENSHOT_DEST), exist_ok=True)
-        with open(SCREENSHOT_DEST, "wb") as f:
-            f.write(png_bytes)
-        dev_m = re.search(r"===PNG_DEV_B64_START===\s*(.*?)\s*===PNG_DEV_B64_END===", out, re.DOTALL)
-        if not dev_m:
-            raise RuntimeError("Missing Dev & AI screenshot payload in Gate 1 output")
-        dev_dest = os.path.join(os.path.dirname(SCREENSHOT_DEST), "desktop_v020.png")
-        with open(dev_dest, "wb") as f:
-            f.write(base64.b64decode(re.sub(r"\s+", "", dev_m.group(1))))
-        cap_m = re.search(r"===PNG_CAP_B64_START===\s*(.*?)\s*===PNG_CAP_B64_END===", out, re.DOTALL)
-        if not cap_m:
-            raise RuntimeError("Missing v0.5.0 Capture screenshot payload in Gate 1 output")
-        cap_dest = os.path.join(os.path.dirname(SCREENSHOT_DEST), "desktop_v050_capture.png")
-        with open(cap_dest, "wb") as f:
-            f.write(base64.b64decode(re.sub(r"\s+", "", cap_m.group(1))))
-        start_m = re.search(r"===PNG_START_B64_START===\s*(.*?)\s*===PNG_START_B64_END===", out, re.DOTALL)
-        if not start_m:
-            raise RuntimeError("Missing v0.6.0 Start Menu screenshot payload in Gate 1 output")
-        start_dest = os.path.join(os.path.dirname(SCREENSHOT_DEST), "desktop_v060_start.png")
-        with open(start_dest, "wb") as f:
-            f.write(base64.b64decode(re.sub(r"\s+", "", start_m.group(1))))
-        retro_m = re.search(r"===PNG_RETRO_B64_START===\s*(.*?)\s*===PNG_RETRO_B64_END===", out, re.DOTALL)
-        if not retro_m:
-            raise RuntimeError("Missing v0.7.0 Classic 98/XP Game Launcher screenshot payload in Gate 1 output")
-        retro_dest = os.path.join(os.path.dirname(SCREENSHOT_DEST), "desktop_v070_retro.png")
-        with open(retro_dest, "wb") as f:
-            f.write(base64.b64decode(re.sub(r"\s+", "", retro_m.group(1))))
-        eco_m = re.search(r"===PNG_ECO_B64_START===\s*(.*?)\s*===PNG_ECO_B64_END===", out, re.DOTALL)
-        if not eco_m:
-            raise RuntimeError("Missing v0.8.0 Ecosystem Hub screenshot payload in Gate 1 output")
-        eco_dest = os.path.join(os.path.dirname(SCREENSHOT_DEST), "desktop_v080_ecosystem.png")
-        with open(eco_dest, "wb") as f:
-            f.write(base64.b64decode(re.sub(r"\s+", "", eco_m.group(1))))
-        games_m = re.search(r"===PNG_GAMES_B64_START===\s*(.*?)\s*===PNG_GAMES_B64_END===", out, re.DOTALL)
-        if not games_m:
-            raise RuntimeError("Missing v0.9.0 Unified Game Hub screenshot payload in Gate 1 output")
-        games_dest = os.path.join(os.path.dirname(SCREENSHOT_DEST), "desktop_v090_games.png")
-        with open(games_dest, "wb") as f:
-            f.write(base64.b64decode(re.sub(r"\s+", "", games_m.group(1))))
-        guide_m = re.search(r"===PNG_GUIDE_B64_START===\s*(.*?)\s*===PNG_GUIDE_B64_END===", out, re.DOTALL)
-        if not guide_m:
-            raise RuntimeError("Missing v1.0.0 Official User Guide screenshot payload in Gate 1 output")
-        guide_dest = os.path.join(os.path.dirname(SCREENSHOT_DEST), "desktop_v100_guide.png")
-        with open(guide_dest, "wb") as f:
-            f.write(base64.b64decode(re.sub(r"\s+", "", guide_m.group(1))))
-        wa_m = re.search(r"===PNG_WEBAPPS_B64_START===\s*(.*?)\s*===PNG_WEBAPPS_B64_END===", out, re.DOTALL)
-        if not wa_m:
-            raise RuntimeError("Missing v1.1.0 Web Apps & Family Safety screenshot payload in Gate 1 output")
-        wa_dest = os.path.join(os.path.dirname(SCREENSHOT_DEST), "desktop_v110_webapps.png")
-        with open(wa_dest, "wb") as f:
-            f.write(base64.b64decode(re.sub(r"\s+", "", wa_m.group(1))))
-        drv_m = re.search(r"===PNG_DRIVERS_B64_START===\s*(.*?)\s*===PNG_DRIVERS_B64_END===", out, re.DOTALL)
-        if not drv_m:
-            raise RuntimeError("Missing v1.2.0 Universal Hardware & NVIDIA screenshot payload in Gate 1 output")
-        drv_dest = os.path.join(os.path.dirname(SCREENSHOT_DEST), "desktop_v120_drivers.png")
-        with open(drv_dest, "wb") as f:
-            f.write(base64.b64decode(re.sub(r"\s+", "", drv_m.group(1))))
-        th_m = re.search(r"===PNG_THEMES_B64_START===\s*(.*?)\s*===PNG_THEMES_B64_END===", out, re.DOTALL)
-        if not th_m:
-            raise RuntimeError("Missing v1.3.0 10-Theme Desktop Studio screenshot payload in Gate 1 output")
-        th_dest = os.path.join(os.path.dirname(SCREENSHOT_DEST), "desktop_v130_themes.png")
-        with open(th_dest, "wb") as f:
-            f.write(base64.b64decode(re.sub(r"\s+", "", th_m.group(1))))
-        and_m = re.search(r"===PNG_ANDROID_B64_START===\s*(.*?)\s*===PNG_ANDROID_B64_END===", out, re.DOTALL)
-        if not and_m:
-            raise RuntimeError("Missing v1.4.0 Google Play & Android Helper screenshot payload in Gate 1 output")
-        and_dest = os.path.join(os.path.dirname(SCREENSHOT_DEST), "desktop_v140_android.png")
-        with open(and_dest, "wb") as f:
-            f.write(base64.b64decode(re.sub(r"\s+", "", and_m.group(1))))
-        quick_m = re.search(r"===PNG_QUICK_B64_START===\s*(.*?)\s*===PNG_QUICK_B64_END===", out, re.DOTALL)
-        if not quick_m:
-            raise RuntimeError("Missing v1.4.1 Quick Settings screenshot payload in Gate 1 output")
-        quick_dest = os.path.join(os.path.dirname(SCREENSHOT_DEST), "desktop_v141_quick.png")
-        with open(quick_dest, "wb") as f:
-            f.write(base64.b64decode(re.sub(r"\s+", "", quick_m.group(1))))
-        prn_m = re.search(r"===PNG_PRINTERS_B64_START===\s*(.*?)\s*===PNG_PRINTERS_B64_END===", out, re.DOTALL)
-        if not prn_m:
-            raise RuntimeError("Missing v1.4.1 Printers Settings screenshot payload in Gate 1 output")
-        prn_dest = os.path.join(os.path.dirname(SCREENSHOT_DEST), "desktop_v141_printers.png")
-        with open(prn_dest, "wb") as f:
-            f.write(base64.b64decode(re.sub(r"\s+", "", prn_m.group(1))))
-        for tag_key, fname, label in [
-            ("CPANEL", "desktop_v150_cpanel.png", "v1.5.0 Control Panel"),
-            ("DEVMGR", "desktop_v150_devmgr.png", "v1.5.0 Device Manager"),
-            ("STORAGE", "desktop_v150_storage.png", "v1.5.0 Storage Manager"),
-            ("REGION", "desktop_v150_region.png", "v1.5.0 Region & Keyboard"),
-            ("VPN", "desktop_v160_vpn.png", "v1.6.0 AegisTunnel VPN"),
-            ("EQ", "desktop_v160_equalizer.png", "v1.6.0 ResonanceFX Equalizer"),
-            ("BOOTSPLASH", "desktop_v210_bootsplash.png", "v3.0.0 Crystal Strawberry 30 FPS Boot Splash"),
-            ("CLEAN", "desktop_v210_clean_desktop.png", "v3.0.0 Clean Fragaria Desktop with Native Icons"),
-            ("START_DARK", "desktop_v210_start_dark.png", "v3.0.0 Frameless Fragaria Start Menu"),
-            ("QUICK_DARK", "desktop_v210_quick_dark.png", "v3.0.0 Frameless Quick Settings"),
-            ("CENTER", "desktop_v210_center.png", "v3.0.0 Fragaria Center Left Sidebar"),
-            ("RETRO_SUITE", "desktop_v220_retro_suite.png", "v3.0.0 Advanced Compatibility Suite"),
-            ("STORE", "desktop_v220_store.png", "v3.0.0 Fragaria Store (Consumer Apps)"),
-            ("ABOUT", "desktop_v300_about.png", "v3.0.0 About Fragaria OS & Developer Attribution"),
-        ]:
-            mm = re.search(
-                rf"===PNG_{tag_key}_B64_START===\s*(.*?)\s*===PNG_{tag_key}_B64_END===",
-                out,
-                re.DOTALL,
-            )
-            if not mm:
-                raise RuntimeError(f"Missing {label} screenshot payload in Gate 1 output")
-            with open(os.path.join(os.path.dirname(SCREENSHOT_DEST), fname), "wb") as f:
-                f.write(base64.b64decode(re.sub(r"\s+", "", mm.group(1))))
-        print(f"    [PASS] Gate 1 passed! 28 Screenshots saved in {os.path.dirname(SCREENSHOT_DEST)}")
-    finally:
-        h.close()
+            script = script.replace("__EXPECTED_OS_VERSION__", EXPECTED_OS_VERSION)
+            h.send_script_b64(script)
+            h.wait_for("\n===GATE1_OK===", 720)
+            h.close()
+
+            dest_dir = os.path.dirname(SCREENSHOT_DEST)
+            os.makedirs(dest_dir, exist_ok=True)
+            shot_map = {
+                "phase20d.png": "desktop_phase20d.png",
+                "v020_dev_ai.png": "desktop_v020.png",
+                "v050_capture.png": "desktop_v050_capture.png",
+                "v060_start.png": "desktop_v060_start.png",
+                "v070_retro.png": "desktop_v070_retro.png",
+                "v080_ecosystem.png": "desktop_v080_ecosystem.png",
+                "v090_games.png": "desktop_v090_games.png",
+                "v100_guide.png": "desktop_v100_guide.png",
+                "v110_webapps.png": "desktop_v110_webapps.png",
+                "v120_drivers.png": "desktop_v120_drivers.png",
+                "v130_themes.png": "desktop_v130_themes.png",
+                "v140_android.png": "desktop_v140_android.png",
+                "v141_quick.png": "desktop_v141_quick.png",
+                "v141_printers.png": "desktop_v141_printers.png",
+                "v150_cpanel.png": "desktop_v150_cpanel.png",
+                "v150_devmgr.png": "desktop_v150_devmgr.png",
+                "v150_storage.png": "desktop_v150_storage.png",
+                "v150_region.png": "desktop_v150_region.png",
+                "v160_vpn.png": "desktop_v160_vpn.png",
+                "v160_equalizer.png": "desktop_v160_equalizer.png",
+                "v210_bootsplash.png": "desktop_v210_bootsplash.png",
+                "v210_clean_desktop.png": "desktop_v210_clean_desktop.png",
+                "v210_start_dark.png": "desktop_v210_start_dark.png",
+                "v210_quick_dark.png": "desktop_v210_quick_dark.png",
+                "v210_center.png": "desktop_v210_center.png",
+                "v220_retro_suite.png": "desktop_v220_retro_suite.png",
+                "v220_store.png": "desktop_v220_store.png",
+                "v300_about.png": "desktop_v300_about.png",
+            }
+            extracted = set()
+            with tarfile.open(shots_img, "r:") as tf:
+                for member in tf.getmembers():
+                    if not member.isfile():
+                        continue
+                    src_name = os.path.basename(member.name)
+                    if src_name not in shot_map:
+                        continue
+                    raw_png = tf.extractfile(member).read()
+                    if len(raw_png) < 64 or not raw_png.startswith(b"\x89PNG"):
+                        raise RuntimeError(f"Invalid PNG payload for {src_name} ({len(raw_png)}B)")
+                    with open(os.path.join(dest_dir, shot_map[src_name]), "wb") as out_f:
+                        out_f.write(raw_png)
+                    extracted.add(src_name)
+            missing = sorted(set(shot_map.keys()) - extracted)
+            if missing:
+                raise RuntimeError(f"Missing screenshots in /dev/vda tar archive: {missing}")
+            print(f"    [PASS] Gate 1 passed! 28 Screenshots extracted via virtio tar in {dest_dir}")
+        finally:
+            h.close()
 
 
 def gate2_uefi_boot():
