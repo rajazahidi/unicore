@@ -884,7 +884,7 @@ grep -q '^UNICORE_TASKBAR_STYLE=docked$' /data/home/.config/unicore/personalize.
 grep -q '"Liberation Sans"' /home/unicore/.config/waybar/style.css
 sleep 2.0
 pgrep -f '[f]ragaria-desktop-icons' >/dev/null 2>&1 || { echo "ERROR: fragaria-desktop-icons stopped after preset restore!"; ps -ef | grep -i fragaria || true; cat /tmp/fragaria-desktop-icons.log 2>/dev/null || true; exit 1; }
-test "$(pgrep -fc '[f]ragaria-desktop-icons')" -eq 1 || { echo "ERROR: expected strictly 1 fragaria-desktop-icons instance!"; ps -ef | grep -i fragaria || true; exit 1; }
+test "$(pgrep -f '[f]ragaria-desktop-icons' | wc -l)" -eq 1 || { echo "ERROR: expected strictly 1 fragaria-desktop-icons instance!"; ps -ef | grep -i fragaria || true; exit 1; }
 pkill -f '[u]nicore-center' >/dev/null 2>&1 || true
 sleep 0.8
 su -s /bin/sh unicore -c 'export HOME=/home/unicore XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0; grim /tmp/v210_clean_desktop.png'
