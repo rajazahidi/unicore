@@ -705,11 +705,11 @@ grep -q '^XKB_DEFAULT_LAYOUT=my$' /home/unicore/.config/labwc/environment
 grep -q '#f1f5f9' /home/unicore/.config/waybar/style.css
 grep -q 'border-radius: 14px' /home/unicore/.config/waybar/style.css
 
-echo "[4/5] Verifying Unicore OS v4.0.0 Identity, Bespoke Icons, Zero Redundant Emulators, Idle Safety, Chrome, CDEmu & Capturing 29 Screenshots..."
-# Verify Unicore OS v4.0.0 identity, Sovereign Imperial Leaf emblem, Developer Attribution & Clean Desktop
+echo "[4/5] Verifying Unicore OS v4.1.0 Identity (Solar Eclipse Corona), Bespoke Icons, Zero Redundant Emulators, Idle Safety, Chrome, CDEmu & Capturing 29 Screenshots..."
+# Verify Unicore OS v4.1.0 identity, Solar Eclipse Corona emblem, Developer Attribution & Clean Desktop
 grep -q 'NAME="Unicore OS"' /etc/os-release
 grep -q 'ID=unicore' /etc/os-release
-grep -q 'VERSION_ID="4.0.0"' /etc/os-release
+grep -q 'VERSION_ID="4.1.0"' /etc/os-release
 grep -q 'Raja Zahidi bin Raja Abdullah' /etc/os-release
 grep -q 'rajazahidi@aol.com' /etc/os-release
 test -f /usr/share/icons/hicolor/scalable/apps/unicore-os.svg
@@ -887,7 +887,7 @@ sleep 1
 su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v130_themes.png --themes'
 su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v140_android.png --tab system'
 
-# Restore default Unicore Midnight dark theme (docked taskbar + native Desktop Icons) & capture clean v4.0.0 desktop suite
+# Restore default Unicore Midnight dark theme (docked taskbar + native Desktop Icons) & capture clean v4.1.0 desktop suite
 su -s /bin/sh unicore -c '
     export HOME=/home/unicore XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0
     /usr/libexec/unicore-personalize set --preset midnight --theme dark --wallpaper /usr/share/unicore/wallpaper.png --kb-layout us --natural-scroll yes --tap yes --pointer-speed 0.0
@@ -901,7 +901,19 @@ test "$(pgrep -f '[u]nicore-desktop-icons' | wc -l)" -eq 1 || { echo "ERROR: exp
 pkill -f '[u]nicore-center' >/dev/null 2>&1 || true
 sleep 0.8
 su -s /bin/sh unicore -c 'export HOME=/home/unicore XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0; grim /tmp/v210_clean_desktop.png'
-su -s /bin/sh unicore -c 'export HOME=/home/unicore XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0; pcmanfm /home/unicore >/tmp/pcmanfm_qa.log 2>&1 & sleep 2.5; grim /tmp/v400_files.png; pkill -x pcmanfm >/dev/null 2>&1 || true'
+su -s /bin/sh unicore -c '
+    export HOME=/home/unicore XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+    pcmanfm /home/unicore >/tmp/pcmanfm_qa.log 2>&1 &
+    for _i in $(seq 1 20); do
+        if wlrctl toplevel list 2>/dev/null | grep -qiE "unicore|pcmanfm|file"; then
+            break
+        fi
+        sleep 0.4
+    done
+    sleep 1.2
+    grim /tmp/v400_files.png
+    pkill -x pcmanfm >/dev/null 2>&1 || true
+'
 su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v210_start_dark.png --start-menu'
 su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v210_quick_dark.png --quick-settings'
 su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v210_center.png --tab apps'

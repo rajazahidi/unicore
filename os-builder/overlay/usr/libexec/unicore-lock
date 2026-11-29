@@ -3,6 +3,7 @@
 # Gates lock activation strictly on accounts with an actual password, wakes outputs
 # cleanly via wlopm, and launches swaylock with a Sovereign Imperial Leaf palette
 # without GPU-blocking full-screen capture or real-time gaussian blur passes.
+# Solar Eclipse Corona Palette (Obsidian Void + 24k Golden Ring).
 set -eu
 
 IDLE_MODE=0
@@ -44,15 +45,15 @@ if command -v swaylock >/dev/null 2>&1; then
         --ignore-empty-password \
         --show-failed-attempts \
         --color 05080b \
-        --ring-color 10b981 \
-        --ring-ver-color 34d399 \
+        --ring-color fbbf24 \
+        --ring-ver-color fef08a \
         --ring-wrong-color ef4444 \
-        --key-hl-color fbbf24 \
-        --bs-hl-color f59e0b \
-        --inside-color 091016 \
-        --inside-ver-color 062319 \
+        --key-hl-color f59e0b \
+        --bs-hl-color d97706 \
+        --inside-color 090b10 \
+        --inside-ver-color 1f1606 \
         --inside-wrong-color 2d0b0e \
-        --text-color ecfdf5 \
+        --text-color fef3c7 \
         --line-color 00000000 \
         --separator-color 00000000
 fi

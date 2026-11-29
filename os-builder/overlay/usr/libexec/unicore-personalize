@@ -382,7 +382,7 @@ write_waybar_config() {
     "on-click": "/usr/bin/unicore-center --control-panel &"
   },
   "custom/start": {
-    "format": "\\uf06c",
+    "format": "\\uf185",
     "tooltip-format": "Unicore Start Menu (Super)",
     "on-click": "/usr/libexec/unicore-toggle --start-menu"
   },
@@ -592,12 +592,20 @@ EOF
         fi
         # Preserve bespoke preset colors when using the preset's native accent; apply override when user customizes accent
         NATIVE_ACC="$(preset_default_accent "${UNICORE_THEME_PRESET}")"
+        START_BTN_COLOR="${ACC_BRIGHT}"
+        if [ "${UNICORE_ACCENT_COLOR}" = "${NATIVE_ACC}" ]; then
+            if [ "${UNICORE_THEME_PRESET}" = "midnight" ]; then
+                START_BTN_COLOR="#fbbf24"
+            elif [ "${UNICORE_THEME_PRESET}" = "daylight" ]; then
+                START_BTN_COLOR="#d97706"
+            fi
+        fi
         if [ "${UNICORE_ACCENT_COLOR}" != "${NATIVE_ACC}" ] || [ "${UNICORE_THEME_PRESET}" = "midnight" ] || [ "${UNICORE_THEME_PRESET}" = "daylight" ]; then
             cat <<EOF >> "${CFG_ROOT}/waybar/style.css"
 
 /* Accent Color Override (${UNICORE_ACCENT_COLOR}) */
 #custom-start {
-    color: ${ACC_BRIGHT};
+    color: ${START_BTN_COLOR};
 }
 #custom-update.update-available {
     background-color: ${ACC_PRIMARY};

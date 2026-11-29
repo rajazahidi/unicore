@@ -64,7 +64,7 @@ pub fn bilingual_guide_chapters(lang: UiLang) -> Vec<GuideChapter> {
                 title: "1. About Unicore OS & Quick Start".to_string(),
                 subtitle: "Designed & developed by Raja Zahidi bin Raja Abdullah (rajazahidi@aol.com)".to_string(),
                 body: "\
-• Welcome to Unicore OS v4.0.0 — a clean, fast, sovereign universal desktop crafted for everyday simplicity.\n\
+• Welcome to Unicore OS v4.1.0 — a clean, fast, sovereign universal desktop crafted for everyday simplicity.\n\
 • Developer & Architect: Raja Zahidi bin Raja Abdullah  |  Contact: rajazahidi@aol.com\n\
 • Double-click Desktop icons (This PC, Google Chrome, App Store, Game Hub, Unicore Center, Trash) or press Super to open the Start Menu.\n\
 • Press Super + . for Emoji Picker, Super + A for AI Assistant, Super + E for Files, PrintScreen for Capture, Ctrl + Shift + Esc for Task Manager, or Super + L to lock.\n\
@@ -134,7 +134,7 @@ pub fn bilingual_guide_chapters(lang: UiLang) -> Vec<GuideChapter> {
                 title: "1. Perihal Unicore OS & Mula Pantas".to_string(),
                 subtitle: "Direka & dibangunkan oleh Raja Zahidi bin Raja Abdullah (rajazahidi@aol.com)".to_string(),
                 body: "\
-• Selamat datang ke Unicore OS v4.0.0 — sistem pengendalian desktop universal yang bersih, pantas, dan direka mesra pengguna biasa.\n\
+• Selamat datang ke Unicore OS v4.1.0 — sistem pengendalian desktop universal yang bersih, pantas, dan direka mesra pengguna biasa.\n\
 • Pembangun & Arkitek: Raja Zahidi bin Raja Abdullah  |  E-mel: rajazahidi@aol.com\n\
 • Klik dua kali ikon Desktop (Komputer Saya, Google Chrome, Kedai Aplikasi, Hab Permainan, Pusat Unicore, Tong Kitar Semula) atau tekan Super untuk Menu Mula.\n\
 • Tekan Super + . untuk Emoji, Super + A untuk Pembantu AI, Super + E untuk Fail, PrintScreen untuk Tangkap Skrin, Ctrl + Shift + Esc untuk Pengurus Tugas, atau Super + L untuk kunci skrin.\n\

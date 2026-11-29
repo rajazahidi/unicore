@@ -1,12 +1,12 @@
-# Unicore OS (`4.0.0` — Sovereign Imperial Leaf Edition, Custom Icons & Idle-Safe Architecture)
+# Unicore OS (`4.1.0` — Solar Eclipse Corona Edition, Custom Icons & Idle-Safe Architecture)
 
 > **Developer & Architect:** Raja Zahidi bin Raja Abdullah (`rajazahidi@aol.com`)
 
 **Unicore OS** is an independent, lightweight, immutable, zero-trust universal desktop operating system (`Alpine 3.22` + `linux-edge 6.15` + `Mesa 25.1` + `PipeWire` + `Chromium Wayland` + invisible automatic multi-era execution) crafted for effortless everyday usability across **2005-era (`512 MB RAM`)** to **2026 modern Intel/AMD/NVIDIA `x86_64` & `ARM64` PCs and laptops**.
 
-## What's New in `v4.0.0` (Unicore OS)
+## What's New in `v4.1.0` (Unicore OS)
 
-* **Sovereign Imperial Golden-Emerald Leaf Identity & 30 FPS Boot Splash (`core/bootsplash/unicore-bootsplash.c`):** Redesigned 30 FPS antialiased framebuffer splash with split emerald-jade leaf blade, 24k gold midrib & chevron veins, top crown diamond spark, emerald-to-gold kinetic aurora bar (`UNICORE OS • BY RAJA ZAHIDI`), and deep obsidian canvas (`#05080b`).
+* **Solar Eclipse Corona Identity & 30 FPS Boot Splash (`core/bootsplash/unicore-bootsplash.c`):** Redesigned 30 FPS antialiased framebuffer splash featuring an obsidian eclipse disc sliding into totality over a breathing 24k golden corona ring, orbiting comet progress arc, etched gold **`U`** crest, blazing 1-o'clock diamond star flare, molten gold aurora bar (`UNICORE OS • BY RAJA ZAHIDI`), and deep obsidian canvas (`#05080b`).
 * **Bespoke Luxury OS Icon Theme (`Unicore-Icons` & `Unicore-Icons-Light`):** 21 custom `128x128` vector icons covering *Computer Explorer, Recycle Bin (Empty & Full), Hard Disk, Documents, Downloads, Pictures, Music, Videos, Home, Desktop, Control Panel, Terminal, Web Browser, App Store, Game Hub, AegisTunnel VPN, ResonanceFX Equalizer,* and the *Unicore Leaf Crest* — powered by `/usr/libexec/unicore-desktop-icons`.
 * **Zero Redundant Emulators (`uniload` Native Engine + `CDEmu` Retained):** Removed redundant external desktop emulators while preserving our built-in native compatibility engine (`uniload` + Wine/DXVK/D8VK/cnc-ddraw/dgVoodoo2/nGlide + `DOSBox-Staging` + `Box64` + `Waydroid`) and `0 MB`-idle **CDEmu (`vhba.ko`)** virtual optical CD-ROM drive.
 * **Permanent Screen Idle / Screensaver Hang Fix (`unicore-power`, `unicore-lock`, `wlopm`, `/etc/pam.d/swaylock`):** Replaced unstable output toggling with native Wayland `wlopm`, enforced password-gated `user-has-password` lock checks, and removed GPU-blocking blur passes so idle sessions never freeze.

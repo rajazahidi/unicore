@@ -4,6 +4,19 @@ All notable changes to **Unicore OS** are documented in this file following [Kee
 
 ---
 
+## [4.1.0] — Unicore OS: Solar Eclipse Corona Edition
+
+*Developed by Raja Zahidi bin Raja Abdullah (`rajazahidi@aol.com`)*
+
+### Added & Redesigned
+- **Solar Eclipse Corona 30 FPS Framebuffer Boot Splash (`core/bootsplash/unicore-bootsplash.c` & `os-builder/generate-splash.py`):**
+  - Replaced earlier boot splash with the sovereign **#4 Solar Eclipse Corona** identity: obsidian eclipse disc sliding smoothly into totality over a breathing 24k golden corona ring, orbiting comet progress arc, etched champagne-gold **`U`** crest, blazing 1-o'clock 4-point diamond ring star flare, `"UNICORE OS"` / `"BY RAJA ZAHIDI"` wordmarks, and molten amber-to-gold kinetic aurora bar (`0 MB` idle after handoff).
+- **Cohesive Solar Eclipse Corona Vector Icons, Taskbar & Lockscreen:**
+  - Redesigned `unicore-os.svg` across `Unicore-Icons`, `Unicore-Icons-Light`, and `hicolor`, plus updated Computer Explorer (`computer.svg`) with a Solar Eclipse screen crest.
+  - Updated the centered taskbar Start button (`\uf185` golden corona), Obsidian-Gold Center sidebar & About hero card (`v4.1.0`), and `unicore-lock` obsidian/24k gold lockscreen palette.
+
+---
+
 ## [4.0.0] — Unicore OS: Sovereign Imperial Golden-Emerald Leaf Edition, Custom Icons, Zero Redundant Emulators & Idle Hang Fix
 
 *Developed by Raja Zahidi bin Raja Abdullah (`rajazahidi@aol.com`)*

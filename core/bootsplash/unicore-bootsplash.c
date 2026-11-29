@@ -6,12 +6,13 @@
  * Works across Legacy BIOS (vesafb), UEFI (efifb/simpledrm), and KMS DRM fbdev emulation
  * at any resolution (640x480 .. 3840x2160) and 16/24/32-bpp pixel format.
  *
- * Original visual design (Sovereign Imperial Golden-Emerald Leaf Crest):
- *   - Deep royal obsidian (#05080b) canvas with breathing emerald & 24k gold aura
- *   - Anti-aliased faceted Imperial Leaf Crest (split emerald/jade crystal blade +
- *     24k gold central midrib & chevron veins + tapered gold stem + crown diamond spark)
+ * Original Visual Identity (#4 Solar Eclipse Corona — Sovereign Edition):
+ *   - Deep royal obsidian (#05080b) canvas with warm golden solar halo
+ *   - Luminous 24k golden corona ring + orbiting progress comet arc
+ *   - Smooth-sliding obsidian eclipse disc revealing totality & etched gold 'U' crest
+ *   - Sparkling 1-o'clock 4-point diamond ring star flare
  *   - Crisp "UNICORE OS" wordmark and subtle "BY RAJA ZAHIDI" attribution
- *   - Silky 30 FPS luminous emerald-to-gold kinetic aurora progress bar
+ *   - Silky 30 FPS molten amber-to-champagne-gold kinetic aurora progress bar
  *   - Consumes 0 MB RAM after exit (clean SIGTERM handoff right before compositor starts)
  */
 
@@ -64,7 +65,7 @@ static inline float sdf_round_box(float x, float y, float cx, float cy, float hx
     return outside + inside - r;
 }
 
-/* Distance to a line segment (for the curved emerald stem) */
+/* Distance to a line segment (used for the etched champagne-gold 'U' monogram) */
 static float sdf_segment(float x, float y, float ax, float ay, float bx, float by, float rad) {
     float pax = x - ax, pay = y - ay;
     float bax = bx - ax, bay = by - ay;
@@ -126,36 +127,52 @@ static void canvas_blend_px(Canvas *c, int x, int y, uint8_t r, uint8_t g, uint8
     }
 }
 
-/* Approximate signed distance to the Sovereign Imperial Leaf blade silhouette */
-static float sdf_imperial_leaf(float u, float v, float S) {
-    /* Leaf blade spans v in [-0.88 (pointed sovereign tip) .. +0.68 (graceful rounded base)] */
-    if (v < -0.88f) {
-        float dv = -0.88f - v;
-        return sqrtf(u * u + dv * dv) * S;
+/* Signed distance to etched 'U' monogram centered around (ux, uy) */
+static float sdf_etched_u(float x, float y, float ux, float uy, float scale) {
+    float hw = 15.5f * scale;
+    float top_y = uy - 14.5f * scale;
+    float arc_y = uy + 3.5f * scale;
+    float rad = 2.1f * scale;
+
+    float d_left = sdf_segment(x, y, ux - hw, top_y, ux - hw, arc_y, rad);
+    float d_right = sdf_segment(x, y, ux + hw, top_y, ux + hw, arc_y, rad);
+    float d = d_left < d_right ? d_left : d_right;
+
+    if (y >= arc_y) {
+        float adx = x - ux;
+        float ady = y - arc_y;
+        float d_arc = fabsf(sqrtf(adx * adx + ady * ady) - hw) - rad;
+        if (d_arc < d) d = d_arc;
     }
-    if (v > 0.68f) {
-        float dv = v - 0.68f;
-        return sqrtf(u * u + dv * dv) * S;
-    }
-    float t = (v + 0.88f) / 1.56f;
-    float base_curve = powf(sinf(t * (float)M_PI), 0.78f);
-    float swell = 0.62f + 0.56f * powf(t, 0.45f) * (1.12f - 0.30f * t);
-    float half_w = 0.68f * base_curve * swell;
-    return (fabsf(u) - half_w) * S;
+    return d;
 }
 
-/* Draw the 100% original Unicore OS Sovereign Imperial Golden-Emerald Leaf Crest */
-static void draw_unicore_emblem(Canvas *c, float cx, float cy, float scale, float pulse) {
-    float S = 74.0f * scale;
-    float leaf_cy = cy + 2.0f * scale;
-    float glow_rad = 190.0f * scale;
-
+/* Draw the #4 Solar Eclipse Corona (Sovereign Golden Eclipse + Diamond Flare + Etched U) */
+static void draw_unicore_emblem(Canvas *c, float cx, float cy, float scale, float t_sec) {
+    float glow_rad = 195.0f * scale;
     int x0 = (int)(cx - glow_rad); if (x0 < 0) x0 = 0;
     int x1 = (int)(cx + glow_rad); if (x1 >= c->w) x1 = c->w - 1;
     int y0 = (int)(cy - glow_rad); if (y0 < 0) y0 = 0;
     int y1 = (int)(cy + glow_rad); if (y1 >= c->h) y1 = c->h - 1;
 
-    float glow_boost = 0.84f + 0.16f * pulse;
+    float slide = clampf(t_sec / 0.70f, 0.0f, 1.0f);
+    float ease = 1.0f - powf(1.0f - slide, 3.0f);
+    float pulse = 0.5f + 0.5f * sinf(t_sec * 2.5f);
+
+    float R_ring = 54.0f * scale;
+    float R_eff = R_ring * (1.0f + 0.025f * sinf(t_sec * 2.5f));
+    float R_arc = 63.0f * scale;
+    float R_disc = 51.5f * scale;
+    float disc_cx = cx - 34.0f * scale * (1.0f - ease);
+
+    /* Orbiting luminous progress comet arc angle [0 .. 2*PI) */
+    float arc_head = fmodf(t_sec * 1.55f + 0.9f, 2.0f * (float)M_PI);
+    float arc_len = 2.05f; /* ~117 degrees */
+
+    /* 1-o'clock Diamond Ring Star Flare coordinates */
+    float fx_star = cx + R_eff * 0.72f;
+    float fy_star = cy - R_eff * 0.69f;
+    float flare_amp = (0.82f + 0.18f * sinf(t_sec * 3.4f)) * ease;
 
     for (int y = y0; y <= y1; ++y) {
         float fy = (float)y;
@@ -166,107 +183,95 @@ static void draw_unicore_emblem(Canvas *c, float cx, float cy, float scale, floa
             float dy = fy - cy;
             float dist = sqrtf(dx * dx + dy * dy);
 
-            /* Royal obsidian base (#05080b) + breathing emerald & 24k gold ambient halo */
+            /* 1. Royal obsidian void (#05080b) + warm golden solar halo */
             float r = 5.0f, g = 8.0f, b = 11.0f;
             if (dist < glow_rad) {
-                float t = 1.0f - dist / glow_rad;
-                float g3 = t * t * t * glow_boost;
-                float gold_mix = clampf((-dy / (120.0f * scale)) * 0.5f + 0.35f, 0.0f, 1.0f);
-                r += (18.0f * (1.0f - gold_mix) + 78.0f * gold_mix) * g3;
-                g += (64.0f * (1.0f - gold_mix) + 58.0f * gold_mix) * g3;
-                b += (44.0f * (1.0f - gold_mix) + 18.0f * gold_mix) * g3;
+                float u = 1.0f - dist / glow_rad;
+                float g3 = u * u * u * (0.80f + 0.20f * pulse);
+                /* Boost glow smoothly near the golden corona ring & 1-o'clock diamond */
+                float ring_dist = fabsf(dist - R_eff);
+                float ring_aura = expf(-(ring_dist * ring_dist) / (260.0f * scale * scale));
+                r += 110.0f * g3 + 125.0f * ring_aura * ease;
+                g += 72.0f  * g3 + 82.0f  * ring_aura * ease;
+                b += 16.0f  * g3 + 14.0f  * ring_aura * ease;
             }
 
-            float u = (fx - cx) / S;
-            float v = (fy - leaf_cy) / S;
-
-            /* 1. Subtle Crown Diamond Spark hovering cleanly above leaf apex */
-            float d_spark = (fabsf(u) * 1.45f + fabsf(v + 1.03f) * 0.95f - 0.105f) * S;
-            if (d_spark < 1.2f) {
-                float a = clampf(0.5f - d_spark * 0.85f, 0.0f, 1.0f);
-                float gl = 0.88f + 0.12f * pulse;
-                r = r * (1.0f - a) + (254.0f * gl) * a;
-                g = g * (1.0f - a) + (226.0f * gl) * a;
-                b = b * (1.0f - a) + (110.0f * gl) * a;
-            }
-
-            /* 2. Tapered 24k Gold Stem extending cleanly beneath leaf base */
-            float d_stem = sdf_segment(fx, fy, cx, leaf_cy + 0.58f * S, cx, leaf_cy + 0.95f * S, 2.8f * scale);
-            if (d_stem < 1.2f) {
-                float a = clampf(0.5f - d_stem * 0.85f, 0.0f, 1.0f);
-                float sr = 242.0f - 28.0f * clampf(u * 4.0f, 0.0f, 1.0f);
-                float sg = 188.0f - 26.0f * clampf(u * 4.0f, 0.0f, 1.0f);
-                float sb = 54.0f;
-                r = r * (1.0f - a) + sr * a;
-                g = g * (1.0f - a) + sg * a;
-                b = b * (1.0f - a) + sb * a;
-            }
-
-            /* 3. Sovereign Imperial Faceted Leaf Crest Body */
-            float d_leaf = sdf_imperial_leaf(u, v, S);
-            if (d_leaf < 1.3f) {
-                float a = clampf(0.5f - d_leaf * 0.85f, 0.0f, 1.0f);
-                float t_blade = clampf((v + 0.88f) / 1.56f, 0.0f, 1.0f);
-
-                /* Split geometric facet shading: bright emerald left facet vs deep imperial jade right facet */
-                float is_right = u >= 0.0f ? 1.0f : 0.0f;
-                float shade_l = clampf(1.06f - 0.34f * t_blade - 0.18f * fabsf(u), 0.55f, 1.22f);
-                float shade_r = clampf(0.76f - 0.24f * t_blade - 0.14f * fabsf(u), 0.38f, 0.95f);
-                float br = (0.94f + 0.06f * pulse) * (is_right > 0.5f ? shade_r : shade_l);
-
-                float cr = is_right > 0.5f ? (8.0f * br)  : (18.0f * br);
-                float cg = is_right > 0.5f ? (132.0f * br) : (192.0f * br);
-                float cb = is_right > 0.5f ? (88.0f * br)  : (128.0f * br);
-
-                /* Upper-left crystal specular highlight */
-                if (u < 0.0f) {
-                    float hx = (u + 0.20f) * 2.1f;
-                    float hy = (v + 0.30f) * 1.4f;
-                    float spec = expf(-(hx * hx + hy * hy) * 4.2f) * 0.42f;
-                    cr = clampf(cr + 210.0f * spec, 0.0f, 255.0f);
-                    cg = clampf(cg + 255.0f * spec, 0.0f, 255.0f);
-                    cb = clampf(cb + 225.0f * spec, 0.0f, 255.0f);
-                }
-
-                /* Brushed 24k Gold outer royal rim */
-                if (d_leaf > -3.4f * scale && d_leaf <= 0.2f) {
-                    float rim = clampf(1.0f - fabsf(d_leaf + 0.8f * scale) / (2.8f * scale), 0.0f, 1.0f) * 0.92f;
-                    cr = cr * (1.0f - rim) + 248.0f * rim;
-                    cg = cg * (1.0f - rim) + 198.0f * rim;
-                    cb = cb * (1.0f - rim) + 58.0f  * rim;
-                }
-
-                /* Brushed 24k Gold Central Midrib Spine + 3 Chevron Lateral Vein Pairs */
-                float vein_alpha = 0.0f;
-                float mid_w = 0.015f + 0.022f * t_blade;
-                if (v >= -0.72f && v <= 0.66f && fabsf(u) < mid_w + 0.014f) {
-                    float va = clampf((mid_w + 0.012f - fabsf(u)) / 0.012f, 0.0f, 1.0f);
-                    if (va > vein_alpha) vein_alpha = va;
-                }
-                static const float kVeinY[3] = {-0.30f, 0.04f, 0.36f};
-                static const float kVeinMaxU[3] = {0.26f, 0.42f, 0.38f};
-                for (int k = 0; k < 3; ++k) {
-                    float au = fabsf(u);
-                    if (au >= 0.01f && au <= kVeinMaxU[k]) {
-                        float expected_v = kVeinY[k] - au * 0.78f;
-                        float dv = fabsf(v - expected_v);
-                        if (dv < 0.028f) {
-                            float fade_tip = clampf(1.0f - (au / kVeinMaxU[k]) * 0.45f, 0.0f, 1.0f);
-                            float va = clampf((0.025f - dv) / 0.012f, 0.0f, 1.0f) * fade_tip;
-                            if (va > vein_alpha) vein_alpha = va;
-                        }
-                    }
-                }
-                if (vein_alpha > 0.01f) {
-                    float gsh = 0.90f + 0.10f * sinf(pulse * (float)M_PI + v * 3.0f);
-                    cr = cr * (1.0f - vein_alpha) + (252.0f * gsh) * vein_alpha;
-                    cg = cg * (1.0f - vein_alpha) + (206.0f * gsh) * vein_alpha;
-                    cb = cb * (1.0f - vein_alpha) + (68.0f * gsh)  * vein_alpha;
-                }
-
+            /* 2. Luminous 24k Golden Corona Ring */
+            float d_ring = fabsf(dist - R_eff) - 2.2f * scale;
+            if (d_ring < 1.5f) {
+                float a = clampf(0.55f - d_ring * 0.75f, 0.0f, 1.0f);
+                float rim_g = expf(-fabsf(dist - R_eff) / (4.5f * scale));
+                float cr = 248.0f + 7.0f * rim_g;
+                float cg = 190.0f + 50.0f * rim_g;
+                float cb = 44.0f  + 110.0f * rim_g;
                 r = r * (1.0f - a) + cr * a;
                 g = g * (1.0f - a) + cg * a;
                 b = b * (1.0f - a) + cb * a;
+            }
+
+            /* 3. Orbiting Champagne-Gold Progress Comet Arc */
+            float d_orbit = fabsf(dist - R_arc) - 1.9f * scale;
+            if (d_orbit < 6.0f * scale) {
+                float ang = atan2f(dy, dx);
+                if (ang < 0.0f) ang += 2.0f * (float)M_PI;
+                /* Angular distance behind arc_head in [0 .. 2*PI) */
+                float behind = arc_head - ang;
+                if (behind < 0.0f) behind += 2.0f * (float)M_PI;
+                if (behind <= arc_len) {
+                    float t_trail = 1.0f - (behind / arc_len);
+                    float intensity = powf(t_trail, 1.65f);
+                    float a = clampf(0.55f - d_orbit * 0.8f, 0.0f, 1.0f) * intensity;
+                    float cr = 245.0f + 10.0f * t_trail;
+                    float cg = 180.0f + 72.0f * t_trail;
+                    float cb = 48.0f  + 195.0f * t_trail;
+                    r = r * (1.0f - a) + cr * a;
+                    g = g * (1.0f - a) + cg * a;
+                    b = b * (1.0f - a) + cb * a;
+                }
+            }
+
+            /* 4. Sliding Obsidian Eclipse Disc masking center */
+            float ddx = fx - disc_cx;
+            float d_disc = sqrtf(ddx * ddx + dy * dy) - R_disc;
+            if (d_disc < 1.2f) {
+                float mask_a = clampf(0.5f - d_disc * 0.85f, 0.0f, 1.0f);
+                /* Obsidian void inside eclipse with ultra-faint warm amber inner rim */
+                float inner_rim = expf(-fmaxf(-d_disc, 0.0f) / (3.2f * scale)) * 0.14f;
+                float dr = 5.0f + 110.0f * inner_rim;
+                float dg = 8.0f + 76.0f  * inner_rim;
+                float db = 11.0f + 14.0f * inner_rim;
+
+                /* Etched Champagne-Gold 'U' Monogram inside totality */
+                float d_u = sdf_etched_u(fx, fy, disc_cx, cy, scale);
+                if (d_u < 1.2f) {
+                    float ua = clampf(0.5f - d_u * 0.85f, 0.0f, 1.0f) * (0.28f + 0.72f * ease);
+                    dr = dr * (1.0f - ua) + 252.0f * ua;
+                    dg = dg * (1.0f - ua) + 211.0f * ua;
+                    db = db * (1.0f - ua) + 92.0f  * ua;
+                }
+
+                r = r * (1.0f - mask_a) + dr * mask_a;
+                g = g * (1.0f - mask_a) + dg * mask_a;
+                b = b * (1.0f - mask_a) + db * mask_a;
+            }
+
+            /* 5. Sparkling 1-o'clock Diamond Ring Star Flare (additive glow + crisp 4-point rays) */
+            float sx = fx - fx_star;
+            float sy = fy - fy_star;
+            float sd = sqrtf(sx * sx + sy * sy);
+            if (sd < 34.0f * scale && flare_amp > 0.01f) {
+                float nsx = sx / scale;
+                float nsy = sy / scale;
+                float core = expf(-(sd * sd) / (24.0f * scale * scale));
+                float ray_h = expf(-fabsf(nsy) * 0.85f) * expf(-fabsf(nsx) * 0.13f);
+                float ray_v = expf(-fabsf(nsx) * 0.85f) * expf(-fabsf(nsy) * 0.13f);
+                float d1 = fabsf(nsx - nsy) * 0.707f;
+                float d2 = fabsf(nsx + nsy) * 0.707f;
+                float ray_d = (expf(-d1 * 1.15f) + expf(-d2 * 1.15f)) * expf(-sd / (11.0f * scale)) * 0.45f;
+                float star = clampf((core + (ray_h + ray_v) * 0.88f + ray_d) * flare_amp, 0.0f, 1.35f);
+                r = clampf(r + 255.0f * star, 0.0f, 255.0f);
+                g = clampf(g + 244.0f * star, 0.0f, 255.0f);
+                b = clampf(b + 195.0f * star, 0.0f, 255.0f);
             }
 
             uint8_t *px = row + (size_t)x * 3u;
@@ -301,7 +306,7 @@ static void draw_wordmark(Canvas *c, const char *text, int cx, int y0, int px_sc
     }
 }
 
-/* Original Unicore OS luminous emerald-to-gold kinetic aurora progress bar */
+/* Molten amber-to-champagne-gold kinetic aurora progress bar */
 static void draw_progress_wave(Canvas *c, float cx, float cy, float bar_w, float bar_h, float t_sec) {
     float hx = bar_w * 0.5f;
     float hy = bar_h * 0.5f;
@@ -312,7 +317,6 @@ static void draw_progress_wave(Canvas *c, float cx, float cy, float bar_w, float
     int y0 = (int)(cy - hy - (float)pad); if (y0 < 0) y0 = 0;
     int y1 = (int)(cy + hy + (float)pad); if (y1 >= c->h) y1 = c->h - 1;
 
-    /* Smooth sinusoidal ping-pong aurora sweep across track */
     float sweep = 0.5f + 0.42f * sinf(t_sec * 2.2f);
     float comet_x = (cx - hx) + sweep * bar_w;
     float comet_sigma = bar_w * 0.24f;
@@ -324,26 +328,25 @@ static void draw_progress_wave(Canvas *c, float cx, float cy, float bar_w, float
             float fx = (float)x;
             float r = 5.0f, g = 8.0f, b = 11.0f;
 
-            /* Subtle emerald-gold underglow beneath the moving aurora wave */
             float gdx = (fx - comet_x) / (comet_sigma * 1.25f);
             float gdy = (fy - cy) / (hy + 7.0f);
             float halo = expf(-(gdx * gdx + gdy * gdy) * 1.8f);
-            r += 48.0f * halo;
-            g += 62.0f * halo;
-            b += 26.0f * halo;
+            r += 72.0f * halo;
+            g += 52.0f * halo;
+            b += 14.0f * halo;
 
             float d = sdf_round_box(fx, fy, cx, cy, hx, hy, rad);
             if (d < 1.2f) {
                 float a = clampf(0.5f - d * 0.85f, 0.0f, 1.0f);
-                /* Dark obsidian-jade track */
-                float tr = 16.0f, tg = 28.0f, tb = 26.0f;
-                /* Luminous aurora wave: imperial emerald -> 24k gold */
+                /* Dark obsidian-amber track */
+                float tr = 31.0f, tg = 26.0f, tb = 18.0f;
+                /* Molten amber -> 24k gold -> champagne-white highlight */
                 float cd = (fx - comet_x) / comet_sigma;
                 float inten = expf(-cd * cd * 2.2f);
                 float gold_tip = clampf((fx - (cx - hx)) / bar_w, 0.0f, 1.0f);
-                float cr = 16.0f * (1.0f - gold_tip) + 251.0f * gold_tip;
-                float cg = 185.0f * (1.0f - gold_tip) + 191.0f * gold_tip;
-                float cb = 129.0f * (1.0f - gold_tip) + 36.0f  * gold_tip;
+                float cr = 217.0f * (1.0f - gold_tip) + 254.0f * gold_tip;
+                float cg = 119.0f * (1.0f - gold_tip) + 240.0f * gold_tip;
+                float cb = 6.0f   * (1.0f - gold_tip) + 138.0f * gold_tip;
                 float fr = tr * (1.0f - inten) + cr * inten;
                 float fg = tg * (1.0f - inten) + cg * inten;
                 float fb = tb * (1.0f - inten) + cb * inten;
@@ -373,9 +376,8 @@ static void render_full_frame(Canvas *c, float t_sec) {
     float scale = clampf(min_dim / 680.0f, 0.65f, 2.2f);
     float cx = (float)c->w * 0.5f;
     float emblem_cy = (float)c->h * 0.39f;
-    float pulse = 0.5f + 0.5f * sinf(t_sec * 2.1f);
 
-    draw_unicore_emblem(c, cx, emblem_cy, scale, pulse);
+    draw_unicore_emblem(c, cx, emblem_cy, scale, t_sec);
 
     int text_scale = (int)(2.8f * scale + 0.5f);
     if (text_scale < 2) text_scale = 2;
@@ -391,7 +393,7 @@ static void render_full_frame(Canvas *c, float t_sec) {
     int sub_scale = (int)(1.4f * scale + 0.5f);
     if (sub_scale < 1) sub_scale = 1;
     int sub_y = (int)((float)c->h * 0.88f);
-    draw_wordmark(c, "BY RAJA ZAHIDI", (int)cx, sub_y, sub_scale, 180, 168, 128);
+    draw_wordmark(c, "BY RAJA ZAHIDI", (int)cx, sub_y, sub_scale, 252, 211, 77);
 }
 
 static int write_ppm(const Canvas *c, const char *path) {
@@ -491,7 +493,7 @@ static void write_pidfile(const char *path) {
 int main(int argc, char **argv) {
     const char *render_ppm = NULL;
     const char *pidfile = NULL;
-    int render_frame = 18;
+    int render_frame = 26;
     int render_w = 1280;
     int render_h = 800;
     int max_secs = 45;
@@ -508,7 +510,7 @@ int main(int argc, char **argv) {
             render_h = atoi(argv[++i]);
         } else if (strcmp(argv[i], "--pidfile") == 0 && i + 1 < argc) {
             pidfile = argv[++i];
-        } else if (strcmp(argv[i], "--timeout") == 0 && i + 1 < argc) {
+        } else if (strcmp(argv[i], "--max-secs") == 0 && i + 1 < argc) {
             max_secs = atoi(argv[++i]);
         } else if (strcmp(argv[i], "--daemon") == 0) {
             daemonize = 1;
@@ -609,7 +611,7 @@ int main(int argc, char **argv) {
     if (text_scale < 2) text_scale = 2;
     int text_y = (int)(emblem_cy + 88.0f * scale);
 
-    int emblem_y0 = (int)(emblem_cy - 175.0f * scale);
+    int emblem_y0 = (int)(emblem_cy - 180.0f * scale);
     int bar_y0 = (int)(bar_cy - bar_h * 0.5f - 12.0f);
     int bar_y1 = (int)(bar_cy + bar_h * 0.5f + 12.0f);
 
@@ -621,19 +623,18 @@ int main(int argc, char **argv) {
                       + (float)(now_ts.tv_nsec - start_ts.tv_nsec) * 1e-9f;
         if (max_secs > 0 && elapsed >= (float)max_secs) break;
 
-        draw_progress_wave(&c, cx, bar_cy, bar_w, bar_h, elapsed);
-        blit_to_fb(fb_mem, &finfo, &vinfo, &c, bar_y0, bar_y1);
-
-        if ((frame % 3) == 0) {
-            float pulse = 0.5f + 0.5f * sinf(elapsed * 2.1f);
+        if ((frame % 2) == 0) {
             int sub_scale = (int)(1.4f * scale + 0.5f);
             if (sub_scale < 1) sub_scale = 1;
             int sub_y = (int)((float)c.h * 0.88f);
-            draw_unicore_emblem(&c, cx, emblem_cy, scale, pulse);
+            draw_unicore_emblem(&c, cx, emblem_cy, scale, elapsed);
             draw_wordmark(&c, "UNICORE OS", (int)cx, text_y, text_scale, 248, 250, 252);
-            draw_wordmark(&c, "BY RAJA ZAHIDI", (int)cx, sub_y, sub_scale, 180, 168, 128);
+            draw_wordmark(&c, "BY RAJA ZAHIDI", (int)cx, sub_y, sub_scale, 252, 211, 77);
             blit_to_fb(fb_mem, &finfo, &vinfo, &c, emblem_y0, c.h - 1);
         }
+
+        draw_progress_wave(&c, cx, bar_cy, bar_w, bar_h, elapsed);
+        blit_to_fb(fb_mem, &finfo, &vinfo, &c, bar_y0, bar_y1);
 
         frame++;
         struct timespec sleep_ts = {0, 33000000L}; /* ~30 FPS */

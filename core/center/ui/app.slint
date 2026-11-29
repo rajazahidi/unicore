@@ -1099,7 +1099,7 @@ export component MainWindow inherits Window {
     in-out property <int> login-user-idx: 0;
     in-out property <string> login-password: "";
     in-out property <string> login-error: "";
-    in-out property <string> login-clock-text: "Unicore OS v4.0.0";
+    in-out property <string> login-clock-text: "Unicore OS v4.1.0";
     in-out property <bool> open-show-advanced: false;
     in-out property <[TaskEntry]> task-list: [];
     in-out property <int> selected-task-idx: -1;
@@ -6497,7 +6497,7 @@ export component MainWindow inherits Window {
                     padding: 8px;
                     spacing: 4px;
 
-                    // Sidebar Brand Header (Unicore OS Imperial Leaf Emblem)
+                    // Sidebar Brand Header (Unicore OS Solar Eclipse Corona Emblem)
                     HorizontalLayout {
                         padding-left: 4px;
                         padding-right: 2px;
@@ -6506,17 +6506,17 @@ export component MainWindow inherits Window {
                         spacing: 8px;
                         Rectangle {
                             width: 28px; height: 28px; y: 2px; border-radius: 7px;
-                            background: @linear-gradient(135deg, #10b981 0%, #047857 100%);
-                            border-width: 1px;
+                            background: @linear-gradient(135deg, #1c1406 0%, #05080b 100%);
+                            border-width: 1.5px;
                             border-color: #fbbf24;
-                            Text { text: "UC"; color: #ffffff; font-size: 11px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+                            Text { text: "UC"; color: #fef08a; font-size: 11px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
                         }
                         VerticalLayout {
                             alignment: center;
                             horizontal-stretch: 1;
                             spacing: 0px;
                             Text { text: "Unicore"; color: UiTheme.text-primary; font-size: 13px; font-weight: 800; }
-                            Text { text: "v4.0.0"; color: UiTheme.text-muted; font-size: 10px; }
+                            Text { text: "v4.1.0"; color: UiTheme.text-muted; font-size: 10px; }
                         }
                         Rectangle {
                             width: 30px; height: 24px; y: 4px; border-radius: 5px;
@@ -7138,10 +7138,10 @@ export component MainWindow inherits Window {
                 spacing: 12px;
                 alignment: start;
 
-                // Official About Unicore OS & Developer Card
+                // Official About Unicore OS & Developer Card (Solar Eclipse Corona Edition)
                 Rectangle {
                     border-radius: 12px;
-                    background: @linear-gradient(135deg, #06281e 0%, #0d4a36 55%, #1e1b0e 100%);
+                    background: @linear-gradient(135deg, #07090e 0%, #241706 58%, #3f2606 100%);
                     border-width: 1px;
                     border-color: #fbbf24;
                     HorizontalLayout {
@@ -7152,12 +7152,12 @@ export component MainWindow inherits Window {
                             height: 56px;
                             y: 4px;
                             border-radius: 14px;
-                            background: @linear-gradient(135deg, #10b981 0%, #059669 55%, #064e3b 100%);
+                            background: @linear-gradient(135deg, #1f1606 0%, #05080b 100%);
                             border-width: 2px;
                             border-color: #fbbf24;
                             Text {
                                 text: "UC";
-                                color: #ffffff;
+                                color: #fef08a;
                                 font-size: 20px;
                                 font-weight: 800;
                                 horizontal-alignment: center;
@@ -7169,7 +7169,7 @@ export component MainWindow inherits Window {
                             horizontal-stretch: 1;
                             spacing: 3px;
                             Text {
-                                text: "Unicore OS  v4.0.0";
+                                text: "Unicore OS  v4.1.0";
                                 color: #ffffff;
                                 font-size: 17px;
                                 font-weight: 800;
@@ -7182,8 +7182,8 @@ export component MainWindow inherits Window {
                                 overflow: elide;
                             }
                             Text {
-                                text: "Sovereign Universal Desktop • Native Compatibility Engine • 0 MB Idle Architecture";
-                                color: #a7f3d0;
+                                text: "Sovereign Universal Desktop • Solar Eclipse Corona Edition • 0 MB Idle Architecture";
+                                color: #fcd34d;
                                 font-size: 11px;
                                 overflow: elide;
                             }

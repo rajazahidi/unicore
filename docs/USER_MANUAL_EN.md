@@ -1,8 +1,8 @@
-# Unicore OS `v4.0.0` — Official User Manual (English)
+# Unicore OS `v4.1.0` — Official User Manual (English)
 
 > **Developer & Architect:** Raja Zahidi bin Raja Abdullah (`rajazahidi@aol.com`)
 
-Welcome to **Unicore OS `v4.0.0`** — an original, fast, zero-bloat universal desktop operating system crafted for effortless everyday usability with real clickable Desktop Icons (`Unicore-Icons`), bank-grade privacy, native Post-Quantum VPN, studio-grade audio Equalizer, and invisible automatic execution for desktop apps (`.exe`/`.msi`/`.com`/`.bat`), optical game discs (`.iso`/`.cue`/`.bin`/`.mds`/`.nrg`), Web Apps, and Mobile (`.apk`) applications.
+Welcome to **Unicore OS `v4.1.0`** — an original, fast, zero-bloat universal desktop operating system crafted for effortless everyday usability with real clickable Desktop Icons (`Unicore-Icons`), bank-grade privacy, native Post-Quantum VPN, studio-grade audio Equalizer, and invisible automatic execution for desktop apps (`.exe`/`.msi`/`.com`/`.bat`), optical game discs (`.iso`/`.cue`/`.bin`/`.mds`/`.nrg`), Web Apps, and Mobile (`.apk`) applications.
 
 ---
 
@@ -10,7 +10,7 @@ Welcome to **Unicore OS `v4.0.0`** — an original, fast, zero-bloat universal d
 
 ### 1.1 Desktop Icons, Start Menu, Taskbar & Right-Click Menus
 - **Clickable Desktop Icons (`~/Desktop`):** Real desktop shortcuts (*This PC, Google Chrome, App Store, Game Hub, Unicore Center, Trash*) plus any folder, document, or app shortcut you create — styled with bespoke `Unicore-Icons` luxury vectors. Double-click to open, right-click for quick actions (*Open, Copy Path, Move to Trash*).
-- **Start Menu (`Super` / Meta key or bottom leaf crest icon):** Instant search across all apps, 12 pinned everyday apps, 6 recommended quick tools, *All apps >* alphabetical list, personal folder shortcuts, Emoji Picker, and Power menu.
+- **Start Menu (`Super` / Meta key or bottom golden solar eclipse icon):** Instant search across all apps, 12 pinned everyday apps, 6 recommended quick tools, *All apps >* alphabetical list, personal folder shortcuts, Emoji Picker, and Power menu.
 - **Taskbar:** Displays Control Panel icon, centered Start + Search + Files + Google Chrome + App Store + open window icons, Quick Settings cluster, Clock (24h or 12h), and Show Desktop sliver.
 - **Desktop Right-Click Menu:** Right-click any empty desktop space for **New Folder**, **New Text Document**, **Themes & Wallpaper**, **Display Settings**, **Control Panel**, **About Unicore OS**, **Refresh Desktop**, or **Open Terminal**.
 - **Computer Explorer (`Super + E`):** Browse local folders (*Documents, Downloads, Pictures, Music, Videos*), internal drives, USB sticks (auto-mounted plug-and-play), and `~/Cloud` drives. Right-click any file or folder to **Open Terminal Here**, **Copy Path**, **Print File**, **Extract Here / Compress to ZIP**, or **Run in Sandbox**.

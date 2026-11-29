@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate lightweight branded Unicore OS Imperial Leaf framebuffer boot splash (P6 PPM + fbsplash.ini).
+"""Generate lightweight branded Unicore OS Solar Eclipse Corona framebuffer boot splash (P6 PPM + fbsplash.ini).
 
 Developed by Raja Zahidi bin Raja Abdullah <rajazahidi@aol.com>.
 Uses Python standard library only so it runs inside Alpine 3.22 containers with zero extra deps.
@@ -53,10 +53,11 @@ def draw_text(buf, text, cx, y0, scale, rgb):
 
 def generate(out_ppm, out_ini):
     buf = bytearray(W * H * 3)
-    cx, cy = W // 2, 186
-    scale = 48.0
-    vein_ys = (-0.30, 0.04, 0.36)
-    vein_max_u = (0.26, 0.42, 0.38)
+    cx, cy = W // 2, 184
+    r_ring = 48.0
+    r_disc = 45.2
+    fx_star = cx + r_ring * 0.72
+    fy_star = cy - r_ring * 0.69
 
     for y in range(H):
         row_off = y * W * 3
@@ -64,42 +65,43 @@ def generate(out_ppm, out_ini):
             dx = x - cx
             dy = y - cy
             dist = math.hypot(dx, dy)
-            r, g, b = 5, 8, 11
-            if dist < 135.0:
-                glow = (1.0 - dist / 135.0) ** 3
-                r = min(255, int(r + 36 * glow))
-                g = min(255, int(g + 64 * glow))
-                b = min(255, int(b + 38 * glow))
+            r, g, b = 5.0, 8.0, 11.0
 
-            u = dx / scale
-            v = dy / scale
-            # Stem below leaf base
-            if 0.58 <= v <= 0.94 and abs(dx) <= 2.2:
-                r, g, b = 242, 188, 54
-            # Imperial leaf blade
-            elif -0.88 <= v <= 0.68:
-                t = (v + 0.88) / 1.56
-                half_w = 0.68 * (math.sin(t * math.pi) ** 0.78) * (0.62 + 0.56 * (t ** 0.45) * (1.12 - 0.30 * t))
-                if abs(u) <= half_w:
-                    is_right = u >= 0.0
-                    shade = (0.76 - 0.24 * t) if is_right else (1.06 - 0.32 * t)
-                    r = min(255, int((8 if is_right else 18) * shade))
-                    g = min(255, int((132 if is_right else 192) * shade))
-                    b = min(255, int((88 if is_right else 128) * shade))
-                    # 24k Gold spine & lateral veins
-                    in_vein = abs(u) < (0.015 + 0.022 * t)
-                    if not in_vein and abs(u) >= 0.01:
-                        for vy, vmax in zip(vein_ys, vein_max_u):
-                            if abs(u) <= vmax and abs(v - (vy - abs(u) * 0.78)) < 0.026:
-                                in_vein = True
-                                break
-                    if in_vein or (half_w - abs(u)) < 0.045:
-                        r, g, b = 248, 200, 62
+            if dist < 140.0:
+                glow = (1.0 - dist / 140.0) ** 3
+                ring_aura = math.exp(-((dist - r_ring) ** 2) / 180.0)
+                r += 78.0 * glow + 120.0 * ring_aura
+                g += 52.0 * glow + 78.0 * ring_aura
+                b += 12.0 * glow + 14.0 * ring_aura
+
+            if abs(dist - r_ring) <= 2.6:
+                r, g, b = 251.0, 196.0, 56.0
+            elif dist < r_disc:
+                r, g, b = 5.0, 8.0, 11.0
+                # Etched champagne-gold U inside totality
+                hw = 13.0
+                in_stem = (-12.0 <= dy <= 3.0) and (abs(abs(dx) - hw) <= 2.0)
+                in_arc = (dy >= 3.0) and (abs(math.hypot(dx, dy - 3.0) - hw) <= 2.0)
+                if in_stem or in_arc:
+                    r, g, b = 252.0, 211.0, 92.0
+
+            # 1-o'clock diamond star flare
+            sx = x - fx_star
+            sy = y - fy_star
+            sd = math.hypot(sx, sy)
+            if sd < 24.0:
+                core = math.exp(-(sd * sd) / 18.0)
+                ray_h = math.exp(-abs(sy) * 0.9) * math.exp(-abs(sx) * 0.14)
+                ray_v = math.exp(-abs(sx) * 0.9) * math.exp(-abs(sy) * 0.14)
+                star = min(1.2, core + (ray_h + ray_v) * 0.85)
+                r = min(255.0, r + 255.0 * star)
+                g = min(255.0, g + 244.0 * star)
+                b = min(255.0, b + 195.0 * star)
 
             off = row_off + x * 3
-            buf[off] = r
-            buf[off + 1] = g
-            buf[off + 2] = b
+            buf[off] = min(255, int(r))
+            buf[off + 1] = min(255, int(g))
+            buf[off + 2] = min(255, int(b))
 
     draw_text(buf, "UNICORE OS", W // 2, 282, 4, (248, 250, 252))
 
@@ -108,9 +110,9 @@ def generate(out_ppm, out_ini):
         for x in range(bx0 - 2, bx0 + bw + 2):
             off = (y * W + x) * 3
             if y < by0 or y >= by0 + bh or x < bx0 or x >= bx0 + bw:
-                buf[off : off + 3] = bytes((28, 48, 40))
+                buf[off : off + 3] = bytes((48, 38, 22))
             else:
-                buf[off : off + 3] = bytes((14, 24, 22))
+                buf[off : off + 3] = bytes((24, 20, 14))
 
     os.makedirs(os.path.dirname(os.path.abspath(out_ppm)), exist_ok=True)
     with open(out_ppm, "wb") as f:
@@ -123,9 +125,9 @@ def generate(out_ppm, out_ini):
             f"BAR_HEIGHT={bh}\n"
             f"BAR_LEFT={bx0}\n"
             f"BAR_TOP={by0}\n"
-            "BAR_R=16\n"
-            "BAR_G=185\n"
-            "BAR_B=129\n"
+            "BAR_R=251\n"
+            "BAR_G=191\n"
+            "BAR_B=36\n"
         )
 
 

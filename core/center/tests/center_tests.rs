@@ -2165,8 +2165,8 @@ USB\tLogitech Receiver\tusbcore\tUSB\tConnected\n";
     assert_ne!(en.title_devmgr, ms.title_devmgr);
     assert_ne!(en.title_storage, ms.title_storage);
     assert_ne!(en.title_region, ms.title_region);
-    assert!(en.title_guide.contains("4.0.0"));
-    assert!(ms.title_guide.contains("4.0.0"));
+    assert!(en.title_guide.contains("4.1.0"));
+    assert!(ms.title_guide.contains("4.1.0"));
 }
 
 #[test]
@@ -2354,7 +2354,7 @@ fn v400_unicore_imperial_leaf_icons_idle_safety_and_brand_safety_work() {
     assert_eq!(about_opts.mode, LaunchMode::FullCenter);
     assert_eq!(about_opts.initial_tab, 2);
 
-    // 2. Unicore OS v4.0.0 branding & zero third-party brand mentions in EN/BM UI labels
+    // 2. Unicore OS v4.1.0 branding & zero third-party brand mentions in EN/BM UI labels
     let forbidden_brands = [
         "windows 11",
         "zorin",
@@ -2369,7 +2369,7 @@ fn v400_unicore_imperial_leaf_icons_idle_safety_and_brand_safety_work() {
         assert!(lbl.title_center.contains("Unicore"), "title_center={}", lbl.title_center);
         assert!(lbl.title_start_menu.contains("Unicore"), "title_start_menu={}", lbl.title_start_menu);
         assert!(lbl.title_quick.contains("Unicore"), "title_quick={}", lbl.title_quick);
-        assert!(lbl.title_guide.contains("Unicore") && lbl.title_guide.contains("4.0.0"));
+        assert!(lbl.title_guide.contains("Unicore") && lbl.title_guide.contains("4.1.0"));
         for field in [
             &lbl.title_center,
             &lbl.title_start_menu,
@@ -2424,7 +2424,7 @@ fn v400_unicore_imperial_leaf_icons_idle_safety_and_brand_safety_work() {
     ] {
         let low_m = manual.to_ascii_lowercase();
         assert!(manual.contains("Unicore OS"));
-        assert!(manual.contains("4.0.0"));
+        assert!(manual.contains("4.1.0"));
         assert!(!low_m.contains("fragaria"));
         for bad in ["windows 11", "zorin", "play store", "microsoft store", "macos", "airdrop"] {
             assert!(!low_m.contains(bad), "Forbidden brand '{bad}' found in user manual");
@@ -2433,7 +2433,7 @@ fn v400_unicore_imperial_leaf_icons_idle_safety_and_brand_safety_work() {
     let os_rel = include_str!("../../../os-builder/overlay/etc/os-release");
     assert!(os_rel.contains("NAME=\"Unicore OS\""));
     assert!(os_rel.contains("ID=unicore"));
-    assert!(os_rel.contains("VERSION_ID=\"4.0.0\""));
+    assert!(os_rel.contains("VERSION_ID=\"4.1.0\""));
     assert!(os_rel.contains("Raja Zahidi bin Raja Abdullah"));
     assert!(os_rel.contains("rajazahidi@aol.com"));
 
@@ -2467,6 +2467,10 @@ fn v400_unicore_imperial_leaf_icons_idle_safety_and_brand_safety_work() {
     ] {
         assert!(svg.contains("<svg") && svg.contains("linearGradient"));
     }
+    let os_svg = include_str!("../../../os-builder/overlay/usr/share/icons/Unicore-Icons/scalable/apps/unicore-os.svg");
+    assert!(os_svg.contains("ecGold") && os_svg.contains("circle"));
+    let pc_svg = include_str!("../../../os-builder/overlay/usr/share/icons/Unicore-Icons/scalable/devices/computer.svg");
+    assert!(pc_svg.contains("Solar Eclipse Corona"));
 
     // 7. Screen Idle / Screensaver Hang Prevention (wlopm + password-gated lock without blur freeze)
     let pwr_sh = include_str!("../../../os-builder/overlay/usr/libexec/unicore-power");

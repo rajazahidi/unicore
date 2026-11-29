@@ -61,7 +61,7 @@ pub const THEME_PRESETS: [ThemePresetInfo; 10] = [
         preview_win_hex: "#1e293b",
         preview_title_hex: "#0f172a",
         preview_bar_hex: "#0f172a",
-        preview_accent_hex: "#10b981",
+        preview_accent_hex: "#fbbf24",
     },
     ThemePresetInfo {
         id: "daylight",
