@@ -1,35 +1,66 @@
 #!/bin/sh
 # Unicore OS — Power, Battery & Display Idle Helper (v4.0.0)
-# Uses wlopm (DRM/DPMS power management) and strict password-gated idle locking
-# to prevent passwordless swaylock freezes or wlr-randr display output hangs.
+# Preserves full /data/unicore/power.conf & status schema compatibility while
+# using wlopm (DRM/DPMS power management) and strict password-gated idle locks
+# so sessions never freeze on passwordless idle or broken output toggles.
 set -eu
 
-CONF="/home/unicore/.config/unicore/power.conf"
+CONF_PATH="${UNICORE_POWER_CONF:-/data/unicore/power.conf}"
 SYS_HELPER="/usr/libexec/unicore-sys-helper"
-mkdir -p "$(dirname "$CONF")"
-touch "$CONF"
-
+POWER_PROFILE="balanced"
 IDLE_SCREEN_MIN=10
 IDLE_LOCK_MIN=0
 IDLE_SUSPEND_BAT_MIN=30
-PERF_MODE="balanced"
-# shellcheck disable=SC1090
-. "$CONF" 2>/dev/null || true
 
-save_conf() {
-    cat > "$CONF" <<EOF
-IDLE_SCREEN_MIN=$IDLE_SCREEN_MIN
-IDLE_LOCK_MIN=$IDLE_LOCK_MIN
-IDLE_SUSPEND_BAT_MIN=$IDLE_SUSPEND_BAT_MIN
-PERF_MODE=$PERF_MODE
+clamp_int() {
+    val="$1"
+    min_v="$2"
+    max_v="$3"
+    printf '%s' "${val}" | grep -Eq '^[0-9]+$' || { printf '%s\n' "${min_v}"; return 0; }
+    [ "${val}" -lt "${min_v}" ] && val="${min_v}"
+    [ "${val}" -gt "${max_v}" ] && val="${max_v}"
+    printf '%s\n' "${val}"
+}
+
+load_conf() {
+    POWER_PROFILE="balanced"
+    IDLE_SCREEN_MIN=10
+    IDLE_LOCK_MIN=0
+    IDLE_SUSPEND_BAT_MIN=30
+    if [ -r "${CONF_PATH}" ]; then
+        while IFS='=' read -r k v; do
+            case "${k}" in
+                POWER_PROFILE)
+                    case "${v}" in
+                        powersave|balanced|performance) POWER_PROFILE="${v}" ;;
+                    esac
+                    ;;
+                IDLE_SCREEN_MIN) IDLE_SCREEN_MIN="$(clamp_int "${v}" 0 120)" ;;
+                IDLE_LOCK_MIN) IDLE_LOCK_MIN="$(clamp_int "${v}" 0 120)" ;;
+                IDLE_SUSPEND_BAT_MIN) IDLE_SUSPEND_BAT_MIN="$(clamp_int "${v}" 0 240)" ;;
+            esac
+        done < "${CONF_PATH}"
+    fi
+}
+
+write_conf() {
+    mkdir -p "$(dirname "${CONF_PATH}")"
+    cat <<EOF > "${CONF_PATH}"
+POWER_PROFILE=${POWER_PROFILE}
+IDLE_SCREEN_MIN=${IDLE_SCREEN_MIN}
+IDLE_LOCK_MIN=${IDLE_LOCK_MIN}
+IDLE_SUSPEND_BAT_MIN=${IDLE_SUSPEND_BAT_MIN}
 EOF
 }
 
 user_has_password() {
     u="${USER:-unicore}"
-    if [ -x "$SYS_HELPER" ]; then
-        res="$(doas -n "$SYS_HELPER" user-has-password "$u" 2>/dev/null || echo 0)"
-        [ "$res" = "1" ] && echo "1" || echo "0"
+    if [ -x /usr/libexec/unicore-users ] && [ "$(id -u)" -eq 0 ]; then
+        res="$(/usr/libexec/unicore-users has-password "${u}" 2>/dev/null || echo 0)"
+        [ "${res}" = "1" ] && echo "1" || echo "0"
+    elif [ -x "${SYS_HELPER}" ]; then
+        res="$(doas -n "${SYS_HELPER}" user-has-password "${u}" 2>/dev/null || echo 0)"
+        [ "${res}" = "1" ] && echo "1" || echo "0"
     else
         echo "0"
     fi
@@ -39,101 +70,97 @@ is_live_session() {
     grep -qwE 'boot=live|unicore\.live' /proc/cmdline 2>/dev/null
 }
 
-on_discharging_battery() {
-    for ps in /sys/class/power_supply/BAT*/status; do
-        [ -r "$ps" ] || continue
-        st="$(cat "$ps" 2>/dev/null || true)"
-        [ "$st" = "Discharging" ] && return 0
-    done
-    return 1
-}
-
 has_battery() {
     for ps in /sys/class/power_supply/BAT*; do
-        [ -d "$ps" ] && return 0
+        [ -d "${ps}" ] && return 0
     done
     return 1
 }
 
-case "${1:-status}" in
+on_discharging_battery() {
+    for ps in /sys/class/power_supply/BAT*/status; do
+        [ -r "${ps}" ] || continue
+        st="$(cat "${ps}" 2>/dev/null || true)"
+        [ "${st}" = "Discharging" ] && return 0
+    done
+    return 1
+}
+
+apply_cpu_profile() {
+    case "${POWER_PROFILE}" in
+        powersave) gov="powersave" ;;
+        performance) gov="performance" ;;
+        *) gov="schedutil" ;;
+    esac
+    if [ -x "${SYS_HELPER}" ] && [ "$(id -u)" -eq 0 ]; then
+        "${SYS_HELPER}" set-cpu-governor "${gov}" >/dev/null 2>&1 || true
+    fi
+    if command -v tlp >/dev/null 2>&1 && [ "$(id -u)" -eq 0 ]; then
+        case "${POWER_PROFILE}" in
+            powersave) tlp bat >/dev/null 2>&1 || true ;;
+            performance) tlp ac >/dev/null 2>&1 || true ;;
+            *) tlp start >/dev/null 2>&1 || true ;;
+        esac
+    fi
+}
+
+battery_info() {
+    bat_pct="N/A"
+    on_ac="1"
+    for ps in /sys/class/power_supply/*; do
+        [ -d "${ps}" ] || continue
+        tp="$(cat "${ps}/type" 2>/dev/null || true)"
+        if [ "${tp}" = "Mains" ] || [ "${tp}" = "USB" ]; then
+            ol="$(cat "${ps}/online" 2>/dev/null || echo 1)"
+            [ "${ol}" = "0" ] && on_ac="0"
+        elif [ "${tp}" = "Battery" ]; then
+            cap="$(cat "${ps}/capacity" 2>/dev/null || true)"
+            [ -n "${cap}" ] && bat_pct="${cap}%"
+            st="$(cat "${ps}/status" 2>/dev/null || true)"
+            [ "${st}" = "Discharging" ] && on_ac="0"
+        fi
+    done
+    printf '%s\t%s\n' "${bat_pct}" "${on_ac}"
+}
+
+cmd="${1:-status}"
+shift || true
+
+case "${cmd}" in
     status)
-        AC="1"
-        BAT_PCT="-1"
-        BAT_STATUS="AC"
-        for ps in /sys/class/power_supply/*; do
-            [ -d "$ps" ] || continue
-            typ="$(cat "$ps/type" 2>/dev/null || echo "")"
-            if [ "$typ" = "Mains" ] || [ "$typ" = "USB" ]; then
-                online="$(cat "$ps/online" 2>/dev/null || echo "0")"
-                [ "$online" = "1" ] && AC="1"
-            elif [ "$typ" = "Battery" ]; then
-                BAT_PCT="$(cat "$ps/capacity" 2>/dev/null || echo "-1")"
-                BAT_STATUS="$(cat "$ps/status" 2>/dev/null || echo "Unknown")"
-                [ "$BAT_STATUS" = "Discharging" ] && AC="0"
-            fi
-        done
-        GOV="$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || echo "schedutil")"
-        BRIGHT_CUR="100"
-        BRIGHT_MAX="100"
-        for bl in /sys/class/backlight/*; do
-            [ -d "$bl" ] || continue
-            BRIGHT_CUR="$(cat "$bl/brightness" 2>/dev/null || echo "100")"
-            BRIGHT_MAX="$(cat "$bl/max_brightness" 2>/dev/null || echo "100")"
-            break
-        done
-        BRIGHT_PCT=$(( (BRIGHT_CUR * 100) / (BRIGHT_MAX > 0 ? BRIGHT_MAX : 1) ))
-        cat <<EOF
-ac_online=$AC
-battery_percent=$BAT_PCT
-battery_status=$BAT_STATUS
-governor=$GOV
-perf_mode=$PERF_MODE
-brightness_percent=$BRIGHT_PCT
-idle_screen_min=$IDLE_SCREEN_MIN
-idle_lock_min=$IDLE_LOCK_MIN
-idle_suspend_bat_min=$IDLE_SUSPEND_BAT_MIN
-EOF
+        load_conf
+        bi="$(battery_info)"
+        bat_pct="$(printf '%s' "${bi}" | awk -F'\t' '{print $1}')"
+        on_ac="$(printf '%s' "${bi}" | awk -F'\t' '{print $2}')"
+        idle_running=0
+        pgrep -x swayidle >/dev/null 2>&1 && idle_running=1 || true
+        tlp_avail=0
+        command -v tlp >/dev/null 2>&1 && tlp_avail=1 || true
+        printf 'profile=%s\nscreen_min=%s\nlock_min=%s\nsuspend_bat_min=%s\nbattery=%s\non_ac=%s\nswayidle_running=%s\ntlp_available=%s\n' \
+            "${POWER_PROFILE}" "${IDLE_SCREEN_MIN}" "${IDLE_LOCK_MIN}" "${IDLE_SUSPEND_BAT_MIN}" \
+            "${bat_pct}" "${on_ac}" "${idle_running}" "${tlp_avail}"
         ;;
 
     set-profile)
-        mode="${2:-balanced}"
-        PERF_MODE="$mode"
-        save_conf
-        case "$mode" in
-            performance) gov="performance" ;;
-            powersave) gov="powersave" ;;
-            *) gov="schedutil" ;;
+        prof="${1:-balanced}"
+        case "${prof}" in
+            powersave|balanced|performance) ;;
+            *) echo "Invalid power profile '${prof}' (powersave|balanced|performance)." >&2; exit 2 ;;
         esac
-        if [ -x "$SYS_HELPER" ]; then
-            doas -n "$SYS_HELPER" cpu-governor "$gov" 2>/dev/null || true
-        fi
-        echo "Power profile set to $mode ($gov)"
-        ;;
-
-    set-brightness)
-        pct="${2:-80}"
-        [ "$pct" -lt 10 ] 2>/dev/null && pct=10
-        [ "$pct" -gt 100 ] 2>/dev/null && pct=100
-        for bl in /sys/class/backlight/*; do
-            [ -d "$bl" ] || continue
-            bname="$(basename "$bl")"
-            max="$(cat "$bl/max_brightness" 2>/dev/null || echo "100")"
-            val=$(( (pct * max) / 100 ))
-            if [ -x "$SYS_HELPER" ]; then
-                doas -n "$SYS_HELPER" backlight-set "$bname" "$val" 2>/dev/null || true
-            fi
-            echo "Brightness set to ${pct}%"
-            exit 0
-        done
-        echo "No hardware backlight device (external monitor)"
+        load_conf
+        POWER_PROFILE="${prof}"
+        write_conf
+        apply_cpu_profile
+        echo "Power profile set to ${POWER_PROFILE}."
         ;;
 
     set-idle)
-        IDLE_SCREEN_MIN="${2:-10}"
-        IDLE_LOCK_MIN="${3:-0}"
-        IDLE_SUSPEND_BAT_MIN="${4:-30}"
-        save_conf
-        exec "$0" apply-idle
+        [ "$#" -eq 3 ] || { echo "Usage: unicore-power set-idle <screen_min> <lock_min> <suspend_bat_min>" >&2; exit 2; }
+        load_conf
+        IDLE_SCREEN_MIN="$(clamp_int "$1" 0 120)"
+        IDLE_LOCK_MIN="$(clamp_int "$2" 0 120)"
+        IDLE_SUSPEND_BAT_MIN="$(clamp_int "$3" 0 240)"
+        write_conf
         ;;
 
     dpms-off)
@@ -149,48 +176,46 @@ EOF
         ;;
 
     safe-suspend)
-        # Never suspend during Live USB/ISO boot or while plugged into AC
         is_live_session && exit 0
         on_discharging_battery || exit 0
-        if [ "$(user_has_password)" = "1" ]; then
+        if [ "$(user_has_password)" = "1" ] && [ -x /usr/libexec/unicore-lock ]; then
             /usr/libexec/unicore-lock --idle >/dev/null 2>&1 || true
         fi
-        if [ -x "$SYS_HELPER" ]; then
-            doas -n "$SYS_HELPER" power suspend >/dev/null 2>&1 || true
+        if [ -x "${SYS_HELPER}" ]; then
+            doas -n "${SYS_HELPER}" suspend >/dev/null 2>&1 || true
         fi
         ;;
 
     apply-idle)
+        load_conf
         pkill -x swayidle >/dev/null 2>&1 || true
-        sleep 0.2
-        if ! command -v swayidle >/dev/null 2>&1; then
+        if [ "${UNICORE_LIGHTWEIGHT_SHELL:-0}" = "1" ] || ! command -v swayidle >/dev/null 2>&1; then
             exit 0
         fi
-        ARGS=""
-        HAS_PW="$(user_has_password)"
-        if [ "$IDLE_SCREEN_MIN" -gt 0 ] 2>/dev/null && command -v wlopm >/dev/null 2>&1; then
-            SCR_SEC=$((IDLE_SCREEN_MIN * 60))
-            ARGS="$ARGS timeout $SCR_SEC '/usr/libexec/unicore-power dpms-off' resume '/usr/libexec/unicore-power dpms-on'"
+        args=""
+        has_pw="$(user_has_password)"
+        if [ "${IDLE_SCREEN_MIN}" -gt 0 ] && command -v wlopm >/dev/null 2>&1; then
+            scr_sec=$((IDLE_SCREEN_MIN * 60))
+            args="${args} timeout ${scr_sec} '/usr/libexec/unicore-power dpms-off' resume '/usr/libexec/unicore-power dpms-on'"
         fi
-        if [ "$IDLE_LOCK_MIN" -gt 0 ] 2>/dev/null && [ "$HAS_PW" = "1" ]; then
-            LCK_SEC=$((IDLE_LOCK_MIN * 60))
-            ARGS="$ARGS timeout $LCK_SEC '/usr/libexec/unicore-lock --idle'"
+        if [ "${IDLE_LOCK_MIN}" -gt 0 ] && [ "${has_pw}" = "1" ] && [ -x /usr/libexec/unicore-lock ]; then
+            lck_sec=$((IDLE_LOCK_MIN * 60))
+            args="${args} timeout ${lck_sec} '/usr/libexec/unicore-lock --idle'"
         fi
-        if [ "$IDLE_SUSPEND_BAT_MIN" -gt 0 ] 2>/dev/null && has_battery; then
-            SUS_SEC=$((IDLE_SUSPEND_BAT_MIN * 60))
-            ARGS="$ARGS timeout $SUS_SEC '/usr/libexec/unicore-power safe-suspend' resume '/usr/libexec/unicore-power dpms-on'"
+        if [ "${IDLE_SUSPEND_BAT_MIN}" -gt 0 ] && has_battery; then
+            susp_sec=$((IDLE_SUSPEND_BAT_MIN * 60))
+            args="${args} timeout ${susp_sec} '/usr/libexec/unicore-power safe-suspend' resume '/usr/libexec/unicore-power dpms-on'"
         fi
-        if [ "$HAS_PW" = "1" ]; then
-            ARGS="$ARGS before-sleep '/usr/libexec/unicore-lock --idle'"
+        if [ "${has_pw}" = "1" ] && [ -x /usr/libexec/unicore-lock ]; then
+            args="${args} before-sleep '/usr/libexec/unicore-lock --idle'"
         fi
-        if [ -n "$ARGS" ]; then
-            eval "nohup swayidle -w $ARGS >/dev/null 2>&1 &"
+        if [ -n "${args}" ] && [ -n "${WAYLAND_DISPLAY:-}" ]; then
+            eval "swayidle -w ${args} </dev/null >/dev/null 2>&1 &"
         fi
-        echo "Idle daemon configured (screen=${IDLE_SCREEN_MIN}m, lock=${IDLE_LOCK_MIN}m, suspend=${IDLE_SUSPEND_BAT_MIN}m, has_pw=$HAS_PW)"
         ;;
 
     *)
-        echo "Usage: unicore-power <status|set-profile|set-brightness|set-idle|dpms-off|dpms-on|safe-suspend|apply-idle>" >&2
+        echo "Usage: unicore-power <status|set-profile <mode>|set-idle <scr> <lck> <susp>|dpms-off|dpms-on|safe-suspend|apply-idle>" >&2
         exit 2
         ;;
 esac

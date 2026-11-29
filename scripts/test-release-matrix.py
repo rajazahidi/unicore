@@ -720,7 +720,7 @@ for ic_path in \
     apps/preferences-system.svg apps/utilities-terminal.svg apps/network-vpn.svg apps/multimedia-volume-control.svg \
     devices/computer.svg devices/drive-harddisk.svg \
     places/folder.svg places/folder-documents.svg places/user-home.svg places/user-trash.svg places/user-trash-full.svg; do
-    test -f "/usr/share/icons/Unicore-Icons/${ic_path}" || { echo "ERROR: Missing Unicore-Icons/${ic_path}"; exit 1; }
+    test -f "/usr/share/icons/Unicore-Icons/scalable/${ic_path}" || { echo "ERROR: Missing Unicore-Icons/scalable/${ic_path}"; exit 1; }
 done
 test -x /usr/libexec/unicore-desktop-icons
 /usr/libexec/unicore-desktop-icons --check | grep -q '"Unicore OS"'
@@ -745,7 +745,7 @@ grep -q 'load-open' /usr/share/applications/unicore-retro-iso.desktop
 # Verify permanent Screen Idle / Screensaver Hang Fix (wlopm + /etc/pam.d/swaylock + password-gated lock)
 command -v wlopm >/dev/null 2>&1
 test -f /etc/pam.d/swaylock
-PW_STATE="$(doas -n /usr/libexec/unicore-sys-helper user-has-password unicore)"
+PW_STATE="$(su -s /bin/sh unicore -c 'doas -n /usr/libexec/unicore-sys-helper user-has-password unicore')"
 [ "${PW_STATE}" = "0" ] || { echo "ERROR: Expected unicore live user passwordless state=0, got ${PW_STATE}"; exit 1; }
 su -s /bin/sh unicore -c 'export HOME=/home/unicore XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0; /usr/libexec/unicore-lock --idle'
 if pgrep -x swaylock >/dev/null 2>&1; then
