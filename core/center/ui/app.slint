@@ -733,7 +733,9 @@ component StoreAppCard inherits Rectangle {
     callback install-clicked(string);
     callback launch-clicked(string);
 
-    height: 158px;
+    height: 164px;
+    preferred-width: 0px;
+    clip: true;
     border-radius: 10px;
     background: card-ta.has-hover ? UiTheme.surface-subtle : UiTheme.card-bg;
     border-width: 1px;
@@ -745,14 +747,14 @@ component StoreAppCard inherits Rectangle {
 
     VerticalLayout {
         padding: 12px;
-        spacing: 8px;
+        spacing: 6px;
 
         // Top row: Color Icon Tile + Name + Platform/Version
         HorizontalLayout {
             spacing: 10px;
             Rectangle {
-                width: 46px;
-                height: 46px;
+                width: 44px;
+                height: 44px;
                 border-radius: 10px;
                 background: item.accent-color;
                 Text {
@@ -766,6 +768,7 @@ component StoreAppCard inherits Rectangle {
             }
             VerticalLayout {
                 alignment: center;
+                preferred-width: 0px;
                 horizontal-stretch: 1;
                 spacing: 2px;
                 Text {
@@ -776,7 +779,7 @@ component StoreAppCard inherits Rectangle {
                     overflow: elide;
                 }
                 Text {
-                    text: item.platform-short + " • v" + item.version + " • " + item.size-label;
+                    text: item.platform-short + " • " + (item.version == "Flathub" ? "Flathub" : "v" + item.version) + " • " + item.size-label;
                     color: UiTheme.text-muted;
                     font-size: 10px;
                     overflow: elide;
@@ -784,14 +787,19 @@ component StoreAppCard inherits Rectangle {
             }
         }
 
-        // Middle summary
-        Text {
-            text: item.summary;
-            color: UiTheme.text-secondary;
-            font-size: 11px;
-            wrap: word-wrap;
-            overflow: elide;
+        // Middle summary (clipped to 3 clean lines so Get/Open button never overflows)
+        Rectangle {
             vertical-stretch: 1;
+            clip: true;
+            Text {
+                width: parent.width;
+                height: parent.height;
+                text: item.summary;
+                color: UiTheme.text-secondary;
+                font-size: 11px;
+                wrap: word-wrap;
+                overflow: elide;
+            }
         }
 
         // Bottom strip: Verification badge + Get/Open button
@@ -9811,7 +9819,7 @@ export component MainWindow inherits Window {
                                         font-weight: 800;
                                     }
                                     Text {
-                                        text: root.store-featured.name + "  v" + root.store-featured.version;
+                                        text: root.store-featured.name + (root.store-featured.version == "Flathub" ? " • Flathub" : "  v" + root.store-featured.version);
                                         color: #ffffff;
                                         font-size: 18px;
                                         font-weight: 800;
@@ -9981,7 +9989,7 @@ export component MainWindow inherits Window {
                                 install-clicked(id) => { root.store-install-app(id); }
                                 launch-clicked(app-id) => { root.store-launch-app(app-id, row.a.is-flatpak); }
                             }
-                            if !row.has-a : Rectangle { horizontal-stretch: 1; }
+                            if !row.has-a : Rectangle { preferred-width: 0px; horizontal-stretch: 1; }
 
                             if row.has-b : StoreAppCard {
                                 item: row.b;
@@ -9996,7 +10004,7 @@ export component MainWindow inherits Window {
                                 install-clicked(id) => { root.store-install-app(id); }
                                 launch-clicked(app-id) => { root.store-launch-app(app-id, row.b.is-flatpak); }
                             }
-                            if !row.has-b : Rectangle { horizontal-stretch: 1; }
+                            if !row.has-b : Rectangle { preferred-width: 0px; horizontal-stretch: 1; }
 
                             if row.has-c : StoreAppCard {
                                 item: row.c;
@@ -10011,7 +10019,7 @@ export component MainWindow inherits Window {
                                 install-clicked(id) => { root.store-install-app(id); }
                                 launch-clicked(app-id) => { root.store-launch-app(app-id, row.c.is-flatpak); }
                             }
-                            if !row.has-c : Rectangle { horizontal-stretch: 1; }
+                            if !row.has-c : Rectangle { preferred-width: 0px; horizontal-stretch: 1; }
                         }
                     }
                 }

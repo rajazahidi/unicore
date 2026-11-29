@@ -16,14 +16,14 @@
       "filename": "com.google.Chrome",
       "archive_entry": "",
       "bundled_path": "",
-      "summary_en": "Official Google Chrome web browser on Wayland with Google Account Sync, Extensions, and Widevine DRM.",
+      "summary_en": "Official Google Chrome on Wayland with Google Sync, Extensions, and Widevine DRM.",
       "summary_ms": "Pelayar web rasmi Google Chrome pada Wayland dengan Google Sync, Sambungan, dan Widevine DRM."
     },
     {
       "id": "86box",
       "name": "86Box Retro PC Emulator",
-      "version": "v6.0 / Flathub",
-      "size_label": "Flatpak + Built-In ROMs",
+      "version": "6.0",
+      "size_label": "Built-In ROMs",
       "category": "retro",
       "platform": "linux_flatpak",
       "flatpak_id": "net._86box._86Box",
