@@ -52,10 +52,12 @@ jobs:
       - name: Run workspace unit & integration tests
         run: cargo test --workspace
 
-      - name: Build & test ResonanceFX C++17 PipeWire LADSPA plugin
+      - name: Build & test ResonanceFX C++17 PipeWire LADSPA plugin & Animated Boot Splash
         run: |
           make -C core/resonance-fx test
           make -C core/resonance-fx clean
+          make -C core/bootsplash test
+          make -C core/bootsplash clean
 
       - name: Verify cross-architecture musl checks (x86_64 & aarch64)
         run: |

@@ -99,15 +99,9 @@ if [ "${UNICORE_LIGHTWEIGHT_SHELL:-0}" != "1" ]; then
     fi
 fi
 
-# Launch First-Boot OOBE Wizard on initial boot, or UniCore App & Security Center once configured
-if [ -x /usr/bin/unicore-center ]; then
-    if [ ! -f /data/unicore/oobe.done ]; then
-        /usr/bin/unicore-center --oobe >/tmp/unicore-center.log 2>&1 &
-    else
-        /usr/bin/unicore-center >/tmp/unicore-center.log 2>&1 &
-    fi
-elif command -v foot >/dev/null 2>&1; then
-    foot &
+# Launch First-Boot OOBE Wizard on initial boot; once configured, boot straight to a clean Windows 11-style desktop
+if [ -x /usr/bin/unicore-center ] && [ ! -f /data/unicore/oobe.done ]; then
+    /usr/bin/unicore-center --oobe >/tmp/unicore-center.log 2>&1 &
 fi
 
 # Health-gated A/B OTA boot confirmation (confirms slot ONLY after rootfs, /data, uniload, unicore-center & Wayland pass)

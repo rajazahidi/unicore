@@ -1,0 +1,36 @@
+#!/bin/sh
+# UniCore OS Continuous 30 FPS Boot Splash Controller (Stage-2 OpenRC -> Wayland handoff)
+set -eu
+
+cmd="${1:-start}"
+PID_FILE="/run/unicore-bootsplash.pid"
+SPLASH_BIN="/usr/sbin/unicore-bootsplash"
+
+case "${cmd}" in
+    start)
+        if grep -qE '(^| )(nomodeset|unicore_nosplash=1)( |$)' /proc/cmdline 2>/dev/null; then
+            exit 0
+        fi
+        [ -x "${SPLASH_BIN}" ] || exit 0
+        mkdir -p /run
+        if [ -f "${PID_FILE}" ]; then
+            pid="$(cat "${PID_FILE}" 2>/dev/null || true)"
+            [ -n "${pid}" ] && kill -0 "${pid}" 2>/dev/null && exit 0
+        fi
+        modprobe -q simpledrm 2>/dev/null || true
+        [ -c /dev/fb0 ] || exit 0
+        "${SPLASH_BIN}" --daemon --pidfile "${PID_FILE}" --timeout 45 >/dev/null 2>&1 || true
+        ;;
+    stop)
+        if [ -f "${PID_FILE}" ]; then
+            pid="$(cat "${PID_FILE}" 2>/dev/null || true)"
+            [ -n "${pid}" ] && kill -TERM "${pid}" 2>/dev/null || true
+            rm -f "${PID_FILE}" 2>/dev/null || true
+        fi
+        pkill -TERM -x unicore-bootsplash 2>/dev/null || true
+        ;;
+    *)
+        echo "Usage: unicore-bootsplash-ctl <start|stop>" >&2
+        exit 2
+        ;;
+esac

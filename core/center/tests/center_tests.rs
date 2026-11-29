@@ -1274,10 +1274,10 @@ fn v060_start_menu_emoji_layouts_accents_friendly_header_and_oobe_packs_work() {
     let em = parse_args(&["--emoji".to_string()]).unwrap().unwrap();
     assert_eq!(em.mode, LaunchMode::EmojiPicker);
 
-    // 2. Zorin-style Desktop Layouts (default win11) & 5 Accent Colors
+    // 2. Authentic Windows 11 default (docked centered taskbar) & 5 Accent Colors
     let def = PersonalizeConfig::default();
     assert_eq!(def.desktop_layout, "win11");
-    assert_eq!(def.taskbar_style, "floating");
+    assert_eq!(def.taskbar_style, "docked");
     assert_eq!(def.accent_color, "blue");
     for (idx, code) in ["win11", "win10", "macos"].iter().enumerate() {
         assert_eq!(validate_desktop_layout(code).unwrap(), *code);
@@ -2163,8 +2163,8 @@ USB\tLogitech Receiver\tusbcore\tUSB\tConnected\n";
     assert_ne!(en.title_devmgr, ms.title_devmgr);
     assert_ne!(en.title_storage, ms.title_storage);
     assert_ne!(en.title_region, ms.title_region);
-    assert!(en.title_guide.contains("2.0.0"));
-    assert!(ms.title_guide.contains("2.0.0"));
+    assert!(en.title_guide.contains("2.1.0"));
+    assert!(ms.title_guide.contains("2.1.0"));
 }
 
 #[test]
@@ -2244,4 +2244,46 @@ fn v160_aegis_vpn_and_resonance_fx_work() {
     let ms = UiLabels::for_lang(UiLang::Ms);
     assert_ne!(en.hdr_resonance_fx, ms.hdr_resonance_fx);
     assert_ne!(en.sub_aegis_vpn, ms.sub_aegis_vpn);
+}
+
+#[test]
+fn v210_win11_start_menu_and_docked_taskbar_work() {
+    use unicore_center::i18n::UiLang;
+    use unicore_center::settings::{apply_theme_preset_to_config, PersonalizeConfig};
+    use unicore_center::start_emoji::{
+        builtin_win11_pinned_apps, builtin_win11_recommended_apps,
+        is_hidden_system_desktop_entry, parse_desktop_file,
+    };
+
+    // 1. Default Windows 11 themes use docked edge-to-edge taskbar (zero double-margin clipping)
+    for preset in ["midnight", "daylight", "aurora", "dracula", "emerald"] {
+        let cfg = apply_theme_preset_to_config(PersonalizeConfig::default(), preset).unwrap();
+        assert_eq!(cfg.desktop_layout, "win11");
+        assert_eq!(cfg.taskbar_style, "docked");
+    }
+
+    // 2. Windows 11 6x2 Pinned grid (12 apps) & 2x3 Recommended grid (6 apps) in EN & BM
+    let pinned_en = builtin_win11_pinned_apps(UiLang::En);
+    let pinned_ms = builtin_win11_pinned_apps(UiLang::Ms);
+    assert_eq!(pinned_en.len(), 12);
+    assert_eq!(pinned_ms.len(), 12);
+    assert!(pinned_en.iter().all(|a| a.pinned && !a.exec_cmd.is_empty()));
+    assert_ne!(pinned_en[0].name, pinned_ms[0].name);
+
+    let rec_en = builtin_win11_recommended_apps(UiLang::En);
+    let rec_ms = builtin_win11_recommended_apps(UiLang::Ms);
+    assert_eq!(rec_en.len(), 6);
+    assert_eq!(rec_ms.len(), 6);
+    assert_ne!(rec_en[0].name, rec_ms[0].name);
+
+    // 3. Junk upstream .desktop utilities (e.g. About Xfce, Avahi, lstopo) are cleanly filtered
+    assert!(is_hidden_system_desktop_entry("xfce4-about", "About Xfce", "xfce4-about"));
+    assert!(is_hidden_system_desktop_entry("avahi-discover", "Avahi Zeroconf Browser", "avahi-discover"));
+    assert!(!is_hidden_system_desktop_entry("firefox", "Firefox", "firefox"));
+
+    let xfce_desktop = "[Desktop Entry]\nType=Application\nName=About Xfce\nExec=xfce4-about\nCategories=Utility;\n";
+    assert!(parse_desktop_file(xfce_desktop, "xfce4-about").is_none());
+
+    let valid_desktop = "[Desktop Entry]\nType=Application\nName=Firefox\nExec=firefox %u\nCategories=Network;WebBrowser;\n";
+    assert!(parse_desktop_file(valid_desktop, "firefox").is_some());
 }

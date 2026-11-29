@@ -30,6 +30,11 @@ load_modalias() {
     done
 }
 
+# Load framebuffer / simpledrm early so the 30 FPS animated boot logo appears immediately on BIOS & UEFI.
+for fbmod in fb_sys_fops syscopyarea sysfillrect sysimgblt drm drm_kms_helper drm_shmem_helper simpledrm fbcon; do
+    modprobe -q "${fbmod}" 2>/dev/null || true
+done
+
 # Load broad 2005-2026 storage, PCI/VMD, MMC, USB, USB-C, I2C/HID keyboard, filesystem, and crypto modules.
 for mod in \
     virtio_pci virtio_blk virtio_scsi \
@@ -78,6 +83,11 @@ SPLASH_FIFO="/tmp/unicore-splash.fifo"
 start_splash() {
     [ "${NO_SPLASH}" = "0" ] || return 0
     [ -c /dev/fb0 ] || return 0
+    if [ -x /sbin/unicore-bootsplash ]; then
+        /sbin/unicore-bootsplash --pidfile /tmp/unicore-bootsplash.pid >/dev/null 2>&1 &
+        SPLASH_PID="$!"
+        return 0
+    fi
     [ -f /etc/unicore-splash.ppm ] || return 0
     command -v fbsplash >/dev/null 2>&1 || return 0
     rm -f "${SPLASH_FIFO}" 2>/dev/null || true
@@ -94,16 +104,19 @@ start_splash() {
 
 splash_progress() {
     [ -n "${SPLASH_PID}" ] || return 0
+    [ -p "${SPLASH_FIFO}" ] || return 0
     printf '%s\n' "$1" >&3 2>/dev/null || true
 }
 
 stop_splash() {
     if [ -n "${SPLASH_PID}" ]; then
-        printf 'exit\n' >&3 2>/dev/null || true
-        exec 3>&- 2>/dev/null || true
-        kill "${SPLASH_PID}" 2>/dev/null || true
+        if [ -p "${SPLASH_FIFO}" ]; then
+            printf 'exit\n' >&3 2>/dev/null || true
+            exec 3>&- 2>/dev/null || true
+        fi
+        kill -TERM "${SPLASH_PID}" 2>/dev/null || true
         SPLASH_PID=""
-        rm -f "${SPLASH_FIFO}" 2>/dev/null || true
+        rm -f "${SPLASH_FIFO}" /tmp/unicore-bootsplash.pid 2>/dev/null || true
     fi
 }
 

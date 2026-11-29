@@ -50,11 +50,11 @@ pub const THEME_PRESETS: [ThemePresetInfo; 10] = [
         id: "midnight",
         name_en: "UniCore Midnight",
         name_ms: "UniCore Tengah Malam",
-        subtitle_en: "Dark • Floating Dock",
-        subtitle_ms: "Gelap • Dok Terapung",
+        subtitle_en: "Dark • Windows 11 Bar",
+        subtitle_ms: "Gelap • Bar Windows 11",
         base_theme: "dark",
         layout: "win11",
-        taskbar_style: "floating",
+        taskbar_style: "docked",
         accent: "blue",
         wallpaper: "/usr/share/unicore/wallpaper.png",
         preview_wall_hex: "#0f2942",
@@ -67,11 +67,11 @@ pub const THEME_PRESETS: [ThemePresetInfo; 10] = [
         id: "daylight",
         name_en: "UniCore Daylight",
         name_ms: "UniCore Siang Cerah",
-        subtitle_en: "Light • Floating Dock",
-        subtitle_ms: "Cerah • Dok Terapung",
+        subtitle_en: "Light • Windows 11 Bar",
+        subtitle_ms: "Cerah • Bar Windows 11",
         base_theme: "light",
         layout: "win11",
-        taskbar_style: "floating",
+        taskbar_style: "docked",
         accent: "blue",
         wallpaper: "/usr/share/unicore/wallpaper-light.png",
         preview_wall_hex: "#cbd5e1",
@@ -88,7 +88,7 @@ pub const THEME_PRESETS: [ThemePresetInfo; 10] = [
         subtitle_ms: "Gelap • Indigo Kosmik",
         base_theme: "dark",
         layout: "win11",
-        taskbar_style: "floating",
+        taskbar_style: "docked",
         accent: "purple",
         wallpaper: "/usr/share/unicore/wallpaper-aurora.png",
         preview_wall_hex: "#2e1065",
@@ -122,7 +122,7 @@ pub const THEME_PRESETS: [ThemePresetInfo; 10] = [
         subtitle_ms: "Gelap • Kilau Orkid",
         base_theme: "dark",
         layout: "win11",
-        taskbar_style: "floating",
+        taskbar_style: "docked",
         accent: "purple",
         wallpaper: "/usr/share/unicore/wallpaper-dracula.png",
         preview_wall_hex: "#44475a",
@@ -139,7 +139,7 @@ pub const THEME_PRESETS: [ThemePresetInfo; 10] = [
         subtitle_ms: "Gelap • Zamrud Tenang",
         base_theme: "dark",
         layout: "win11",
-        taskbar_style: "floating",
+        taskbar_style: "docked",
         accent: "green",
         wallpaper: "/usr/share/unicore/wallpaper-emerald.png",
         preview_wall_hex: "#064e3b",
@@ -241,7 +241,7 @@ pub const KB_LAYOUTS: [(&str, &str); 21] = [
     ("colemak", "English Colemak (colemak)"),
 ];
 pub const DESKTOP_LAYOUTS: [(&str, &str); 3] = [
-    ("win11", "Modern Floating Dock (Centered)"),
+    ("win11", "Modern Centered Bar (Windows 11)"),
     ("win10", "Classic Bottom Bar (Left Start)"),
     ("macos", "Top Bar Dock (Full Width)"),
 ];
@@ -1255,7 +1255,7 @@ impl Default for PersonalizeConfig {
             tap_to_click: true,
             pointer_speed: 0.0,
             desktop_icons: true,
-            taskbar_style: "floating".to_string(),
+            taskbar_style: "docked".to_string(),
             desktop_layout: "win11".to_string(),
             accent_color: "blue".to_string(),
             high_contrast: false,
@@ -1521,7 +1521,7 @@ pub fn render_personalize_conf(cfg: &PersonalizeConfig) -> String {
     let ns = if cfg.natural_scroll { "yes" } else { "no" };
     let tap = if cfg.tap_to_click { "yes" } else { "no" };
     let di = if cfg.desktop_icons { "yes" } else { "no" };
-    let ts = validate_taskbar_style(&cfg.taskbar_style).unwrap_or_else(|_| "floating".to_string());
+    let ts = validate_taskbar_style(&cfg.taskbar_style).unwrap_or_else(|_| "docked".to_string());
     let layout = validate_desktop_layout(&cfg.desktop_layout).unwrap_or_else(|_| "win11".to_string());
     let accent = validate_accent_color(&cfg.accent_color).unwrap_or_else(|_| "blue".to_string());
     let hc = if cfg.high_contrast { "yes" } else { "no" };

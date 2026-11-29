@@ -584,8 +584,12 @@ osd.label.text.color: {active_label_fg}
 osd.hilight.bg.color: {t["accent"]}
 osd.unhilight.bg.color: {t["border"]}
 
+menu.width.min: 230
+menu.width.max: 340
 menu.border.width: 1
 menu.border.color: {t["border"]}
+menu.items.padding.x: 12
+menu.items.padding.y: 5
 menu.items.bg: flat solid
 menu.items.bg.color: {t["surface"]}
 menu.items.text.color: {t["fg"]}
@@ -600,10 +604,16 @@ menu.separator.color: {t["border"]}
 
 
 def write_waybar_css(t: dict, out_path: str) -> None:
-    active_fg = "#000000" if t["mode"] == "light" else "#ffffff"
+    is_light = t["mode"] == "light"
+    active_fg = "#0f172a" if is_light else "#ffffff"
+    hover_bg = "rgba(15, 23, 42, 0.08)" if is_light else "rgba(255, 255, 255, 0.10)"
+    active_bg = "rgba(15, 23, 42, 0.11)" if is_light else "rgba(255, 255, 255, 0.13)"
+    top_border = "rgba(15, 23, 42, 0.12)" if is_light else "rgba(255, 255, 255, 0.09)"
+    sep_border = "rgba(15, 23, 42, 0.18)" if is_light else "rgba(255, 255, 255, 0.16)"
+    btn_rad = min(t["btn_radius"], 6)
     css = f"""* {{
-    font-family: "DejaVu Sans", "Font Awesome 6 Free", "Font Awesome 6 Free Solid", "Noto Color Emoji", sans-serif;
-    font-size: 11.5px;
+    font-family: "Carlito", "Liberation Sans", "DejaVu Sans", "Font Awesome 6 Free", "Font Awesome 6 Free Solid", "Noto Color Emoji", sans-serif;
+    font-size: 12px;
     border: none;
     border-radius: 0;
     min-height: 0;
@@ -612,55 +622,78 @@ def write_waybar_css(t: dict, out_path: str) -> None:
 window#waybar {{
     background-color: {t["bar_bg"]};
     color: {t["fg"]};
-    border: 1px solid {t["bar_border"]};
-    border-radius: {t["radius"]}px;
+    border-top: 1px solid {top_border};
+    border-radius: 0;
 }}
 
-#custom-start {{
-    background-color: {t["accent"]};
-    color: #ffffff;
-    font-size: 14px;
-    font-weight: bold;
-    padding: 3px 12px;
-    margin: 5px 2px 5px 6px;
-    border-radius: {t["btn_radius"]}px;
-}}
-
-#custom-start:hover {{
-    background-color: {t["accent_dark"]};
-}}
-
+#custom-widgets,
+#custom-start,
+#custom-search,
 #custom-files,
 #custom-browser,
 #custom-center,
-#custom-taskmgr {{
-    background-color: {t["surface"]};
+#custom-taskmgr,
+#custom-ai,
+#network,
+#pulseaudio,
+#battery,
+#custom-quick {{
+    background-color: transparent;
     color: {t["fg"]};
-    font-size: 13px;
-    padding: 3px 10px;
+    font-size: 15px;
+    padding: 0 10px;
     margin: 5px 1px;
-    border-radius: {t["btn_radius"]}px;
-    border: 1px solid {t["border"]};
+    border-radius: {btn_rad}px;
 }}
 
+#custom-start {{
+    color: {t["accent_bright"]};
+    font-size: 17px;
+    padding: 0 11px;
+}}
+
+#custom-widgets {{
+    margin-left: 8px;
+    color: {t["fg_muted"]};
+    font-size: 15px;
+}}
+
+#custom-search {{
+    font-size: 14px;
+    color: {t["fg_muted"]};
+}}
+
+#custom-widgets:hover,
+#custom-start:hover,
+#custom-search:hover,
 #custom-files:hover,
 #custom-browser:hover,
 #custom-center:hover,
-#custom-taskmgr:hover {{
-    background-color: {t["surface_hover"]};
+#custom-taskmgr:hover,
+#custom-ai:hover,
+#network:hover,
+#pulseaudio:hover,
+#battery:hover,
+#custom-quick:hover {{
+    background-color: {hover_bg};
+    color: {active_fg};
 }}
 
 #taskbar button {{
-    padding: 3px 8px;
+    padding: 0 9px;
     margin: 5px 1px;
-    border-radius: {t["btn_radius"]}px;
-    background-color: {t["surface"]};
+    border-radius: {btn_rad}px;
+    background-color: transparent;
     color: {t["fg_muted"]};
     border-bottom: 2px solid transparent;
 }}
 
+#taskbar button:hover {{
+    background-color: {hover_bg};
+}}
+
 #taskbar button.active {{
-    background-color: {t["active_bg"]};
+    background-color: {active_bg};
     color: {active_fg};
     border-bottom: 2px solid {t["accent_bright"]};
 }}
@@ -669,9 +702,9 @@ window#waybar {{
     background-color: #dc2626;
     color: #ffffff;
     font-weight: bold;
-    padding: 3px 8px;
-    margin: 5px 2px;
-    border-radius: {t["btn_radius"]}px;
+    padding: 2px 8px;
+    margin: 6px 2px;
+    border-radius: {btn_rad}px;
 }}
 
 #custom-rec.idle,
@@ -685,9 +718,9 @@ window#waybar {{
     background-color: {t["accent"]};
     color: #ffffff;
     font-weight: bold;
-    padding: 3px 8px;
-    margin: 5px 2px;
-    border-radius: {t["btn_radius"]}px;
+    padding: 2px 8px;
+    margin: 6px 2px;
+    border-radius: {btn_rad}px;
 }}
 
 #custom-update.update-available:hover {{
@@ -695,85 +728,51 @@ window#waybar {{
 }}
 
 #tray {{
-    padding: 3px 7px;
-    margin: 5px 1px;
-    background-color: {t["surface"]};
-    border: 1px solid {t["border"]};
-    border-radius: {t["btn_radius"]}px;
-}}
-
-#custom-ai {{
-    background-color: {t["ai_bg"]};
-    color: #ffffff;
-    font-weight: bold;
-    padding: 3px 9px;
-    margin: 5px 1px;
-    border-radius: {t["btn_radius"]}px;
-}}
-
-#custom-ai:hover {{
-    background-color: {t["ai_hover"]};
+    padding: 0 6px;
+    margin: 5px 2px;
+    background-color: transparent;
+    border-radius: {btn_rad}px;
 }}
 
 #network,
 #pulseaudio,
 #battery,
 #custom-quick {{
-    padding: 3px 8px;
-    margin: 5px 1px;
-    background-color: {t["surface"]};
-    border: 1px solid {t["border"]};
-    border-radius: {t["btn_radius"]}px;
-    color: {t["fg"]};
+    font-size: 13.5px;
+    padding: 0 7px;
 }}
 
-#custom-quick {{
-    font-size: 13px;
-}}
-
-#network:hover,
-#pulseaudio:hover,
-#battery:hover,
-#custom-quick:hover {{
-    background-color: {t["surface_hover"]};
+#custom-ai {{
+    font-size: 14px;
+    color: {t["accent_bright"]};
+    padding: 0 8px;
 }}
 
 #clock {{
-    padding: 2px 9px;
+    padding: 2px 10px;
     margin: 4px 2px;
-    background-color: {t["surface"]};
-    border: 1px solid {t["border"]};
-    border-radius: {t["btn_radius"]}px;
+    background-color: transparent;
+    border-radius: {btn_rad}px;
     color: {t["fg"]};
-    font-size: 10.5px;
-    font-weight: bold;
+    font-size: 11px;
+    font-weight: 600;
 }}
 
-#custom-power {{
-    background-color: {t["power_bg"]};
-    color: #ffffff;
-    font-size: 13px;
-    font-weight: bold;
-    padding: 3px 9px;
-    margin: 5px 2px;
-    border-radius: {t["btn_radius"]}px;
-}}
-
-#custom-power:hover {{
-    background-color: {t["power_hover"]};
+#clock:hover {{
+    background-color: {hover_bg};
 }}
 
 #custom-desktop {{
-    min-width: 8px;
-    padding: 0 3px;
-    margin: 5px 4px 5px 2px;
-    border-left: 1px solid {t["border"]};
+    min-width: 5px;
+    padding: 0 2px;
+    margin: 6px 2px 6px 4px;
+    border-left: 1px solid {sep_border};
     background-color: transparent;
 }}
 
 #custom-desktop:hover {{
     background-color: {t["accent_bright"]};
-    border-radius: 4px;
+    border-radius: 3px;
 }}
 """
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
@@ -792,12 +791,12 @@ def write_fuzzel_ini(t: dict, out_path: str) -> None:
     sel_hex = _strip_hex(t["accent"])
     border_hex = _strip_hex(t["accent_bright"])
     content = f"""[main]
-font=DejaVu Sans:size=11
+font=Carlito:size=11
 icon-theme=Adwaita
 prompt="Search apps... "
-anchor=bottom-left
-x-margin=8
-y-margin=8
+anchor=bottom
+x-margin=0
+y-margin=54
 width=42
 lines=12
 horizontal-pad=16
@@ -843,7 +842,7 @@ selection-foreground=ffffff
 def write_mako_conf(t: dict, out_path: str) -> None:
     bg_hex = _strip_hex(t["surface"] if t["mode"] == "light" else t["title_active"])
     content = f"""# UniCore OS {t["ob_name"]} mako notification theme
-font=DejaVu Sans 11
+font=Carlito 11
 background-color=#{bg_hex}ee
 text-color={t["fg"]}
 border-color={t["accent_bright"]}

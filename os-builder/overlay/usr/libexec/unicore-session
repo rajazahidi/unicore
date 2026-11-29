@@ -58,6 +58,8 @@ if [ -x /usr/libexec/unicore-users ] && [ -f /data/unicore/oobe.done ]; then
 fi
 
 if [ "${NEED_GREETER}" = "1" ] && [ -x /usr/bin/unicore-center ] && [ ! -f /run/unicore/active-user ]; then
+    [ -x /usr/libexec/unicore-bootsplash-ctl ] && /usr/libexec/unicore-bootsplash-ctl stop || true
+    sleep 0.08
     GREET_RT="/run/user/1000"
     mkdir -p "${GREET_RT}" /home/unicore/.config/labwc
     chown -R unicore:unicore "${GREET_RT}" /home/unicore
@@ -162,6 +164,15 @@ chmod 700 "${XDG_RUNTIME_DIR}"
 if [ -x /usr/libexec/unicore-personalize ]; then
     su -s /bin/sh "${LOGIN_USER}" -c "HOME=${USER_HOME} XDG_CONFIG_HOME=${XDG_CONFIG_HOME} /usr/libexec/unicore-personalize apply --no-reload" >/dev/null 2>&1 || true
 fi
+
+# Cleanly hand over framebuffer from the 30 FPS animated boot splash to Wayland (0 MB idle RAM)
+if [ -f /run/unicore-bootsplash.pid ]; then
+    bs_pid="$(cat /run/unicore-bootsplash.pid 2>/dev/null || true)"
+    [ -n "${bs_pid}" ] && kill -TERM "${bs_pid}" 2>/dev/null || true
+    rm -f /run/unicore-bootsplash.pid 2>/dev/null || true
+fi
+pkill -TERM -x unicore-bootsplash 2>/dev/null || true
+sleep 0.08
 
 ENV_PASS="HOME=${USER_HOME} USER=${LOGIN_USER} XDG_CONFIG_HOME=${XDG_CONFIG_HOME} XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR} XDG_CURRENT_DESKTOP=labwc FLATPAK_USER_DIR=/data/flatpak XDG_DATA_DIRS=/data/flatpak/exports/share:/usr/local/share:/usr/share WLR_RENDERER_ALLOW_SOFTWARE=1 UNILOAD_STATE_DIR=/data/uniload"
 [ -n "${LANG:-}" ] && ENV_PASS="${ENV_PASS} LANG=${LANG}"

@@ -511,6 +511,9 @@ fi
 if [[ -n "${RESONANCE_TEST_OVERRIDE:-}" && -f "${RESONANCE_TEST_OVERRIDE}" ]]; then
     install -m 0755 "${RESONANCE_TEST_OVERRIDE}" "${ROOTFS_DIR}/usr/libexec/unicore-resonance-test"
 fi
+if [[ -n "${BOOTSPLASH_BIN_OVERRIDE:-}" && -f "${BOOTSPLASH_BIN_OVERRIDE}" ]]; then
+    install -m 0755 "${BOOTSPLASH_BIN_OVERRIDE}" "${ROOTFS_DIR}/usr/sbin/unicore-bootsplash"
+fi
 chmod 0755 \
     "${ROOTFS_DIR}/usr/bin/unicore-browser" \
     "${ROOTFS_DIR}/usr/bin/unicore-setup-data" \
@@ -566,6 +569,7 @@ chmod 0755 \
     "${ROOTFS_DIR}/usr/libexec/unicore-desktop-action" \
     "${ROOTFS_DIR}/usr/libexec/unicore-aegis-ctl" \
     "${ROOTFS_DIR}/usr/libexec/unicore-resonance-ctl" \
+    "${ROOTFS_DIR}/usr/libexec/unicore-bootsplash-ctl" \
     "${ROOTFS_DIR}/etc/local.d/unicore-binfmt.start" \
     "${ROOTFS_DIR}/etc/local.d/unicore-android.start" \
     "${ROOTFS_DIR}/etc/local.d/unicore-hwprofile.start" \
@@ -671,6 +675,7 @@ if [[ "${ARCH}" == "aarch64" || "${ARCH}" == "arm64" ]]; then
     SERIAL_DEV="ttyAMA0"
 fi
 cat <<EOF > "${ROOTFS_DIR}/etc/inittab"
+::sysinit:/usr/libexec/unicore-bootsplash-ctl start
 ::sysinit:/sbin/openrc sysinit
 ::sysinit:/sbin/openrc boot
 ::wait:/sbin/openrc default
@@ -781,6 +786,10 @@ if [[ -f "${ROOTFS_DIR}/usr/share/unicore/splash.ppm" ]]; then
     cp "${ROOTFS_DIR}/usr/share/unicore/splash.ppm" "${INITRD_DIR}/etc/unicore-splash.ppm"
     [[ -f "${ROOTFS_DIR}/usr/share/unicore/splash.ini" ]] && cp "${ROOTFS_DIR}/usr/share/unicore/splash.ini" "${INITRD_DIR}/etc/unicore-splash.ini"
 fi
+if [[ -x "${ROOTFS_DIR}/usr/sbin/unicore-bootsplash" ]]; then
+    cp -L "${ROOTFS_DIR}/usr/sbin/unicore-bootsplash" "${INITRD_DIR}/sbin/unicore-bootsplash"
+    chmod 0755 "${INITRD_DIR}/sbin/unicore-bootsplash"
+fi
 if [[ -e "${INITRD_DIR}/bin/kmod" ]]; then
     ln -sf /bin/kmod "${INITRD_DIR}/sbin/modprobe"
 elif [[ -e "${INITRD_DIR}/usr/bin/kmod" ]]; then
@@ -793,6 +802,9 @@ if [[ -d "${ROOTFS_DIR}/lib/modules/${KVER}" ]]; then
         cd "${ROOTFS_DIR}"
         find "lib/modules/${KVER}" -type f \( \
             -path "*/kernel/drivers/block/*" -o \
+            -path "*/kernel/drivers/gpu/drm/tiny/simpledrm*" -o \
+            -path "*/kernel/drivers/video/fbdev/core/*" -o \
+            -path "*/kernel/drivers/video/console/*" -o \
             -path "*/kernel/drivers/virtio/*" -o \
             -path "*/kernel/drivers/ata/*" -o \
             -path "*/kernel/drivers/scsi/*" -o \
@@ -940,7 +952,7 @@ fi
 echo "==> Packing immutable SquashFS root image (comp=${SQUASH_COMP}): ${SQUASH_IMG}"
 mksquashfs "${ROOTFS_DIR}" "${SQUASH_IMG}" -comp "${SQUASH_COMP}" -noappend
 
-OS_VERSION="2.0.0"
+OS_VERSION="2.1.0"
 if [[ -r "${ROOTFS_DIR}/etc/os-release" ]]; then
     parsed_ver="$(awk -F= '$1=="VERSION_ID"{gsub(/["'\'']/, "", $2); print $2; exit}' "${ROOTFS_DIR}/etc/os-release" 2>/dev/null || true)"
     [[ -n "${parsed_ver}" ]] && OS_VERSION="${parsed_ver}"
@@ -995,11 +1007,14 @@ if command -v xorriso >/dev/null 2>&1 && { command -v grub-mkrescue >/dev/null 2
         cp "${ROOTFS_DIR}/etc/unicore/mok.der" "${ISO_DIR}/ENROLL_UNICORE_MOK.cer"
     fi
     cat <<EOF > "${ISO_DIR}/boot/grub/grub.cfg"
+insmod all_video
+set gfxmode=auto
+set gfxpayload=keep
 set timeout=3
 set default=0
 
 menuentry "UniCore OS ${OS_VERSION} (Universal Desktop - ${ARCH})" {
-    linux /boot/vmlinuz-${ARCH} console=tty1 quiet
+    linux /boot/vmlinuz-${ARCH} console=tty1 quiet loglevel=3 vt.global_cursor_default=0
     initrd /boot/initramfs-${ARCH}.img
 }
 
@@ -1058,7 +1073,7 @@ GRUB_BIOS_EOF
             grub-mkimage -O i386-pc-eltorito -p /boot/grub \
                 -c "${WORK_DIR}/early-grub-bios.cfg" \
                 -o "${ISO_DIR}/boot/grub/bios.img" \
-                biosdisk iso9660 part_msdos part_gpt fat ext2 exfat ntfs normal configfile linux search search_label echo test serial terminal
+                biosdisk iso9660 part_msdos part_gpt fat ext2 exfat ntfs normal configfile linux search search_label echo test serial terminal all_video
             xorriso -as mkisofs \
                 -R -J -V UNICORE_OS \
                 --grub2-mbr /usr/lib/grub/i386-pc/boot_hybrid.img \

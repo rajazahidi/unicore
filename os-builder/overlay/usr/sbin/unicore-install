@@ -505,7 +505,7 @@ if [ -d /data/network ]; then
 fi
 chown -R 1000:1000 "${MNT}/data/uniload" "${MNT}/data/home" "${MNT}/data/unicore" "${MNT}/data/flatpak" "${MNT}/data/gaming" "${MNT}/data/ai"
 
-OS_VERSION="2.0.0"
+OS_VERSION="2.1.0"
 if [ -r /etc/os-release ]; then
     parsed_ver="$(awk -F= '$1=="VERSION_ID"{gsub(/["'\'']/, "", $2); print $2; exit}' /etc/os-release 2>/dev/null || true)"
     [ -n "${parsed_ver}" ] && OS_VERSION="${parsed_ver}"
@@ -602,6 +602,9 @@ menuentry \"Windows Boot Manager\" {
 fi
 
 cat <<EOF > "${MNT}/efi/boot/grub/grub.cfg"
+insmod all_video
+set gfxmode=auto
+set gfxpayload=keep
 set timeout=4
 set default=0
 search --no-floppy --file --set=root /boot/grub/unicore-installed.marker
@@ -635,18 +638,18 @@ else
 fi
 
 menuentry "UniCore OS (Active / Trial Slot)" {
-    linux /boot/\${boot_dir}/vmlinuz-${ARCH} unicore_slot=\${boot_target} console=tty1 console=${SERIAL_DEV} quiet
+    linux /boot/\${boot_dir}/vmlinuz-${ARCH} unicore_slot=\${boot_target} console=tty1 console=${SERIAL_DEV} quiet loglevel=3 vt.global_cursor_default=0
     initrd /boot/\${boot_dir}/initramfs-${ARCH}.img
 }
 ${WIN_ENTRY}
 submenu "UniCore Recovery & Advanced Options" {
     menuentry "UniCore OS - Boot Slot A (Primary System)" {
-        linux /boot/slot_a/vmlinuz-${ARCH} unicore_slot=UNICORE_SYS_A console=tty1 console=${SERIAL_DEV} quiet
+        linux /boot/slot_a/vmlinuz-${ARCH} unicore_slot=UNICORE_SYS_A console=tty1 console=${SERIAL_DEV} quiet loglevel=3 vt.global_cursor_default=0
         initrd /boot/slot_a/initramfs-${ARCH}.img
     }
 
     menuentry "UniCore OS - Rollback to Slot B (Standby System)" {
-        linux /boot/slot_b/vmlinuz-${ARCH} unicore_slot=UNICORE_SYS_B console=tty1 console=${SERIAL_DEV} quiet
+        linux /boot/slot_b/vmlinuz-${ARCH} unicore_slot=UNICORE_SYS_B console=tty1 console=${SERIAL_DEV} quiet loglevel=3 vt.global_cursor_default=0
         initrd /boot/slot_b/initramfs-${ARCH}.img
     }
 

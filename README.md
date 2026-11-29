@@ -1,4 +1,4 @@
-# UniCore OS (`2.0.0` — Sovereign Desktop, AegisTunnel PQ-VPN, ResonanceFX PipeWire DSP & Industry-Standard Documentation)
+# UniCore OS (`2.1.0` — Authentic Windows 11 Desktop Redesign & 30 FPS Animated Boot Splash Edition)
 
 **UniCore OS** is a lightweight, immutable, zero-trust desktop operating system (`Alpine 3.22` + `linux-edge 6.15` + `Mesa 25.1` + `PipeWire` + `Wine 10.7`) built to run **native Linux (`Flatpak` / `ELF`)**, **Classic & Modern PC (`.exe`/`.msi`/16-bit `NE`, plus `Box64` + `Wine 11.0 WoW64` on `aarch64`)**, **DOS (`.exe`/`.com`/`.bat`)**, **Web Apps (PWA)**, and **Mobile (`.apk` via Waydroid)** applications alongside embedded **AegisTunnel Post-Quantum VPN** and **ResonanceFX PipeWire 10-Band Equalizer** across **2005-era (`512 MB RAM`, no SSE4.2/AVX)** to **2026 modern Intel/AMD/NVIDIA `x86_64` & `ARM64` PCs and laptops**.
 

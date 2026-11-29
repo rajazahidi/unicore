@@ -88,16 +88,17 @@ jobs:
           echo "==> Building static Rust uniload & unicore-aegis-vpn (${TARGET_ARCH}-unknown-linux-musl)"
           cargo build --release --target "${TARGET_ARCH}-unknown-linux-musl" -p uniload -p unicore-aegis-vpn
 
-          echo "==> Extracting Alpine 3.22 musl dynamic sysroot & compiling ResonanceFX C++17 PipeWire DSP (${TARGET_ARCH})"
+          echo "==> Extracting Alpine 3.22 musl dynamic sysroot & compiling ResonanceFX DSP + Animated Boot Splash (${TARGET_ARCH})"
           MUSL_SYSROOT="/tmp/alpine-musl-sysroot-${TARGET_ARCH}"
           mkdir -p "${MUSL_SYSROOT}" os-builder/out/ci-bins
           docker run --rm \
             -v "${MUSL_SYSROOT}:/out" \
             -v "${PWD}/core/resonance-fx:/rfx:ro" \
+            -v "${PWD}/core/bootsplash:/bs:ro" \
             -v "${PWD}/os-builder/out/ci-bins:/bins" \
             alpine:3.22 /bin/sh -c "
               set -eu
-              apk add --no-cache musl-dev libgcc g++ make
+              apk add --no-cache musl-dev libgcc gcc g++ make
               cp -L /lib/ld-musl-${TARGET_ARCH}.so.1 /out/ld-musl-${TARGET_ARCH}.so.1
               cp -L /lib/ld-musl-${TARGET_ARCH}.so.1 /out/libc.so
               cp -L /usr/lib/Scrt1.o /usr/lib/crti.o /usr/lib/crtn.o /usr/lib/libdl.a /out/
@@ -107,7 +108,12 @@ jobs:
               make -C /tmp/rfx-build test
               cp /tmp/rfx-build/libunicore_resonance_fx.so /bins/libunicore_resonance_fx.so
               cp /tmp/rfx-build/unicore-resonance-test /bins/unicore-resonance-test
-              chmod 0755 /bins/libunicore_resonance_fx.so /bins/unicore-resonance-test
+              cp -a /bs /tmp/bs-build
+              make -C /tmp/bs-build static
+              /tmp/bs-build/unicore-bootsplash --render-ppm /tmp/bs_test.ppm --frame 18 --width 1280 --height 800
+              test -s /tmp/bs_test.ppm
+              cp /tmp/bs-build/unicore-bootsplash /bins/unicore-bootsplash
+              chmod 0755 /bins/libunicore_resonance_fx.so /bins/unicore-resonance-test /bins/unicore-bootsplash
             "
 
           echo "==> Building unicore-center (dynamic musl for Alpine 3.22 ${TARGET_ARCH})"
@@ -301,6 +307,7 @@ jobs:
             -e "AEGIS_VPN_BIN_OVERRIDE=/work/os-builder/out/ci-bins/unicore-aegis-vpn" \
             -e "RESONANCE_SO_OVERRIDE=/work/os-builder/out/ci-bins/libunicore_resonance_fx.so" \
             -e "RESONANCE_TEST_OVERRIDE=/work/os-builder/out/ci-bins/unicore-resonance-test" \
+            -e "BOOTSPLASH_BIN_OVERRIDE=/work/os-builder/out/ci-bins/unicore-bootsplash" \
             -e "WINETRICKS_SCRIPT_OVERRIDE=/work/win32-assets/winetricks" \
             -e "SHIM_DIR_OVERRIDE=/work/shim" \
             ${EXTRA_ENV} \

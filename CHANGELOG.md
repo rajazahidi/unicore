@@ -4,6 +4,29 @@ All notable changes to **UniCore OS** are documented in this file following [Kee
 
 ---
 
+## [2.1.0] — Authentic Windows 11 Desktop Redesign & 30 FPS Animated Boot Splash Edition
+
+### Added
+- **30 FPS Animated Boot Logo Splash (`core/bootsplash/unicore-bootsplash.c`, `/usr/sbin/unicore-bootsplash`, `~35 KB` static musl binary, `0 MB` idle after boot):**
+  - Pure black (`#000000`) framebuffer splash featuring an anti-aliased glowing 4-pane crystalline UniCore emblem with subtle breathing pulse, authentic Windows 11 6-dot cubic-eased orbiting loading ring at 30 FPS, and crisp `"UNICORE OS"` wordmark.
+  - Seamless handoff across GRUB (`insmod all_video`, `set gfxmode=auto`, `set gfxpayload=keep`, `quiet loglevel=3 vt.global_cursor_default=0`), Stage-1 `initramfs` (bundled `simpledrm` + `fbcon`), Stage-2 OpenRC (`unicore-bootsplash-ctl`), and clean `SIGTERM` exit right before `labwc` Wayland starts (`0 MB` idle RAM).
+  - Includes `--render-ppm <path> --frame <n>` headless verification mode tested in both CI and Gate 1 Cloud QEMU QA (`desktop_v210_bootsplash.png`).
+
+### Changed
+- **Authentic Full-Width Windows 11 Taskbar (`Waybar` + 10 Themes):**
+  - Edge-to-edge full-width docked taskbar by default for `win11` presets (`midnight`, `daylight`, `aurora`, `dracula`, `emerald`), eliminating double-margin clipping on `1366×768` and `1280×800` monitors.
+  - Upgraded UI/Waybar/GTK/Fuzzel/Mako font stack to `"Carlito", "Liberation Sans"` fixing wide-spaced monospace/fullwidth digits (`1 5 : 4 9` / `8 4 %`).
+  - Clean 3-zone layout: left Control Panel icon, centered transparent hover-only Start + Search + Explorer + Browser + Store + icon-first `{icon}` `wlr/taskbar` with short bottom active accent bar, compact right icon-only Wi-Fi/Volume/Battery/Quick-Settings cluster + 2-line clock + Show Desktop sliver.
+- **Frameless Windows 11 Start Menu (`--start-menu`) & Quick Settings (`--quick-settings`):**
+  - Rendered frameless (`no-frame` + `labwc` `serverDecoration="no" skipTaskbar="yes"`), anchored bottom-center / bottom-right right above the taskbar.
+  - Start Menu redesigned to authentic Windows 11 flow: single search pill, 6×2 borderless Pinned icon grid + `"All apps >"` toggle, 2×3 borderless Recommended quick-access grid, clean single-column alphabetical All Apps view, and sleek user + Power footer bar.
+  - Filtered noisy upstream `.desktop` utilities (`About Xfce`, `avahi-*`, `lstopo`, `xterm`, `pcmanfm-desktop-pref`) out of Start Menu discovery.
+- **Clean Windows 11 Desktop Right-Click Menu & Left-Sidebar Main Center:**
+  - Streamlined desktop context menu into 9 crisp items with `New ▸` (`Folder`, `Text Document`) and `System & Tools ▸` submenus + `menu.width.min: 230` / `menu.width.max: 340` in all 10 Openbox `themerc` files so zero menu labels truncate.
+  - Replaced cramped top horizontal pill bar in main `unicore-center` (`980×610`) with a Windows 11 Settings-style Left Navigation Sidebar (`178px`) + high-contrast `+ Classic Game` button (`#2563eb` with crisp white text) and clean post-OOBE desktop boot (no unwanted auto-opening Center window).
+
+---
+
 ## [2.0.0] — Sovereign Desktop Edition & Industry-Standard Documentation Suite
 
 ### Added

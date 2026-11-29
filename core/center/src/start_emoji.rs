@@ -233,6 +233,240 @@ pub fn builtin_pinned_apps(lang: UiLang) -> Vec<DesktopAppItem> {
     ]
 }
 
+/// Curated 12 core apps for the Windows 11-style 6x2 Pinned grid in Start Menu.
+pub fn builtin_win11_pinned_apps(lang: UiLang) -> Vec<DesktopAppItem> {
+    let ms = matches!(lang, UiLang::Ms);
+    vec![
+        DesktopAppItem {
+            id: "unicore-browser".to_string(),
+            name: if ms { "Pelayar Web" } else { "Browser" }.to_string(),
+            comment: if ms { "Layari internet" } else { "Browse the web" }.to_string(),
+            category: "internet".to_string(),
+            exec_cmd: "/usr/bin/unicore-browser".to_string(),
+            badge: "WEB".to_string(),
+            accent_hex: "#0284c7".to_string(),
+            pinned: true,
+        },
+        DesktopAppItem {
+            id: "unicore-files".to_string(),
+            name: if ms { "Fail" } else { "Explorer" }.to_string(),
+            comment: if ms { "Folder, USB & fail" } else { "Folders, USB & files" }.to_string(),
+            category: "system".to_string(),
+            exec_cmd: "pcmanfm /home/unicore".to_string(),
+            badge: "DIR".to_string(),
+            accent_hex: "#d97706".to_string(),
+            pinned: true,
+        },
+        DesktopAppItem {
+            id: "unicore-store".to_string(),
+            name: if ms { "Kedai App" } else { "App Store" }.to_string(),
+            comment: if ms { "Pasang 33+ aplikasi" } else { "Install 33+ apps" }.to_string(),
+            category: "system".to_string(),
+            exec_cmd: "/usr/bin/unicore-center --tab store".to_string(),
+            badge: "APP".to_string(),
+            accent_hex: "#2563eb".to_string(),
+            pinned: true,
+        },
+        DesktopAppItem {
+            id: "unicore-settings".to_string(),
+            name: if ms { "Kawalan" } else { "Control Panel" }.to_string(),
+            comment: if ms { "Tetapan sistem lengkap" } else { "Full system settings" }.to_string(),
+            category: "system".to_string(),
+            exec_cmd: "/usr/bin/unicore-center --control-panel".to_string(),
+            badge: "CP".to_string(),
+            accent_hex: "#0f766e".to_string(),
+            pinned: true,
+        },
+        DesktopAppItem {
+            id: "unicore-office".to_string(),
+            name: if ms { "Dokumen" } else { "Office" }.to_string(),
+            comment: if ms { "Dokumen & nota" } else { "Documents & notes" }.to_string(),
+            category: "office".to_string(),
+            exec_cmd: "sh -c 'if command -v libreoffice >/dev/null 2>&1; then exec libreoffice --writer; else exec abiword; fi'".to_string(),
+            badge: "DOC".to_string(),
+            accent_hex: "#059669".to_string(),
+            pinned: true,
+        },
+        DesktopAppItem {
+            id: "unicore-terminal".to_string(),
+            name: "Terminal".to_string(),
+            comment: if ms { "Konsol arahan pantas" } else { "Fast command shell" }.to_string(),
+            category: "system".to_string(),
+            exec_cmd: "foot".to_string(),
+            badge: ">_".to_string(),
+            accent_hex: "#334155".to_string(),
+            pinned: true,
+        },
+        DesktopAppItem {
+            id: "unicore-aegis-vpn".to_string(),
+            name: "Aegis VPN".to_string(),
+            comment: if ms { "VPN Anti-DPI & PQ" } else { "Anti-DPI & PQ VPN" }.to_string(),
+            category: "internet".to_string(),
+            exec_cmd: "/usr/bin/unicore-center --vpn".to_string(),
+            badge: "VPN".to_string(),
+            accent_hex: "#0284c7".to_string(),
+            pinned: true,
+        },
+        DesktopAppItem {
+            id: "unicore-resonance-fx".to_string(),
+            name: "Equalizer".to_string(),
+            comment: if ms { "Audio 10-jalur & 3D" } else { "10-band EQ & 3D DSP" }.to_string(),
+            category: "media".to_string(),
+            exec_cmd: "/usr/bin/unicore-center --equalizer".to_string(),
+            badge: "EQ".to_string(),
+            accent_hex: "#7c3aed".to_string(),
+            pinned: true,
+        },
+        DesktopAppItem {
+            id: "unicore-retro".to_string(),
+            name: if ms { "Game Klasik" } else { "Classic Games" }.to_string(),
+            comment: if ms { "Auto-talaan game lama" } else { "1-click retro tuning" }.to_string(),
+            category: "gaming".to_string(),
+            exec_cmd: "/usr/bin/unicore-center --retro-game".to_string(),
+            badge: "98".to_string(),
+            accent_hex: "#9333ea".to_string(),
+            pinned: true,
+        },
+        DesktopAppItem {
+            id: "unicore-gamehub".to_string(),
+            name: "Game Hub".to_string(),
+            comment: if ms { "Perpustakaan permainan" } else { "Unified game library" }.to_string(),
+            category: "gaming".to_string(),
+            exec_cmd: "/usr/bin/unicore-center --games".to_string(),
+            badge: "GH".to_string(),
+            accent_hex: "#4f46e5".to_string(),
+            pinned: true,
+        },
+        DesktopAppItem {
+            id: "unicore-themes".to_string(),
+            name: if ms { "10 Tema" } else { "10 Themes" }.to_string(),
+            comment: if ms { "Studio tema desktop" } else { "Desktop theme studio" }.to_string(),
+            category: "system".to_string(),
+            exec_cmd: "/usr/bin/unicore-center --themes".to_string(),
+            badge: "TH".to_string(),
+            accent_hex: "#db2777".to_string(),
+            pinned: true,
+        },
+        DesktopAppItem {
+            id: "unicore-capture".to_string(),
+            name: if ms { "Rakam Skrin" } else { "Capture" }.to_string(),
+            comment: if ms { "Tangkap & rakam MP4" } else { "Screenshot & MP4" }.to_string(),
+            category: "media".to_string(),
+            exec_cmd: "/usr/bin/unicore-center --capture".to_string(),
+            badge: "REC".to_string(),
+            accent_hex: "#e11d48".to_string(),
+            pinned: true,
+        },
+    ]
+}
+
+/// Curated 6 Recommended quick-access tools shown in the lower half of the Windows 11 Start Menu.
+pub fn builtin_win11_recommended_apps(lang: UiLang) -> Vec<DesktopAppItem> {
+    let ms = matches!(lang, UiLang::Ms);
+    vec![
+        DesktopAppItem {
+            id: "rec-devmgr".to_string(),
+            name: if ms { "Pengurus Peranti" } else { "Device Manager" }.to_string(),
+            comment: if ms { "CPU, GPU & pemacu" } else { "CPU, GPU & drivers" }.to_string(),
+            category: "system".to_string(),
+            exec_cmd: "/usr/bin/unicore-center --devmgr".to_string(),
+            badge: "DM".to_string(),
+            accent_hex: "#0284c7".to_string(),
+            pinned: false,
+        },
+        DesktopAppItem {
+            id: "rec-storage".to_string(),
+            name: if ms { "Pengurus Storan" } else { "Storage Manager" }.to_string(),
+            comment: if ms { "Cakera, USB & bersih" } else { "Disks, USB & cleanup" }.to_string(),
+            category: "system".to_string(),
+            exec_cmd: "/usr/bin/unicore-center --storage".to_string(),
+            badge: "ST".to_string(),
+            accent_hex: "#d97706".to_string(),
+            pinned: false,
+        },
+        DesktopAppItem {
+            id: "rec-region".to_string(),
+            name: if ms { "Bahasa & Papan Kekunci" } else { "Region & Keyboard" }.to_string(),
+            comment: if ms { "12 bahasa • 21 papan kekunci" } else { "12 languages • 21 layouts" }.to_string(),
+            category: "system".to_string(),
+            exec_cmd: "/usr/bin/unicore-center --region".to_string(),
+            badge: "RG".to_string(),
+            accent_hex: "#059669".to_string(),
+            pinned: false,
+        },
+        DesktopAppItem {
+            id: "rec-ai".to_string(),
+            name: if ms { "Pembantu AI" } else { "AI Copilot" }.to_string(),
+            comment: if ms { "Pembantu pintar (Super+A)" } else { "Smart assistant (Super+A)" }.to_string(),
+            category: "internet".to_string(),
+            exec_cmd: "/usr/bin/unicore-center --ai".to_string(),
+            badge: "AI".to_string(),
+            accent_hex: "#6366f1".to_string(),
+            pinned: false,
+        },
+        DesktopAppItem {
+            id: "rec-drivers".to_string(),
+            name: if ms { "Perkakasan & Pemacu" } else { "Hardware & Drivers" }.to_string(),
+            comment: if ms { "GPU, Wi-Fi & audio" } else { "GPU, Wi-Fi & audio fix" }.to_string(),
+            category: "system".to_string(),
+            exec_cmd: "/usr/bin/unicore-center --drivers".to_string(),
+            badge: "HW".to_string(),
+            accent_hex: "#ea580c".to_string(),
+            pinned: false,
+        },
+        DesktopAppItem {
+            id: "rec-guide".to_string(),
+            name: if ms { "Panduan Pengguna" } else { "User Guide" }.to_string(),
+            comment: if ms { "Manual rasmi luar talian" } else { "Offline manual & tips" }.to_string(),
+            category: "system".to_string(),
+            exec_cmd: "/usr/bin/unicore-center --help-guide".to_string(),
+            badge: "DOC".to_string(),
+            accent_hex: "#0d9488".to_string(),
+            pinned: false,
+        },
+    ]
+}
+
+/// Filter out noisy upstream utility `.desktop` entries that should never clutter the Start Menu.
+pub fn is_hidden_system_desktop_entry(id_hint: &str, name: &str, exec_cmd: &str) -> bool {
+    let id = id_hint.to_ascii_lowercase();
+    let nm = name.to_ascii_lowercase();
+    let ex = exec_cmd.to_ascii_lowercase();
+    const BLOCKED_IDS: &[&str] = &[
+        "xfce4-about",
+        "avahi-discover",
+        "bssh",
+        "bvnc",
+        "qv4l2",
+        "qvidcap",
+        "lstopo",
+        "uxterm",
+        "xterm",
+        "pcmanfm-desktop-pref",
+        "libfm-pref-apps",
+        "gcr-prompter",
+        "gcr-viewer",
+        "nm-applet",
+        "blueman-adapters",
+        "waybar",
+    ];
+    if BLOCKED_IDS.iter().any(|b| id == *b || id.contains(b)) {
+        return true;
+    }
+    if nm.contains("about xfce")
+        || nm.contains("avahi ")
+        || nm.contains("hardware locality")
+        || nm == "desktop preferences"
+        || nm == "preferred applications"
+    {
+        return true;
+    }
+    if ex.starts_with("xfce4-about") || ex.starts_with("avahi-discover") || ex.starts_with("lstopo") {
+        return true;
+    }
+    false
+}
+
 fn classify_desktop_categories(raw_cats: &str) -> (&'static str, &'static str) {
     let lower = raw_cats.to_ascii_lowercase();
     if lower.contains("game") {
@@ -320,7 +554,7 @@ pub fn parse_desktop_file(raw: &str, id_hint: &str) -> Option<DesktopAppItem> {
         return None;
     }
     let exec_cmd = clean_desktop_exec(&exec_raw);
-    if exec_cmd.is_empty() {
+    if exec_cmd.is_empty() || is_hidden_system_desktop_entry(id_hint, &name, &exec_cmd) {
         return None;
     }
     let (cat, hex) = classify_desktop_categories(&categories);

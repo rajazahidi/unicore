@@ -683,7 +683,44 @@ grep -q '^XKB_DEFAULT_LAYOUT=my$' /home/unicore/.config/labwc/environment
 grep -q '#f1f5f9' /home/unicore/.config/waybar/style.css
 grep -q 'border-radius: 14px' /home/unicore/.config/waybar/style.css
 
-echo "[4/5] Capturing 20 clean unstacked live Wayland desktop screenshots across all menus & hubs..."
+echo "[4/5] Capturing 25 clean unstacked live Wayland & Boot Splash screenshots across all menus & hubs..."
+# Verify v2.1.0 30 FPS Animated Boot Logo Splash binary, 0-MB idle handoff & headless frame render
+test -x /usr/sbin/unicore-bootsplash
+test -x /usr/libexec/unicore-bootsplash-ctl
+if pgrep -x unicore-bootsplash >/dev/null 2>&1; then
+    echo "ERROR: unicore-bootsplash is still running after Wayland handoff (violates 0 MB idle)"
+    exit 1
+fi
+grep -q 'menu.width.min: 230' /usr/share/themes/UniCore-Midnight/openbox-3/themerc
+/usr/sbin/unicore-bootsplash --render-ppm /tmp/v210_bootsplash.ppm --frame 18 --width 1280 --height 800
+test -s /tmp/v210_bootsplash.ppm
+python3 - <<'PY_PPM2PNG'
+import struct, zlib
+with open("/tmp/v210_bootsplash.ppm", "rb") as f:
+    magic = f.readline().strip()
+    assert magic == b"P6", f"unexpected ppm magic {magic}"
+    dims = f.readline().split()
+    w, h = int(dims[0]), int(dims[1])
+    maxv = int(f.readline().strip())
+    assert maxv == 255
+    rgb = f.read(w * h * 3)
+assert len(rgb) == w * h * 3
+raw = bytearray()
+stride = w * 3
+for y in range(h):
+    raw.append(0)
+    raw.extend(rgb[y * stride:(y + 1) * stride])
+def chunk(tag, data):
+    return struct.pack("!I", len(data)) + tag + data + struct.pack("!I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+with open("/tmp/v210_bootsplash.png", "wb") as out:
+    out.write(b"\x89PNG\r\n\x1a\n")
+    out.write(chunk(b"IHDR", struct.pack("!IIBBBBB", w, h, 8, 2, 0, 0, 0)))
+    out.write(chunk(b"IDAT", zlib.compress(bytes(raw), 6)))
+    out.write(chunk(b"IEND", b""))
+PY_PPM2PNG
+test -s /tmp/v210_bootsplash.png
+rm -f /tmp/v210_bootsplash.ppm
+
 pkill -f '[u]nicore-center' >/dev/null 2>&1 || true
 sleep 0.8
 cat <<'EOF_SNAP' > /tmp/qa_snap.sh
@@ -695,13 +732,13 @@ shift
 pkill -f '[u]nicore-center' >/dev/null 2>&1 || true
 sleep 0.6
 /usr/bin/unicore-center "$@" >/tmp/center_qa.log 2>&1 &
-for i in $(seq 1 30); do
+for i in $(seq 1 18); do
     if wlrctl toplevel list 2>/dev/null | grep -qiE "UniCore|Capture|Start|Classic|Legacy|Phone|Game|Guide|Web|Theme|Quick|Settings|Drivers|Control|Device|Storage|Region|Language|AegisTunnel|ResonanceFX|Equalizer|VPN"; then
         break
     fi
     sleep 0.3
 done
-sleep 3.5
+sleep 3.0
 grim "${out_png}"
 pkill -f '[u]nicore-center' >/dev/null 2>&1 || true
 sleep 0.5
@@ -739,7 +776,27 @@ grep -q 'border-color=#22d3ee' /home/unicore/.config/mako/config
 sleep 1
 su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v130_themes.png --themes'
 su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v140_android.png --tab system'
+
+# Restore default dark theme (midnight preset — authentic docked Windows 11 taskbar) & capture clean v2.1.0 desktop suite
+su -s /bin/sh unicore -c '
+    export HOME=/home/unicore XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0
+    /usr/libexec/unicore-personalize set --preset midnight --theme dark --wallpaper /usr/share/unicore/wallpaper.png --kb-layout us --natural-scroll yes --tap yes --pointer-speed 0.0
+'
+grep -qE '<name>UniCore-(Midnight|Dark)</name>' /home/unicore/.config/labwc/rc.xml
+grep -q '^UNICORE_TASKBAR_STYLE=docked$' /data/home/.config/unicore/personalize.conf
+grep -q '"Carlito"' /home/unicore/.config/waybar/style.css
+sleep 1.5
+pkill -f '[u]nicore-center' >/dev/null 2>&1 || true
+sleep 0.8
+su -s /bin/sh unicore -c 'export HOME=/home/unicore XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0; grim /tmp/v210_clean_desktop.png'
+su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v210_start_dark.png --start-menu'
+su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v210_quick_dark.png --quick-settings'
+su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v210_center.png --tab apps'
 rm -f /tmp/qa_snap.sh
+test -s /tmp/v210_clean_desktop.png
+test -s /tmp/v210_start_dark.png
+test -s /tmp/v210_quick_dark.png
+test -s /tmp/v210_center.png
 test -s /tmp/phase20d.png
 test -s /tmp/v020_dev_ai.png
 test -s /tmp/v050_capture.png
@@ -821,13 +878,21 @@ echo "===PNG_VPN_B64_END==="
 echo "===PNG_EQ_B64_START==="
 base64 /tmp/v160_equalizer.png
 echo "===PNG_EQ_B64_END==="
-
-# Restore default dark theme (midnight preset) to test bidirectional switch cleanly
-su -s /bin/sh unicore -c '
-    export HOME=/home/unicore XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0
-    /usr/libexec/unicore-personalize set --preset midnight --theme dark --wallpaper /usr/share/unicore/wallpaper.png --kb-layout us --natural-scroll yes --tap yes --pointer-speed 0.0
-'
-grep -qE '<name>UniCore-(Midnight|Dark)</name>' /home/unicore/.config/labwc/rc.xml
+echo "===PNG_BOOTSPLASH_B64_START==="
+base64 /tmp/v210_bootsplash.png
+echo "===PNG_BOOTSPLASH_B64_END==="
+echo "===PNG_CLEAN_B64_START==="
+base64 /tmp/v210_clean_desktop.png
+echo "===PNG_CLEAN_B64_END==="
+echo "===PNG_START_DARK_B64_START==="
+base64 /tmp/v210_start_dark.png
+echo "===PNG_START_DARK_B64_END==="
+echo "===PNG_QUICK_DARK_B64_START==="
+base64 /tmp/v210_quick_dark.png
+echo "===PNG_QUICK_DARK_B64_END==="
+echo "===PNG_CENTER_B64_START==="
+base64 /tmp/v210_center.png
+echo "===PNG_CENTER_B64_END==="
 
 echo "[5/5] Testing Ed25519 Release Manifest Signing & Tamper Rejection..."
 mkdir -p /tmp/ed25519_qa
@@ -956,6 +1021,11 @@ printf '\n===GATE1_OK===\n'
             ("REGION", "desktop_v150_region.png", "v1.5.0 Region & Keyboard"),
             ("VPN", "desktop_v160_vpn.png", "v1.6.0 AegisTunnel VPN"),
             ("EQ", "desktop_v160_equalizer.png", "v1.6.0 ResonanceFX Equalizer"),
+            ("BOOTSPLASH", "desktop_v210_bootsplash.png", "v2.1.0 30 FPS Boot Splash"),
+            ("CLEAN", "desktop_v210_clean_desktop.png", "v2.1.0 Clean Windows 11 Desktop"),
+            ("START_DARK", "desktop_v210_start_dark.png", "v2.1.0 Frameless Windows 11 Start Menu"),
+            ("QUICK_DARK", "desktop_v210_quick_dark.png", "v2.1.0 Frameless Quick Settings"),
+            ("CENTER", "desktop_v210_center.png", "v2.1.0 Main Center Left Sidebar"),
         ]:
             mm = re.search(
                 rf"===PNG_{tag_key}_B64_START===\s*(.*?)\s*===PNG_{tag_key}_B64_END===",
@@ -966,7 +1036,7 @@ printf '\n===GATE1_OK===\n'
                 raise RuntimeError(f"Missing {label} screenshot payload in Gate 1 output")
             with open(os.path.join(os.path.dirname(SCREENSHOT_DEST), fname), "wb") as f:
                 f.write(base64.b64decode(re.sub(r"\s+", "", mm.group(1))))
-        print(f"    [PASS] Gate 1 passed! 20 Screenshots saved in {os.path.dirname(SCREENSHOT_DEST)}")
+        print(f"    [PASS] Gate 1 passed! 25 Screenshots saved in {os.path.dirname(SCREENSHOT_DEST)}")
     finally:
         h.close()
 

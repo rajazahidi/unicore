@@ -9,8 +9,25 @@
   <theme>
     <name>UniCore-Midnight</name>
     <cornerRadius>10</cornerRadius>
-    <font name="Sans" size="10" />
+    <font name="Carlito" size="10" />
   </theme>
+
+  <windowRules>
+    <windowRule title="UniCore Start Menu" serverDecoration="no" skipTaskbar="yes">
+      <action name="MoveToEdge" direction="down" />
+    </windowRule>
+    <windowRule title="Menu Mula UniCore" serverDecoration="no" skipTaskbar="yes">
+      <action name="MoveToEdge" direction="down" />
+    </windowRule>
+    <windowRule title="Quick Settings" serverDecoration="no" skipTaskbar="yes">
+      <action name="MoveToEdge" direction="down" />
+      <action name="MoveToEdge" direction="right" />
+    </windowRule>
+    <windowRule title="Tetapan Pantas" serverDecoration="no" skipTaskbar="yes">
+      <action name="MoveToEdge" direction="down" />
+      <action name="MoveToEdge" direction="right" />
+    </windowRule>
+  </windowRules>
 
   <snapping>
     <range>10</range>

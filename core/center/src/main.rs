@@ -88,9 +88,9 @@ use unicore_center::settings::{
     KB_LAYOUTS, THEME_PRESETS, WALLPAPER_PRESETS,
 };
 use unicore_center::start_emoji::{
-    discover_start_menu_apps, filter_emojis, filter_start_menu_all_section, friendly_hw_summary,
-    insert_emoji, launch_desktop_command, oobe_bundle_catalog_ids, open_user_folder,
-    DesktopAppItem,
+    builtin_win11_pinned_apps, builtin_win11_recommended_apps, discover_start_menu_apps,
+    filter_emojis, filter_start_menu_apps, friendly_hw_summary, insert_emoji,
+    launch_desktop_command, oobe_bundle_catalog_ids, open_user_folder, DesktopAppItem,
 };
 use unicore_center::store::{
     chunk_into_triples, install_latest_proton_blocking, install_native_browser_blocking,
@@ -723,11 +723,17 @@ fn scan_start_menu_apps(sandbox_apps: &[AppSandbox], lang: UiLang) -> Vec<Deskto
     discover_start_menu_apps(&dirs, sandbox_apps, lang)
 }
 
-fn refresh_start_menu(ui: &MainWindow, all_apps: &[DesktopAppItem], category: &str, query: &str) {
-    let pinned: Vec<&DesktopAppItem> = all_apps.iter().filter(|a| a.pinned).collect();
+fn refresh_start_menu(
+    ui: &MainWindow,
+    all_apps: &[DesktopAppItem],
+    lang: UiLang,
+    category: &str,
+    query: &str,
+) {
+    let pinned = builtin_win11_pinned_apps(lang);
     let mut pinned_rows = Vec::new();
-    for chunk in pinned.chunks(4) {
-        let g = |i: usize| chunk.get(i).copied();
+    for chunk in pinned.chunks(6) {
+        let g = |i: usize| chunk.get(i);
         let make = |opt: Option<&DesktopAppItem>| -> (bool, SharedString, SharedString, SharedString, slint::Color) {
             match opt {
                 Some(a) => (
@@ -750,21 +756,26 @@ fn refresh_start_menu(ui: &MainWindow, all_apps: &[DesktopAppItem], category: &s
         let (h1, n1, b1, e1, c1) = make(g(1));
         let (h2, n2, b2, e2, c2) = make(g(2));
         let (h3, n3, b3, e3, c3) = make(g(3));
+        let (h4, n4, b4, e4, c4) = make(g(4));
+        let (h5, n5, b5, e5, c5) = make(g(5));
         pinned_rows.push(StartPinnedRow {
             has_0: h0, n0, b0, e0, c0,
             has_1: h1, n1, b1, e1, c1,
             has_2: h2, n2, b2, e2, c2,
             has_3: h3, n3, b3, e3, c3,
+            has_4: h4, n4, b4, e4, c4,
+            has_5: h5, n5, b5, e5, c5,
         });
     }
     ui.set_start_pinned_rows(ModelRc::new(VecModel::from(pinned_rows)));
 
-    let filtered = filter_start_menu_all_section(all_apps, category, query);
-    let mut app_rows = Vec::new();
-    for chunk in filtered.chunks(2) {
+    // 2x3 Windows 11 Recommended grid
+    let recommended = builtin_win11_recommended_apps(lang);
+    let mut rec_rows = Vec::new();
+    for chunk in recommended.chunks(2) {
         let a = &chunk[0];
         let b = chunk.get(1);
-        app_rows.push(StartAppRow {
+        rec_rows.push(StartAppRow {
             has_a: true,
             a_name: SharedString::from(a.name.as_str()),
             a_desc: SharedString::from(a.comment.as_str()),
@@ -781,7 +792,22 @@ fn refresh_start_menu(ui: &MainWindow, all_apps: &[DesktopAppItem], category: &s
                 .unwrap_or_else(|| slint::Color::from_rgb_u8(30, 41, 59)),
         });
     }
-    ui.set_start_app_rows(ModelRc::new(VecModel::from(app_rows)));
+    ui.set_start_app_rows(ModelRc::new(VecModel::from(rec_rows)));
+
+    // Clean single-column alphabetical All Apps & live search results list
+    let mut filtered = filter_start_menu_apps(all_apps, category, query);
+    filtered.sort_by_key(|a| a.name.to_ascii_lowercase());
+    let list_items: Vec<StartListItem> = filtered
+        .into_iter()
+        .map(|a| StartListItem {
+            name: SharedString::from(a.name.as_str()),
+            desc: SharedString::from(a.comment.as_str()),
+            badge: SharedString::from(a.badge.as_str()),
+            exec: SharedString::from(a.exec_cmd.as_str()),
+            accent_color: parse_hex_color(&a.accent_hex),
+        })
+        .collect();
+    ui.set_start_all_list(ModelRc::new(VecModel::from(list_items)));
 }
 
 fn refresh_emoji_grid(ui: &MainWindow, category: &str, query: &str) {
@@ -1959,7 +1985,7 @@ fn main() {
                 let uname = std::env::var("USER").unwrap_or_else(|_| "unicore".to_string());
                 ui.set_start_user_name(SharedString::from(uname.as_str()));
                 let discovered = scan_start_menu_apps(&apps_cache.borrow(), initial_lang);
-                refresh_start_menu(&ui, &discovered, "all", "");
+                refresh_start_menu(&ui, &discovered, initial_lang, "all", "");
                 *start_apps_cache.borrow_mut() = discovered;
             }
             LaunchMode::EmojiPicker => {
@@ -2624,7 +2650,7 @@ fn main() {
             ui.invoke_set_theme(theme_idx == 1);
             ui.invoke_set_accent_color(accent_idx);
             ui.set_set_desktop_layout_idx(layout_idx);
-            ui.set_set_taskbar_style_idx(if layout_idx == 1 { 0 } else { 1 });
+            ui.set_set_taskbar_style_idx(if layout_idx == 2 { 1 } else { 0 });
         });
     }
 
@@ -2677,7 +2703,7 @@ fn main() {
             pers.theme = if ui.get_set_theme_idx() == 1 { "light" } else { "dark" }.to_string();
             pers.theme_preset = if pers.theme == "light" { "daylight" } else { "midnight" }.to_string();
             pers.desktop_layout = layout.to_string();
-            pers.taskbar_style = if layout == "win10" { "docked" } else { "floating" }.to_string();
+            pers.taskbar_style = if layout == "macos" { "floating" } else { "docked" }.to_string();
             pers.accent_color = accent.to_string();
             if pers.theme == "light" && pers.wallpaper == "/usr/share/unicore/wallpaper.png" {
                 pers.wallpaper = "/usr/share/unicore/wallpaper-light.png".to_string();
@@ -2743,6 +2769,7 @@ fn main() {
                 refresh_start_menu(
                     &ui,
                     &discovered,
+                    next,
                     &ui.get_start_category(),
                     &ui.get_start_search_query(),
                 );
@@ -4780,9 +4807,10 @@ fn main() {
     {
         let ui_weak = ui.as_weak();
         let scache = Rc::clone(&start_apps_cache);
+        let lang_cell = Rc::clone(&current_lang);
         ui.on_start_filter_changed(move |cat, query| {
             let Some(ui) = ui_weak.upgrade() else { return };
-            refresh_start_menu(&ui, &scache.borrow(), &cat, &query);
+            refresh_start_menu(&ui, &scache.borrow(), *lang_cell.borrow(), &cat, &query);
         });
     }
 

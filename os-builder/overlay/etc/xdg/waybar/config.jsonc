@@ -1,14 +1,18 @@
 {
   "layer": "top",
   "position": "bottom",
-  "height": 42,
-  "margin-bottom": 5,
-  "margin-left": 10,
-  "margin-right": 10,
-  "spacing": 4,
-  "modules-left": [],
+  "height": 46,
+  "margin-top": 0,
+  "margin-bottom": 0,
+  "margin-left": 0,
+  "margin-right": 0,
+  "spacing": 2,
+  "modules-left": [
+    "custom/widgets"
+  ],
   "modules-center": [
     "custom/start",
+    "custom/search",
     "custom/files",
     "custom/browser",
     "custom/center",
@@ -18,19 +22,28 @@
     "custom/rec",
     "custom/update",
     "tray",
+    "custom/ai",
     "network",
     "pulseaudio",
     "battery",
-    "custom/ai",
     "custom/quick",
     "clock",
-    "custom/power",
     "custom/desktop"
   ],
+  "custom/widgets": {
+    "format": "\uf013",
+    "tooltip-format": "UniCore Control Panel",
+    "on-click": "/usr/bin/unicore-center --control-panel &"
+  },
   "custom/start": {
     "format": "\uf00a",
-    "tooltip-format": "Start Menu (Super)",
+    "tooltip-format": "Start (Super)",
     "on-click": "/usr/libexec/unicore-toggle --start-menu"
+  },
+  "custom/search": {
+    "format": "\uf002",
+    "tooltip-format": "Search Apps & Settings (Alt+Space)",
+    "on-click": "fuzzel &"
   },
   "custom/files": {
     "format": "\uf07b",
@@ -53,7 +66,9 @@
     "on-click": "/usr/libexec/unicore-toggle --taskmgr"
   },
   "wlr/taskbar": {
-    "format": "{title:.13}",
+    "format": "{icon}",
+    "icon-size": 20,
+    "icon-theme": "Papirus-Dark",
     "tooltip-format": "{title}",
     "on-click": "activate",
     "on-click-middle": "close",
@@ -77,46 +92,41 @@
     "on-click": "/usr/bin/unicore-center --tab system &"
   },
   "network": {
-    "format-wifi": "\uf1eb {signalStrength}%",
+    "format-wifi": "\uf1eb",
     "format-ethernet": "\uf108",
     "format-disconnected": "\uf127",
-    "tooltip-format-wifi": "Wi-Fi: {essid} ({signalStrength}%) — Click for Network Settings",
-    "tooltip-format-ethernet": "Wired Network ({ifname}) — Click for Network Settings",
+    "tooltip-format-wifi": "Wi-Fi: {essid} ({signalStrength}%) — Click for Quick Settings",
+    "tooltip-format-ethernet": "Ethernet ({ifname}) — Click for Quick Settings",
     "tooltip-format-disconnected": "Offline — Click for Network Settings",
-    "on-click": "/usr/bin/unicore-center --tab settings:wifi"
+    "on-click": "/usr/libexec/unicore-toggle --quick-settings"
   },
   "pulseaudio": {
-    "format": "\uf028 {volume}%",
+    "format": "\uf028",
     "format-muted": "\uf026",
-    "tooltip-format": "Sound ({volume}%) — Click for Settings, Scroll for Volume, Right-click to Mute",
-    "on-click": "/usr/bin/unicore-center --tab settings:audio",
+    "tooltip-format": "Volume: {volume}% — Click for Quick Settings, Scroll to adjust",
+    "on-click": "/usr/libexec/unicore-toggle --quick-settings",
     "on-click-right": "/usr/libexec/unicore-osd vol-mute",
     "on-scroll-up": "/usr/libexec/unicore-osd vol-up",
     "on-scroll-down": "/usr/libexec/unicore-osd vol-down"
   },
   "battery": {
-    "format": "\uf240 {capacity}%",
+    "format": "\uf240",
     "tooltip-format": "Battery: {capacity}% — Click for Power Settings",
-    "on-click": "/usr/bin/unicore-center --tab settings:power"
+    "on-click": "/usr/bin/unicore-center --tab settings:power &"
   },
   "custom/ai": {
-    "format": "\uf0eb AI",
-    "tooltip-format": "UniCore AI Assistant (Super+A)",
+    "format": "\uf0eb",
+    "tooltip-format": "UniCore AI Copilot (Super+A)",
     "on-click": "/usr/libexec/unicore-toggle --ai"
   },
   "custom/quick": {
     "format": "\uf1de",
-    "tooltip-format": "Quick Settings (Wi-Fi, Sound, Brightness, Theme, DND)",
+    "tooltip-format": "Quick Settings (Wi-Fi, Bluetooth, Sound, Brightness, Theme)",
     "on-click": "/usr/libexec/unicore-toggle --quick-settings"
   },
   "clock": {
     "format": "{:%H:%M\n%d/%m/%Y}",
     "tooltip-format": "{:%A, %d %B %Y}"
-  },
-  "custom/power": {
-    "format": "\uf011",
-    "tooltip-format": "Power Options (Super+X)",
-    "on-click": "/usr/libexec/unicore-toggle --power"
   },
   "custom/desktop": {
     "format": " ",
