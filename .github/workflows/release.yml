@@ -258,14 +258,96 @@ jobs:
               fi
             '
 
-      - name: Fetch CDEmu upstream source & official 86Box v6.0 hardware ROM pack (${{ matrix.arch }})
+      - name: Build native CDEmu (vhba.ko + libmirage + cdemu) & fetch official 86Box v6.0 ROMs (${{ matrix.arch }})
         run: |
           set -eu
+          TARGET_ARCH="${{ matrix.arch }}"
           mkdir -p /tmp/retro-assets
           curl -fsSL --retry 3 --retry-delay 2 -o /tmp/retro-assets/cdemu.tar.gz \
             https://github.com/cdemu/cdemu/archive/refs/heads/master.tar.gz
           curl -fsSL --retry 3 --retry-delay 2 -o /tmp/retro-assets/86box-roms-v6.0.tar.gz \
             https://github.com/86Box/roms/archive/refs/tags/v6.0.tar.gz
+
+          echo "==> Compiling native CDEmu (vhba.ko + libmirage + cdemu-daemon + cdemu-client) in clean Alpine 3.22 (${TARGET_ARCH})"
+          docker run --rm \
+            -v "/tmp/retro-assets:/work" \
+            -e "TARGET_ARCH=${TARGET_ARCH}" \
+            alpine:3.22 /bin/sh -c '
+              set -eu
+              echo "http://dl-cdn.alpinelinux.org/alpine/v3.22/community" >> /etc/apk/repositories
+              apk add --no-cache \
+                linux-edge linux-edge-dev build-base linux-headers elfutils-dev openssl-dev perl \
+                cmake pkgconf intltool gettext gettext-dev glib-dev \
+                libsndfile-dev libsamplerate-dev libao-dev zlib-dev bzip2-dev xz-dev
+
+              mkdir -p /tmp/cdemu /tmp/cdemu-stage
+              tar -xzf /work/cdemu.tar.gz -C /tmp/cdemu --strip-components=1
+              JOBS="$(nproc 2>/dev/null || echo 2)"
+              KVER="$(basename "$(find /lib/modules -mindepth 1 -maxdepth 1 -type d | head -n1)")"
+
+              echo "==> Compiling vhba.ko against Alpine linux-edge ${KVER} (jobs=${JOBS})"
+              make -C "/lib/modules/${KVER}/build" M=/tmp/cdemu/vhba-module -j"${JOBS}" modules
+              mkdir -p "/tmp/cdemu-stage/lib/modules/${KVER}/extra"
+              install -m 0644 /tmp/cdemu/vhba-module/vhba.ko "/tmp/cdemu-stage/lib/modules/${KVER}/extra/vhba.ko"
+
+              echo "==> Compiling & staging libmirage"
+              cmake -S /tmp/cdemu/libmirage -B /tmp/cdemu/libmirage/build \
+                -DCMAKE_BUILD_TYPE=Release \
+                -DCMAKE_INSTALL_PREFIX=/usr \
+                -DCMAKE_INSTALL_LIBDIR=lib \
+                -DGTKDOC_ENABLED=OFF \
+                -DINTROSPECTION_ENABLED=OFF \
+                -DVAPI_ENABLED=OFF \
+                -DPOST_INSTALL_HOOKS=OFF \
+                -DLIBGCRYPT_ENABLED=OFF
+              cmake --build /tmp/cdemu/libmirage/build -j"${JOBS}"
+              cmake --install /tmp/cdemu/libmirage/build
+              DESTDIR=/tmp/cdemu-stage cmake --install /tmp/cdemu/libmirage/build
+
+              echo "==> Compiling & staging cdemu-daemon"
+              cmake -S /tmp/cdemu/cdemu-daemon -B /tmp/cdemu/cdemu-daemon/build \
+                -DCMAKE_BUILD_TYPE=Release \
+                -DCMAKE_INSTALL_PREFIX=/usr \
+                -DCMAKE_INSTALL_LIBDIR=lib \
+                -DENABLE_LOGIND_SLEEP_HANDLER=OFF
+              cmake --build /tmp/cdemu/cdemu-daemon/build -j"${JOBS}"
+              DESTDIR=/tmp/cdemu-stage cmake --install /tmp/cdemu/cdemu-daemon/build
+
+              echo "==> Compiling & staging cdemu-client"
+              cmake -S /tmp/cdemu/cdemu-client -B /tmp/cdemu/cdemu-client/build \
+                -DCMAKE_BUILD_TYPE=Release \
+                -DCMAKE_INSTALL_PREFIX=/usr \
+                -DCMAKE_INSTALL_LIBDIR=lib \
+                -DPOST_INSTALL_HOOKS=OFF \
+                -DENABLE_BASH_COMPLETION=OFF
+              cmake --build /tmp/cdemu/cdemu-client/build -j"${JOBS}"
+              DESTDIR=/tmp/cdemu-stage cmake --install /tmp/cdemu/cdemu-client/build
+
+              # Strip development headers/pkg-config from runtime stage
+              rm -rf /tmp/cdemu-stage/usr/include /tmp/cdemu-stage/usr/lib/pkgconfig
+              tar -czf "/work/cdemu-prebuilt-${TARGET_ARCH}.tar.gz" -C /tmp/cdemu-stage .
+              ls -lh "/work/cdemu-prebuilt-${TARGET_ARCH}.tar.gz"
+            '
+
+          echo "==> Smoke-testing prebuilt native CDEmu runtime inside clean Alpine 3.22 (${TARGET_ARCH})"
+          docker run --rm \
+            -v "/tmp/retro-assets:/work:ro" \
+            -e "TARGET_ARCH=${TARGET_ARCH}" \
+            alpine:3.22 /bin/sh -c '
+              set -eu
+              echo "http://dl-cdn.alpinelinux.org/alpine/v3.22/community" >> /etc/apk/repositories
+              apk add --no-cache glib libao libao-pulse libsndfile libsamplerate bzip2 xz-libs zlib python3 py3-gobject3 kmod
+              tar -xzf "/work/cdemu-prebuilt-${TARGET_ARCH}.tar.gz" -C /
+              VHBA_KO="$(find /lib/modules -name vhba.ko | head -n1)"
+              test -f "${VHBA_KO}"
+              modinfo "${VHBA_KO}"
+              if ldd /usr/bin/cdemu-daemon | grep -qi "not found"; then
+                ldd /usr/bin/cdemu-daemon >&2
+                exit 1
+              fi
+              python3 -c "import gi; from gi.repository import GLib, Gio"
+              /usr/bin/cdemu --help >/dev/null
+            '
           ls -lh /tmp/retro-assets/
 
       - name: Build UniCore OS image, Secure Boot MOK signing & signed OTA manifest (${{ matrix.arch }})
@@ -320,7 +402,7 @@ jobs:
             -e "RESONANCE_TEST_OVERRIDE=/work/os-builder/out/ci-bins/unicore-resonance-test" \
             -e "BOOTSPLASH_BIN_OVERRIDE=/work/os-builder/out/ci-bins/unicore-bootsplash" \
             -e "WINETRICKS_SCRIPT_OVERRIDE=/work/win32-assets/winetricks" \
-            -e "CDEMU_TARBALL_OVERRIDE=/work/retro-assets/cdemu.tar.gz" \
+            -e "CDEMU_PREBUILT_TARBALL_OVERRIDE=/work/retro-assets/cdemu-prebuilt-${TARGET_ARCH}.tar.gz" \
             -e "BOX86_ROMS_TARBALL_OVERRIDE=/work/retro-assets/86box-roms-v6.0.tar.gz" \
             -e "SHIM_DIR_OVERRIDE=/work/shim" \
             ${EXTRA_ENV} \

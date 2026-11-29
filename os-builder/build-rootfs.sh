@@ -682,85 +682,14 @@ if [[ -n "${BOX86_ROMS_TARBALL_OVERRIDE:-}" && -f "${BOX86_ROMS_TARBALL_OVERRIDE
     fi
 fi
 
-if [[ -n "${CDEMU_TARBALL_OVERRIDE:-}" && -f "${CDEMU_TARBALL_OVERRIDE}" ]]; then
-    echo "==> Building native CDEmu (vhba.ko kernel module + libmirage + cdemu-daemon + cdemu-client) for ${ARCH}"
-    run_apk_add false --virtual .cdemu-build \
-        build-base linux-edge-dev linux-headers elfutils-dev openssl-dev perl \
-        cmake pkgconf intltool gettext gettext-dev glib-dev \
-        libsndfile-dev libsamplerate-dev libao-dev zlib-dev bzip2-dev xz-dev
-
-    rm -rf "${ROOTFS_DIR}/tmp/cdemu"
-    mkdir -p "${ROOTFS_DIR}/tmp/cdemu" "${ROOTFS_DIR}/proc" "${ROOTFS_DIR}/dev"
-    tar -xzf "${CDEMU_TARBALL_OVERRIDE}" -C "${ROOTFS_DIR}/tmp/cdemu" --strip-components=1
-    [ -e "${ROOTFS_DIR}/dev/null" ] || mknod -m 666 "${ROOTFS_DIR}/dev/null" c 1 3 2>/dev/null || true
-    [ -e "${ROOTFS_DIR}/dev/zero" ] || mknod -m 666 "${ROOTFS_DIR}/dev/zero" c 1 5 2>/dev/null || true
-    [ -e "${ROOTFS_DIR}/dev/urandom" ] || mknod -m 666 "${ROOTFS_DIR}/dev/urandom" c 1 9 2>/dev/null || true
-
-    CDEMU_JOBS="$(nproc 2>/dev/null || echo 2)"
-    CDEMU_PROC_MOUNTED=0
-    if mount -t proc proc "${ROOTFS_DIR}/proc" 2>/dev/null; then
-        CDEMU_PROC_MOUNTED=1
-    fi
-
-    cdemu_rc=0
-    chroot "${ROOTFS_DIR}" /bin/sh -c "
-        set -eu
-        KVER=\"\$(basename \"\$(find /lib/modules -mindepth 1 -maxdepth 1 -type d | head -n1)\")\"
-        echo \"==> Compiling vhba.ko against kernel \${KVER} (jobs=${CDEMU_JOBS})\"
-        make -C \"/lib/modules/\${KVER}/build\" M=/tmp/cdemu/vhba-module -j${CDEMU_JOBS} modules
-        mkdir -p \"/lib/modules/\${KVER}/extra\"
-        install -m 0644 /tmp/cdemu/vhba-module/vhba.ko \"/lib/modules/\${KVER}/extra/vhba.ko\"
-        depmod -a \"\${KVER}\"
-
-        echo \"==> Compiling & installing libmirage\"
-        cmake -S /tmp/cdemu/libmirage -B /tmp/cdemu/libmirage/build \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_INSTALL_PREFIX=/usr \
-            -DCMAKE_INSTALL_LIBDIR=lib \
-            -DGTKDOC_ENABLED=OFF \
-            -DINTROSPECTION_ENABLED=OFF \
-            -DVAPI_ENABLED=OFF \
-            -DPOST_INSTALL_HOOKS=OFF \
-            -DLIBGCRYPT_ENABLED=OFF
-        cmake --build /tmp/cdemu/libmirage/build -j${CDEMU_JOBS}
-        cmake --install /tmp/cdemu/libmirage/build
-
-        echo \"==> Compiling & installing cdemu-daemon\"
-        cmake -S /tmp/cdemu/cdemu-daemon -B /tmp/cdemu/cdemu-daemon/build \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_INSTALL_PREFIX=/usr \
-            -DCMAKE_INSTALL_LIBDIR=lib \
-            -DENABLE_LOGIND_SLEEP_HANDLER=OFF
-        cmake --build /tmp/cdemu/cdemu-daemon/build -j${CDEMU_JOBS}
-        cmake --install /tmp/cdemu/cdemu-daemon/build
-
-        echo \"==> Compiling & installing cdemu-client\"
-        cmake -S /tmp/cdemu/cdemu-client -B /tmp/cdemu/cdemu-client/build \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_INSTALL_PREFIX=/usr \
-            -DCMAKE_INSTALL_LIBDIR=lib \
-            -DPOST_INSTALL_HOOKS=OFF \
-            -DENABLE_BASH_COMPLETION=OFF
-        cmake --build /tmp/cdemu/cdemu-client/build -j${CDEMU_JOBS}
-        cmake --install /tmp/cdemu/cdemu-client/build
-    " || cdemu_rc=$?
-
-    if [[ "${CDEMU_PROC_MOUNTED}" -eq 1 ]]; then
-        umount "${ROOTFS_DIR}/proc" 2>/dev/null || true
-    fi
-    rm -rf "${ROOTFS_DIR}/tmp/cdemu"
-    "${APK_BIN}" --root "${ROOTFS_DIR}" del --purge .cdemu-build
-
-    if [[ "${cdemu_rc}" -ne 0 ]]; then
-        echo "[ERROR] Native CDEmu compilation failed (rc=${cdemu_rc})" >&2
-        exit "${cdemu_rc}"
-    fi
-
-    echo "==> Verifying installed native CDEmu & zero-Firefox browser stack"
+if [[ -n "${CDEMU_PREBUILT_TARBALL_OVERRIDE:-}" && -f "${CDEMU_PREBUILT_TARBALL_OVERRIDE}" ]]; then
+    echo "==> Installing prebuilt native CDEmu (vhba.ko + libmirage + cdemu-daemon + cdemu-client) for ${ARCH}"
+    tar -xzf "${CDEMU_PREBUILT_TARBALL_OVERRIDE}" -C "${ROOTFS_DIR}/"
     chroot "${ROOTFS_DIR}" /bin/sh -c '
         set -eu
         KVER="$(basename "$(find /lib/modules -mindepth 1 -maxdepth 1 -type d | head -n1)")"
         test -f "/lib/modules/${KVER}/extra/vhba.ko"
+        depmod -a "${KVER}"
         test -x /usr/bin/cdemu
         test -x /usr/bin/cdemu-daemon
         test -x /usr/bin/google-chrome
@@ -773,6 +702,7 @@ if [[ -n "${CDEMU_TARBALL_OVERRIDE:-}" && -f "${CDEMU_TARBALL_OVERRIDE}" ]]; the
         python3 -c "import gi; from gi.repository import GLib, Gio"
         /usr/bin/cdemu --help >/dev/null
     '
+    echo "==> Verified native CDEmu (vhba.ko + cdemu-daemon + cdemu) and zero-Firefox Chromium stack"
 fi
 
 # Create non-root desktop user `unicore` inside rootfs image
