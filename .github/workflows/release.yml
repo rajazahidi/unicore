@@ -98,7 +98,7 @@ jobs:
             -v "${PWD}/os-builder/out/ci-bins:/bins" \
             alpine:3.22 /bin/sh -c "
               set -eu
-              apk add --no-cache musl-dev libgcc gcc g++ make
+              apk add --no-cache musl-dev linux-headers libgcc gcc g++ make
               cp -L /lib/ld-musl-${TARGET_ARCH}.so.1 /out/ld-musl-${TARGET_ARCH}.so.1
               cp -L /lib/ld-musl-${TARGET_ARCH}.so.1 /out/libc.so
               cp -L /usr/lib/Scrt1.o /usr/lib/crti.o /usr/lib/crtn.o /usr/lib/libdl.a /out/
