@@ -61,15 +61,15 @@ pub fn bilingual_guide_chapters(lang: UiLang) -> Vec<GuideChapter> {
         UiLang::En => vec![
             GuideChapter {
                 id: "getting-started",
-                title: "1. About Unicore OS & Quick Start".to_string(),
+                title: "1. About UniCore OS & Quick Start".to_string(),
                 subtitle: "Designed & developed by Raja Zahidi bin Raja Abdullah (rajazahidi@aol.com)".to_string(),
                 body: "\
-• Welcome to Unicore OS v4.1.0 — a clean, fast, sovereign universal desktop crafted for everyday simplicity.\n\
+• Welcome to UniCore OS v4.2.0 — a clean, fast, sovereign universal desktop crafted for everyday simplicity.\n\
 • Developer & Architect: Raja Zahidi bin Raja Abdullah  |  Contact: rajazahidi@aol.com\n\
-• Double-click Desktop icons (This PC, Google Chrome, App Store, Game Hub, Unicore Center, Trash) or press Super to open the Start Menu.\n\
+• Double-click Desktop icons (This PC, Google Chrome, App Store, Game Hub, UniCore Center, Trash) or press Super to open the Start Menu.\n\
 • Press Super + . for Emoji Picker, Super + A for AI Assistant, Super + E for Files, PrintScreen for Capture, Ctrl + Shift + Esc for Task Manager, or Super + L to lock.\n\
-• Customize 10 Desktop Themes, 12 International Languages, and 21 Keyboard Layouts anytime inside Control Panel.".to_string(),
-                tip: "Tip: Right-click any empty desktop area for New Folder, New Document, Themes, Display Settings, or About Unicore OS.".to_string(),
+• Customize 10 Desktop Themes, 15 HD Wallpapers, 15 Animated Screensavers, 12 International Languages, and 21 Keyboard Layouts anytime inside Control Panel.".to_string(),
+                tip: "Tip: Right-click any empty desktop area for New Folder, New Document, Wallpapers & Screensavers, Display Settings, UniCore OS Update, or About UniCore OS.".to_string(),
             },
             GuideChapter {
                 id: "install-dualboot",
@@ -87,7 +87,7 @@ pub fn bilingual_guide_chapters(lang: UiLang) -> Vec<GuideChapter> {
                 title: "3. Effortless Apps & Classic Games".to_string(),
                 subtitle: "Zero-Emulator Automatic Execution, Game Hub, Controllers & Cloud Saves".to_string(),
                 body: "\
-• Just double-click any application (.exe, .msi, .apk, .com, .bat) or game disc image (.iso, .cue, .bin, .mds, .nrg) — Unicore OS automatically mounts the virtual disc via CDEmu, detects the era and graphics requirements invisibly via uniload, and launches cleanly in its own window.\n\
+• Just double-click any application (.exe, .msi, .apk, .com, .bat) or game disc image (.iso, .cue, .bin, .mds, .nrg) — UniCore OS automatically mounts the virtual disc via CDEmu, detects the era and graphics requirements invisibly via uniload, and launches cleanly in its own window.\n\
 • Open Game Hub (--games) to organize and launch all your classic and modern games from one simple place without touching technical settings or redundant desktop emulators.\n\
 • Browse the web seamlessly with pre-installed Chromium or 1-click Official Google Chrome.\n\
 • Plug in USB/Bluetooth controllers and enable Auto-Backup Game Saves (--saves) to protect your progress locally and in your Cloud Drive.\n\
@@ -131,15 +131,15 @@ pub fn bilingual_guide_chapters(lang: UiLang) -> Vec<GuideChapter> {
         UiLang::Ms => vec![
             GuideChapter {
                 id: "getting-started",
-                title: "1. Perihal Unicore OS & Mula Pantas".to_string(),
+                title: "1. Perihal UniCore OS & Mula Pantas".to_string(),
                 subtitle: "Direka & dibangunkan oleh Raja Zahidi bin Raja Abdullah (rajazahidi@aol.com)".to_string(),
                 body: "\
-• Selamat datang ke Unicore OS v4.1.0 — sistem pengendalian desktop universal yang bersih, pantas, dan direka mesra pengguna biasa.\n\
+• Selamat datang ke UniCore OS v4.2.0 — sistem pengendalian desktop universal yang bersih, pantas, dan direka mesra pengguna biasa.\n\
 • Pembangun & Arkitek: Raja Zahidi bin Raja Abdullah  |  E-mel: rajazahidi@aol.com\n\
-• Klik dua kali ikon Desktop (Komputer Saya, Google Chrome, Kedai Aplikasi, Hab Permainan, Pusat Unicore, Tong Kitar Semula) atau tekan Super untuk Menu Mula.\n\
+• Klik dua kali ikon Desktop (Komputer Saya, Google Chrome, Kedai Aplikasi, Hab Permainan, Pusat UniCore, Tong Kitar Semula) atau tekan Super untuk Menu Mula.\n\
 • Tekan Super + . untuk Emoji, Super + A untuk Pembantu AI, Super + E untuk Fail, PrintScreen untuk Tangkap Skrin, Ctrl + Shift + Esc untuk Pengurus Tugas, atau Super + L untuk kunci skrin.\n\
-• Tukar 10 Tema Desktop, 12 Bahasa Antarabangsa & 21 Papan Kekunci bila-bila masa melalui Panel Kawalan.".to_string(),
-                tip: "Tip: Klik kanan di ruang kosong desktop untuk Folder Baharu, Dokumen Baharu, Tema, Tetapan Paparan, atau Perihal Unicore OS.".to_string(),
+• Tukar 10 Tema Desktop, 15 Kertas Dinding HD, 15 Penyelamat Skrin Animasi, 12 Bahasa Antarabangsa & 21 Papan Kekunci bila-bila masa melalui Panel Kawalan.".to_string(),
+                tip: "Tip: Klik kanan di ruang kosong desktop untuk Folder Baharu, Dokumen Baharu, Kertas Dinding & Penyelamat Skrin, Tetapan Paparan, Kemas Kini UniCore OS, atau Perihal UniCore OS.".to_string(),
             },
             GuideChapter {
                 id: "install-dualboot",
@@ -157,7 +157,7 @@ pub fn bilingual_guide_chapters(lang: UiLang) -> Vec<GuideChapter> {
                 title: "3. Aplikasi & Permainan Tanpa Kerumitan".to_string(),
                 subtitle: "Pelancaran Automatik Halimunan, Hab Permainan, Pengawal & Sandaran Awan".to_string(),
                 body: "\
-• Hanya klik dua kali mana-mana aplikasi (.exe, .msi, .apk, .com, .bat) atau imej CD permainan (.iso, .cue, .bin, .mds, .nrg) — Unicore OS melekap cakera maya CDEmu secara senyap, mengesan era & keperluan grafik melalui enjin asli terbina (uniload), dan menjalankannya terus dalam tetingkap sendiri.\n\
+• Hanya klik dua kali mana-mana aplikasi (.exe, .msi, .apk, .com, .bat) atau imej CD permainan (.iso, .cue, .bin, .mds, .nrg) — UniCore OS melekap cakera maya CDEmu secara senyap, mengesan era & keperluan grafik melalui enjin asli terbina (uniload), dan menjalankannya terus dalam tetingkap sendiri.\n\
 • Buka Hab Permainan (--games) untuk mengurus dan melancarkan semua permainan klasik & moden anda di satu tempat tanpa emulator pihak ketiga yang berat.\n\
 • Layari web dengan Chromium terbenam atau Google Chrome Rasmi 1-klik.\n\
 • Sambungkan pengawal USB/Bluetooth dan hidupkan Auto-Sandar Save (--saves) untuk melindungi kemajuan permainan anda.\n\

@@ -1,18 +1,18 @@
-# Unicore OS `v4.1.0` — Manual Pengguna Rasmi (Bahasa Melayu)
+# UniCore OS `v4.2.0` — Manual Pengguna Rasmi (Bahasa Melayu)
 
 > **Pembangun & Arkitek:** Raja Zahidi bin Raja Abdullah (`rajazahidi@aol.com`)
 
-Selamat datang ke **Unicore OS `v4.1.0`** — sistem pengendalian desktop universal asli yang ringan, pantas, bebas kembung, dan dibina semudah mungkin untuk pengguna harian lengkap dengan Ikon Pintasan Desktop sebenar (`Unicore-Icons`), VPN Pasca-Kuantum terbina, Equalizer audio studio, serta pelancaran automatik halimunan untuk aplikasi PC (`.exe`/`.msi`/`.com`/`.bat`), imej CD permainan (`.iso`/`.cue`/`.bin`/`.mds`/`.nrg`), Aplikasi Web, dan Mudah Alih (`.apk`).
+Selamat datang ke **UniCore OS `v4.2.0`** — sistem pengendalian desktop universal asli yang ringan, pantas, bebas kembung, dan dibina semudah mungkin untuk pengguna harian lengkap dengan Ikon Pintasan Desktop sebenar (`UniCore-Icons`), 15 Kertas Dinding HD, 15 Penyelamat Skrin Animasi, Pusat Kemas Kini Sistem (`--update`), VPN Pasca-Kuantum terbina, Equalizer audio studio, serta pelancaran automatik halimunan untuk aplikasi PC (`.exe`/`.msi`/`.com`/`.bat`), imej CD permainan (`.iso`/`.cue`/`.bin`/`.mds`/`.nrg`), Aplikasi Web, dan Mudah Alih (`.apk`).
 
 ---
 
 ## 1. Mengemudi Persekitaran Desktop Anda
 
 ### 1.1 Ikon Desktop, Menu Mula, Bar Tugas & Menu Klik Kanan
-- **Ikon Pintasan Desktop (`~/Desktop`):** Pintasan sebenar di skrin utama (*Komputer Saya, Google Chrome, Kedai Aplikasi, Hab Permainan, Pusat Unicore, Tong Kitar Semula*) bergaya vektor mewah `Unicore-Icons` bersama folder & fail anda — klik dua kali untuk buka, klik kanan untuk tindakan pantas (*Buka, Salin Laluan, Buang ke Tong Kitar Semula*).
+- **Ikon Pintasan Desktop (`~/Desktop`):** Pintasan sebenar di skrin utama (*Komputer Saya, Google Chrome, Kedai Aplikasi, Hab Permainan, Pusat UniCore, Tong Kitar Semula*) bergaya vektor mewah `UniCore-Icons` bersama folder & fail anda — klik dua kali untuk buka, klik kanan untuk tindakan pantas (*Buka, Salin Laluan, Buang ke Tong Kitar Semula*).
 - **Menu Mula (Kekunci `Super` / ikon gerhana emas di bar bawah):** Carian segera semua aplikasi, 12 aplikasi utama tersemat, 6 alat pantas, paparan *Semua Aplikasi >*, folder peribadi, Pemilih Emoji, dan menu Kuasa.
 - **Bar Tugas (*Taskbar*):** Memaparkan Panel Kawalan, pintasan tengah (Menu Mula, Carian, Fail, Google Chrome, Kedai Aplikasi, tetingkap aktif), Tetapan Pantas, Jam (24-jam atau 12-jam), dan butang Tunjuk Desktop.
-- **Menu Klik Kanan Desktop:** Klik kanan ruang kosong desktop untuk **Folder Baharu**, **Dokumen Teks Baharu**, **Tema & Kertas Dinding**, **Tetapan Paparan**, **Panel Kawalan**, **Perihal Unicore OS**, **Segar Semula Desktop**, atau **Buka Terminal**.
+- **Menu Klik Kanan Desktop:** Klik kanan ruang kosong desktop untuk **Folder Baharu**, **Dokumen Teks Baharu**, **Kertas Dinding & Penyelamat Skrin**, **Tetapan Paparan**, **Panel Kawalan**, **Kemas Kini UniCore OS**, **Perihal UniCore OS**, **Segar Semula Desktop**, atau **Buka Terminal**.
 - **Penjelajah Komputer (`Super + E`):** Teroka folder tempatan, cakera dalaman, pemacu USB (dilekap automatik), dan pemacu `~/Cloud`. Klik kanan pada fail atau folder untuk **Buka Terminal Di Sini**, **Salin Laluan**, **Cetak Fail**, **Ekstrak / Mampat ZIP**, atau **Jalankan Dalam Sandbox**.
 
 ### 1.2 Pintasan Papan Kekunci Utama
@@ -87,11 +87,11 @@ Tingkatkan kualiti bunyi pembesar suara dan fon kepala dengan studio C++17 **Res
 
 ---
 
-## 6. 10 Tema Desktop, Sambung Telefon, Awan, Kawalan Keluarga & Kemas Kini
+## 6. 15 Kertas Dinding & Penyelamat Skrin, 10 Tema, Sambung Telefon & Pusat Kemas Kini OS
 
-- **Studio 10 Tema Desktop (`--themes`):** Tukar kertas dinding, bar tugas, bingkai tetingkap, ikon, terminal, notifikasi, dan warna aplikasi serentak dalam 1 klik (*Midnight, Daylight, Aurora, Nordic, Dracula, Emerald, Sunset, Sakura, Cyberpunk,* dan *Retro Classic 98*).
+- **Studio Pemperibadian (`--themes` / `--wallpapers` / `--screensavers`):** Tukar 10 tema desktop menyeluruh (*UniCore Midnight, UniCore Daylight, Aurora, Nordic, Dracula, Emerald, Sunset, Sakura, Cyberpunk, Retro Classic 98*), layari **15 Kertas Dinding HD `1280×800`**, dan aktifkan **15 Penyelamat Skrin Beranimasi Wayland** yang bebas sekat (*zero-hang*) dengan pratonton langsung.
 - **Sambung Telefon (`--phone`):** Segerakkan notifikasi, SMS, papan keratan, perkongsian fail Wi-Fi (KDE Connect, `0 MB` melahu) serta cermin skrin USB/Wi-Fi (`scrcpy`).
 - **Pemacu Awan (`--cloud`):** Lekap storan awan OAuth/WebDAV/Nextcloud terus ke dalam `~/Cloud`.
 - **Migrasi Data PC Selamat (`--migrate`):** Import Dokumen, Gambar, Muzik, Video, Penanda Buku Pelayar dan Fon daripada partisyen NTFS dalam mod **Baca-Sahaja (*Read-Only*)** tanpa sebarang risiko.
 - **Keselamatan Keluarga & Kawalan Ibu Bapa (`--parental`):** DNS Selamat Keluarga 1-klik (`1.1.1.3`), had masa skrin harian, waktu tidur, dan sekatan aplikasi khusus.
-- **Kemas Kini OTA A/B Tanpa Gangguan (`Sistem → Kemas Kini OS`):** Ditandatangani secara kriptografi Ed25519; dipasang pada slot sistem tidak aktif dan undur automatik sekiranya semakan kesihatan but gagal.
+- **Pusat Kemas Kini OS Khusus (`--update` / `Sistem → Kemas Kini OS`):** Kemas kini A/B bertandatangan Ed25519 tanpa gangguan dengan penstriman kemajuan 5-peringkat langsung, saluran `Stable`/`Beta`, pemasang ISO luar talian, dan undur automatik sekiranya semakan kesihatan but gagal.

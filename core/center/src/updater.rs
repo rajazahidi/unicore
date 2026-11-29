@@ -1,5 +1,6 @@
 //! GUI backend for UniCore OS A/B OTA and local ISO system updates & rollback.
 
+use std::io::{BufRead, BufReader, Read};
 use std::path::Path;
 use std::process::{Command, Stdio};
 
@@ -169,7 +170,7 @@ pub fn read_update_overview() -> UpdateOverview {
     let boot = read_boot_slot_info(Path::new("/mnt/unicore-boot.env"));
     let current_ver = std::fs::read_to_string("/etc/os-release")
         .map(|s| parse_os_version(&s))
-        .unwrap_or_else(|_| "4.1.0".to_string());
+        .unwrap_or_else(|_| "4.2.0".to_string());
     let json = build_update_status_json(&boot, &current_ver, None, &cfg, Some(false));
     parse_update_status_json(&json.to_string()).unwrap_or(UpdateOverview {
         current_version: current_ver,
@@ -205,21 +206,149 @@ pub fn check_remote_update(url: &str) -> Result<UpdateCheckResult, String> {
     }
 }
 
-pub fn apply_remote_update(url: &str) -> Result<String, String> {
+pub fn parse_update_progress_line(line: &str) -> Option<(i32, String, String)> {
+    let rest = line.trim().strip_prefix("UNICORE_PROGRESS:")?;
+    let mut parts = rest.splitn(3, ':');
+    let pct = parts.next()?.trim().parse::<i32>().ok()?.clamp(0, 100);
+    let stage = parts.next()?.trim().to_string();
+    let detail = parts.next().unwrap_or("").trim().to_string();
+    Some((pct, stage, detail))
+}
+
+fn run_sys_helper_streaming<F: FnMut(i32, &str, &str)>(
+    args: &[&str],
+    mut on_progress: F,
+) -> Result<String, String> {
+    let mut child = Command::new("doas")
+        .arg(SYS_HELPER_BIN)
+        .args(args)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|e| format!("Failed to invoke {SYS_HELPER_BIN}: {e}"))?;
+
+    let stderr_handle = child.stderr.take().map(|mut se| {
+        std::thread::spawn(move || {
+            let mut s = String::new();
+            let _ = se.read_to_string(&mut s);
+            s
+        })
+    });
+
+    let mut final_line = String::new();
+    if let Some(stdout) = child.stdout.take() {
+        let reader = BufReader::new(stdout);
+        for line in reader.lines().map_while(Result::ok) {
+            let trimmed = line.trim().to_string();
+            if trimmed.is_empty() {
+                continue;
+            }
+            if let Some((pct, stage, detail)) = parse_update_progress_line(&trimmed) {
+                on_progress(pct, &stage, &detail);
+            } else {
+                final_line = trimmed;
+            }
+        }
+    }
+
+    let status = child
+        .wait()
+        .map_err(|e| format!("Failed waiting for {SYS_HELPER_BIN}: {e}"))?;
+    let stderr_text = stderr_handle
+        .and_then(|h| h.join().ok())
+        .map(|s| s.trim().to_string())
+        .unwrap_or_default();
+
+    if !status.success() {
+        let detail = if !stderr_text.is_empty() {
+            stderr_text
+        } else {
+            final_line
+        };
+        return Err(if detail.is_empty() {
+            format!("Update helper exited with status {status}")
+        } else {
+            detail
+        });
+    }
+    Ok(final_line)
+}
+
+pub fn apply_remote_update_with_progress<F: FnMut(i32, &str, &str)>(
+    url: &str,
+    on_progress: F,
+) -> Result<String, String> {
     let trimmed = url.trim();
     validate_update_url(trimmed, false)?;
-    run_sys_helper(&["update-apply-url", trimmed])
+    run_sys_helper_streaming(&["update-apply-url", trimmed], on_progress)
+}
+
+pub fn apply_remote_update(url: &str) -> Result<String, String> {
+    apply_remote_update_with_progress(url, |_, _, _| {})
+}
+
+pub fn apply_local_update_with_progress<F: FnMut(i32, &str, &str)>(
+    path: &str,
+    allow_unsigned: bool,
+    on_progress: F,
+) -> Result<String, String> {
+    let clean = validate_local_update_path(path)?;
+    if allow_unsigned {
+        run_sys_helper_streaming(&["update-apply-local", &clean, "allow-unsigned"], on_progress)
+    } else {
+        run_sys_helper_streaming(&["update-apply-local", &clean], on_progress)
+    }
 }
 
 pub fn apply_local_update(path: &str, allow_unsigned: bool) -> Result<String, String> {
-    let clean = validate_local_update_path(path)?;
-    if allow_unsigned {
-        run_sys_helper(&["update-apply-local", &clean, "allow-unsigned"])
-    } else {
-        run_sys_helper(&["update-apply-local", &clean])
-    }
+    apply_local_update_with_progress(path, allow_unsigned, |_, _, _| {})
 }
 
 pub fn rollback_update() -> Result<String, String> {
     run_sys_helper(&["update-rollback"])
+}
+
+pub fn set_update_channel(channel: &str) -> Result<String, String> {
+    let clean = channel.trim().to_ascii_lowercase();
+    if !matches!(clean.as_str(), "stable" | "beta") {
+        return Err(format!(
+            "Unsupported update channel '{channel}'. Choose stable or beta."
+        ));
+    }
+    if cfg!(target_os = "linux") && Path::new(SYS_HELPER_BIN).is_file() {
+        run_sys_helper(&["update-set-channel", &clean])
+    } else {
+        Ok(format!("channel={clean}"))
+    }
+}
+
+pub fn read_update_history() -> Vec<String> {
+    if let Ok(raw) = std::fs::read_to_string("/data/unicore/update-history.log") {
+        let lines: Vec<String> = raw
+            .lines()
+            .rev()
+            .filter(|l| !l.trim().is_empty())
+            .take(15)
+            .map(str::to_string)
+            .collect();
+        if !lines.is_empty() {
+            return lines;
+        }
+    }
+    if cfg!(target_os = "linux") && Path::new(SYS_HELPER_BIN).is_file() {
+        if let Ok(raw) = run_sys_helper(&["update-history"]) {
+            let lines: Vec<String> = raw
+                .lines()
+                .rev()
+                .filter(|l| !l.trim().is_empty())
+                .take(15)
+                .map(str::to_string)
+                .collect();
+            if !lines.is_empty() {
+                return lines;
+            }
+        }
+    }
+    Vec::new()
 }

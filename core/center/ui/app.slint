@@ -430,6 +430,29 @@ export struct UiText {
     title-resonance-fx: string,
     hdr-resonance-fx: string,
     sub-resonance-fx: string,
+    title-update-center: string,
+    hdr-update-center: string,
+    sub-update-center: string,
+}
+
+export struct WallpaperTileItem {
+    id: string,
+    name: string,
+    path: string,
+    top-color: color,
+    bottom-color: color,
+    accent-color: color,
+    active: bool,
+}
+
+export struct ScreensaverTileItem {
+    id: string,
+    name: string,
+    subtitle: string,
+    bg-color: color,
+    accent-color: color,
+    accent2-color: color,
+    active: bool,
 }
 
 export struct DeviceRow {
@@ -645,6 +668,168 @@ component ThemeStudioTile inherits Rectangle {
             text: item.subtitle;
             color: UiTheme.text-muted;
             font-size: 10px;
+            overflow: elide;
+        }
+    }
+}
+
+component WallpaperTile inherits Rectangle {
+    in property <WallpaperTileItem> item;
+    callback clicked(string);
+
+    height: 112px;
+    border-radius: 9px;
+    background: wp-ta.has-hover ? UiTheme.surface-hover : UiTheme.card-bg;
+    border-width: item.active ? 2px : 1px;
+    border-color: item.active ? #fbbf24 : (wp-ta.has-hover ? UiTheme.text-accent : UiTheme.card-border);
+
+    wp-ta := TouchArea {
+        clicked => { root.clicked(root.item.id); }
+    }
+
+    VerticalLayout {
+        padding: 6px;
+        spacing: 5px;
+        Rectangle {
+            height: 68px;
+            border-radius: 6px;
+            background: @linear-gradient(160deg, item.top-color 0%, item.bottom-color 100%);
+            border-width: 1px;
+            border-color: item.active ? #fbbf24 : UiTheme.card-border;
+            clip: true;
+
+            Rectangle {
+                x: parent.width * 0.34;
+                y: parent.height * 0.24;
+                width: 24px;
+                height: 24px;
+                border-radius: 12px;
+                background: item.accent-color;
+                opacity: 0.75;
+            }
+            Rectangle {
+                x: parent.width * 0.39;
+                y: parent.height * 0.30;
+                width: 16px;
+                height: 16px;
+                border-radius: 8px;
+                background: item.top-color;
+                opacity: 0.7;
+            }
+        }
+        HorizontalLayout {
+            spacing: 4px;
+            Text {
+                text: item.name;
+                color: UiTheme.text-primary;
+                font-size: 10.5px;
+                font-weight: 700;
+                horizontal-stretch: 1;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+            if item.active : Rectangle {
+                width: 14px;
+                height: 14px;
+                border-radius: 7px;
+                background: #fbbf24;
+                Text {
+                    text: "✓";
+                    color: #05080b;
+                    font-size: 9px;
+                    font-weight: 900;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+        }
+    }
+}
+
+component ScreensaverTile inherits Rectangle {
+    in property <ScreensaverTileItem> item;
+    callback clicked(string);
+
+    height: 112px;
+    border-radius: 9px;
+    background: ss-ta.has-hover ? UiTheme.surface-hover : UiTheme.card-bg;
+    border-width: item.active ? 2px : 1px;
+    border-color: item.active ? #fbbf24 : (ss-ta.has-hover ? UiTheme.text-accent : UiTheme.card-border);
+
+    ss-ta := TouchArea {
+        clicked => { root.clicked(root.item.id); }
+    }
+
+    VerticalLayout {
+        padding: 6px;
+        spacing: 4px;
+        Rectangle {
+            height: 56px;
+            border-radius: 6px;
+            background: item.bg-color;
+            border-width: 1px;
+            border-color: item.active ? #fbbf24 : UiTheme.card-border;
+            clip: true;
+
+            Rectangle {
+                x: parent.width * 0.16;
+                y: 14px;
+                width: 28px;
+                height: 28px;
+                border-radius: 14px;
+                border-width: 2px;
+                border-color: item.accent-color;
+                background: transparent;
+            }
+            Rectangle {
+                x: parent.width * 0.56;
+                y: 12px;
+                width: 10px;
+                height: 10px;
+                border-radius: 5px;
+                background: item.accent2-color;
+                opacity: 0.9;
+            }
+            Rectangle {
+                x: parent.width * 0.68;
+                y: 30px;
+                width: 22px;
+                height: 5px;
+                border-radius: 2px;
+                background: item.accent-color;
+                opacity: 0.7;
+            }
+        }
+        HorizontalLayout {
+            spacing: 4px;
+            Text {
+                text: item.name;
+                color: UiTheme.text-primary;
+                font-size: 10.5px;
+                font-weight: 700;
+                horizontal-stretch: 1;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+            if item.active : Rectangle {
+                width: 14px;
+                height: 14px;
+                border-radius: 7px;
+                background: #fbbf24;
+                Text {
+                    text: "✓";
+                    color: #05080b;
+                    font-size: 9px;
+                    font-weight: 900;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+        }
+        Text {
+            text: item.subtitle;
+            color: UiTheme.text-muted;
+            font-size: 9.5px;
             overflow: elide;
         }
     }
@@ -936,14 +1121,14 @@ component WinEraRow inherits HorizontalLayout {
 }
 
 export component MainWindow inherits Window {
-    title: root.aegis-vpn-dialog-only ? root.tr.title-aegis-vpn : (root.resonance-dialog-only ? root.tr.title-resonance-fx : (root.control-panel-only ? root.tr.title-control-panel : (root.devmgr-dialog-only ? root.tr.title-devmgr : (root.storage-dialog-only ? root.tr.title-storage : (root.region-dialog-only ? root.tr.title-region : (root.themes-dialog-only ? root.tr.title-theme-studio : (root.family-dialog-only ? root.tr.title-family-hub : (root.guide-dialog-only ? root.tr.title-guide : (root.gamehub-dialog-only ? root.tr.title-gamehub : (root.ecosystem-dialog-only ? root.tr.title-ecosystem : (root.retro-wizard-only ? root.tr.title-retro-wizard : (root.repair-dialog-only ? root.tr.title-repair : (root.retro-pick-only ? root.tr.title-retro-pick : (root.start-menu-only ? root.tr.title-start-menu : (root.emoji-dialog-only ? root.tr.title-emoji : (root.capture-dialog-only ? root.tr.title-capture : (root.ai-dialog-only ? root.tr.title-ai : (root.login-dialog-only ? root.tr.title-login : (root.quick-settings-only ? root.tr.title-quick : (root.power-dialog-only ? root.tr.title-power : (root.taskmgr-dialog-only ? root.tr.title-taskmgr : (root.oobe-dialog-only ? root.tr.title-oobe : (root.open-dialog-only ? root.tr.title-open : root.tr.title-center)))))))))))))))))))))));
-    preferred-width: root.aegis-vpn-dialog-only ? 840px : (root.resonance-dialog-only ? 880px : (root.control-panel-only ? 780px : (root.devmgr-dialog-only ? 780px : (root.storage-dialog-only ? 780px : (root.region-dialog-only ? 680px : (root.themes-dialog-only ? 860px : (root.family-dialog-only ? 760px : (root.guide-dialog-only ? 780px : (root.gamehub-dialog-only ? 760px : (root.ecosystem-dialog-only ? 740px : (root.retro-wizard-only ? 680px : (root.repair-dialog-only ? 520px : (root.retro-pick-only ? 560px : (root.start-menu-only ? 620px : (root.emoji-dialog-only ? 430px : (root.capture-dialog-only ? 520px : (root.ai-dialog-only ? 640px : (root.login-dialog-only ? 460px : (root.quick-settings-only ? 376px : (root.power-dialog-only ? 440px : (root.open-dialog-only ? 600px : (root.taskmgr-dialog-only ? 680px : 1120px))))))))))))))))))))));
-    preferred-height: root.aegis-vpn-dialog-only ? 610px : (root.resonance-dialog-only ? 650px : (root.control-panel-only ? 580px : (root.devmgr-dialog-only ? 580px : (root.storage-dialog-only ? 560px : (root.region-dialog-only ? 490px : (root.themes-dialog-only ? 468px : (root.family-dialog-only ? 600px : (root.guide-dialog-only ? 600px : (root.gamehub-dialog-only ? 600px : (root.ecosystem-dialog-only ? 660px : (root.retro-wizard-only ? (root.retro-show-advanced ? 590px : 460px) : (root.repair-dialog-only ? 340px : (root.retro-pick-only ? 420px : (root.start-menu-only ? 556px : (root.emoji-dialog-only ? 430px : (root.capture-dialog-only ? 400px : (root.ai-dialog-only ? 560px : (root.login-dialog-only ? 410px : (root.quick-settings-only ? 456px : (root.power-dialog-only ? 320px : (root.open-dialog-only ? (root.open-show-advanced ? 590px : 390px) : (root.taskmgr-dialog-only ? 520px : 620px))))))))))))))))))))));
+    title: root.update-dialog-only ? root.tr.title-update-center : (root.aegis-vpn-dialog-only ? root.tr.title-aegis-vpn : (root.resonance-dialog-only ? root.tr.title-resonance-fx : (root.control-panel-only ? root.tr.title-control-panel : (root.devmgr-dialog-only ? root.tr.title-devmgr : (root.storage-dialog-only ? root.tr.title-storage : (root.region-dialog-only ? root.tr.title-region : (root.themes-dialog-only ? root.tr.title-theme-studio : (root.family-dialog-only ? root.tr.title-family-hub : (root.guide-dialog-only ? root.tr.title-guide : (root.gamehub-dialog-only ? root.tr.title-gamehub : (root.ecosystem-dialog-only ? root.tr.title-ecosystem : (root.retro-wizard-only ? root.tr.title-retro-wizard : (root.repair-dialog-only ? root.tr.title-repair : (root.retro-pick-only ? root.tr.title-retro-pick : (root.start-menu-only ? root.tr.title-start-menu : (root.emoji-dialog-only ? root.tr.title-emoji : (root.capture-dialog-only ? root.tr.title-capture : (root.ai-dialog-only ? root.tr.title-ai : (root.login-dialog-only ? root.tr.title-login : (root.quick-settings-only ? root.tr.title-quick : (root.power-dialog-only ? root.tr.title-power : (root.taskmgr-dialog-only ? root.tr.title-taskmgr : (root.oobe-dialog-only ? root.tr.title-oobe : (root.open-dialog-only ? root.tr.title-open : root.tr.title-center))))))))))))))))))))))));
+    preferred-width: root.update-dialog-only ? 900px : (root.aegis-vpn-dialog-only ? 840px : (root.resonance-dialog-only ? 880px : (root.control-panel-only ? 780px : (root.devmgr-dialog-only ? 780px : (root.storage-dialog-only ? 780px : (root.region-dialog-only ? 680px : (root.themes-dialog-only ? 880px : (root.family-dialog-only ? 760px : (root.guide-dialog-only ? 780px : (root.gamehub-dialog-only ? 760px : (root.ecosystem-dialog-only ? 740px : (root.retro-wizard-only ? 680px : (root.repair-dialog-only ? 520px : (root.retro-pick-only ? 560px : (root.start-menu-only ? 620px : (root.emoji-dialog-only ? 430px : (root.capture-dialog-only ? 520px : (root.ai-dialog-only ? 640px : (root.login-dialog-only ? 460px : (root.quick-settings-only ? 376px : (root.power-dialog-only ? 440px : (root.open-dialog-only ? 600px : (root.taskmgr-dialog-only ? 680px : 1120px)))))))))))))))))))))));
+    preferred-height: root.update-dialog-only ? 660px : (root.aegis-vpn-dialog-only ? 610px : (root.resonance-dialog-only ? 650px : (root.control-panel-only ? 580px : (root.devmgr-dialog-only ? 580px : (root.storage-dialog-only ? 560px : (root.region-dialog-only ? 490px : (root.themes-dialog-only ? 580px : (root.family-dialog-only ? 600px : (root.guide-dialog-only ? 600px : (root.gamehub-dialog-only ? 600px : (root.ecosystem-dialog-only ? 660px : (root.retro-wizard-only ? (root.retro-show-advanced ? 590px : 460px) : (root.repair-dialog-only ? 340px : (root.retro-pick-only ? 420px : (root.start-menu-only ? 556px : (root.emoji-dialog-only ? 430px : (root.capture-dialog-only ? 400px : (root.ai-dialog-only ? 560px : (root.login-dialog-only ? 410px : (root.quick-settings-only ? 456px : (root.power-dialog-only ? 320px : (root.open-dialog-only ? (root.open-show-advanced ? 590px : 390px) : (root.taskmgr-dialog-only ? 520px : 620px)))))))))))))))))))))));
     min-width: (root.power-dialog-only || root.quick-settings-only || root.login-dialog-only || root.capture-dialog-only || root.emoji-dialog-only || root.repair-dialog-only) ? 350px : 520px;
     min-height: (root.power-dialog-only || root.quick-settings-only || root.login-dialog-only || root.capture-dialog-only || root.emoji-dialog-only || root.repair-dialog-only) ? 280px : 360px;
     background: UiTheme.bg;
 
-    private property <bool> show-tabs: !root.open-dialog-only && !root.power-dialog-only && !root.oobe-dialog-only && !root.taskmgr-dialog-only && !root.quick-settings-only && !root.login-dialog-only && !root.ai-dialog-only && !root.capture-dialog-only && !root.start-menu-only && !root.emoji-dialog-only && !root.retro-wizard-only && !root.repair-dialog-only && !root.retro-pick-only && !root.ecosystem-dialog-only && !root.gamehub-dialog-only && !root.guide-dialog-only && !root.family-dialog-only && !root.themes-dialog-only && !root.control-panel-only && !root.devmgr-dialog-only && !root.storage-dialog-only && !root.region-dialog-only && !root.aegis-vpn-dialog-only && !root.resonance-dialog-only && !root.picker-open;
+    private property <bool> show-tabs: !root.open-dialog-only && !root.power-dialog-only && !root.oobe-dialog-only && !root.taskmgr-dialog-only && !root.quick-settings-only && !root.login-dialog-only && !root.ai-dialog-only && !root.capture-dialog-only && !root.start-menu-only && !root.emoji-dialog-only && !root.retro-wizard-only && !root.repair-dialog-only && !root.retro-pick-only && !root.ecosystem-dialog-only && !root.gamehub-dialog-only && !root.guide-dialog-only && !root.family-dialog-only && !root.themes-dialog-only && !root.update-dialog-only && !root.control-panel-only && !root.devmgr-dialog-only && !root.storage-dialog-only && !root.region-dialog-only && !root.aegis-vpn-dialog-only && !root.resonance-dialog-only && !root.picker-open;
 
     public function set-theme(light: bool) {
         UiTheme.light = light;
@@ -1077,8 +1262,22 @@ export component MainWindow inherits Window {
     in-out property <bool> retro-show-advanced: false;
     in-out property <[ThemePresetCard]> theme-row-1: [];
     in-out property <[ThemePresetCard]> theme-row-2: [];
-    in-out property <string> active-theme-preset-label: "Unicore Midnight";
+    in-out property <string> active-theme-preset-label: "UniCore Midnight";
     in-out property <string> theme-studio-status: "";
+    in-out property <bool> update-dialog-only: false;
+    in-out property <int> studio-subtab: 0; // 0:Themes, 1:Wallpapers (15), 2:Screensavers (15)
+    in-out property <[WallpaperTileItem]> wp-row-1: [];
+    in-out property <[WallpaperTileItem]> wp-row-2: [];
+    in-out property <[WallpaperTileItem]> wp-row-3: [];
+    in-out property <string> active-wallpaper-path: "/usr/share/unicore/wallpaper.png";
+    in-out property <[ScreensaverTileItem]> ss-row-1: [];
+    in-out property <[ScreensaverTileItem]> ss-row-2: [];
+    in-out property <[ScreensaverTileItem]> ss-row-3: [];
+    in-out property <string> ss-selected-id: "solar-eclipse";
+    in-out property <string> ss-selected-name: "Solar Eclipse Corona";
+    in-out property <float> ss-delay-min: 5;
+    in-out property <bool> ss-show-clock: true;
+    in-out property <string> ss-status: "";
     in-out property <[WebAppCard]> fam-webapps: [];
     in-out property <string> fam-custom-name: "";
     in-out property <string> fam-custom-url: "";
@@ -1099,7 +1298,7 @@ export component MainWindow inherits Window {
     in-out property <int> login-user-idx: 0;
     in-out property <string> login-password: "";
     in-out property <string> login-error: "";
-    in-out property <string> login-clock-text: "Unicore OS v4.1.0";
+    in-out property <string> login-clock-text: "UniCore OS v4.2.0";
     in-out property <bool> open-show-advanced: false;
     in-out property <[TaskEntry]> task-list: [];
     in-out property <int> selected-task-idx: -1;
@@ -1200,10 +1399,23 @@ export component MainWindow inherits Window {
     in-out property <bool> gaming-fps-enabled: false;
     in-out property <string> sys-cpu-governor: "-";
 
-    // A/B OS Updater & Rollback state (Tab 2)
-    in-out property <string> upd-current-version: "0.5.0";
+    // A/B OS Updater & Rollback state (Tab 2 & Dedicated Update Center)
+    in-out property <string> upd-current-version: "4.2.0";
     in-out property <string> upd-active-slot: "UNICORE_SYS_A";
     in-out property <string> upd-standby-slot: "UNICORE_SYS_B";
+    in-out property <string> upd-slot-a-version: "4.2.0";
+    in-out property <string> upd-slot-b-version: "-";
+    in-out property <string> upd-channel: "stable";
+    in-out property <int> upd-channel-idx: 0;
+    in-out property <bool> upd-pubkey-ok: false;
+    in-out property <bool> upd-update-available: false;
+    in-out property <string> upd-latest-version: "-";
+    in-out property <string> upd-sig-status: "Ed25519 Signed";
+    in-out property <string> upd-release-notes: "Click 'Check Updates' to inspect the latest verified release manifest.";
+    in-out property <int> upd-progress-pct: 0;
+    in-out property <string> upd-progress-stage: "idle";
+    in-out property <string> upd-progress-detail: "";
+    in-out property <string> upd-history-text: "No update events recorded yet.";
     in-out property <string> upd-pending-summary: "Checking...";
     in-out property <string> upd-url-input: "";
     in-out property <string> upd-local-path: "";
@@ -1705,6 +1917,11 @@ export component MainWindow inherits Window {
     callback rfx-select-preset(int);
     callback rfx-apply-params();
     callback rfx-self-test();
+    callback apply-wallpaper-preset(string);
+    callback select-screensaver(string);
+    callback preview-screensaver(string, bool);
+    callback apply-screensaver(string, int, bool);
+    callback set-update-channel(int);
 
     VerticalLayout {
         padding: (root.start-menu-only || root.quick-settings-only) ? 0px : 12px;
@@ -1745,7 +1962,7 @@ export component MainWindow inherits Window {
             }
         }
 
-        // Unicore Frameless Quick Settings Flyout (--quick-settings)
+        // UniCore Frameless Quick Settings Flyout (--quick-settings)
         if root.quick-settings-only : Rectangle {
             vertical-stretch: 1;
             border-radius: 12px;
@@ -1762,7 +1979,7 @@ export component MainWindow inherits Window {
                     spacing: 12px;
                     vertical-stretch: 1;
 
-                    // 3x2 Unicore Quick-Toggle Grid
+                    // 3x2 UniCore Quick-Toggle Grid
                     HorizontalLayout {
                         spacing: 8px;
                         Rectangle {
@@ -1938,7 +2155,7 @@ export component MainWindow inherits Window {
                     Rectangle { vertical-stretch: 1; }
                 }
 
-                // Unicore Quick Settings Footer Bar
+                // UniCore Quick Settings Footer Bar
                 Rectangle {
                     height: 46px;
                     background: UiTheme.surface-subtle;
@@ -2121,7 +2338,7 @@ export component MainWindow inherits Window {
                         horizontal-stretch: 1;
                         spacing: 2px;
                         Text {
-                            text: "Unicore AI Assistant (Super+A)";
+                            text: "UniCore AI Assistant (Super+A)";
                             color: #ffffff;
                             font-size: 15px;
                             font-weight: 800;
@@ -2375,7 +2592,7 @@ export component MainWindow inherits Window {
             }
         }
 
-        // Unicore Frameless Start Menu (--start-menu / Super key)
+        // UniCore Frameless Start Menu (--start-menu / Super key)
         if root.start-menu-only : Rectangle {
             vertical-stretch: 1;
             border-radius: 12px;
@@ -2716,7 +2933,7 @@ export component MainWindow inherits Window {
             }
         }
 
-        // Unicore Emoji Picker (--emoji / Super+.)
+        // UniCore Emoji Picker (--emoji / Super+.)
         if root.emoji-dialog-only : VerticalLayout {
             spacing: 10px;
             vertical-stretch: 1;
@@ -3649,7 +3866,7 @@ export component MainWindow inherits Window {
                             padding: 12px;
                             spacing: 6px;
                             Text {
-                                text: "Matching Apps Found in Unicore Store:";
+                                text: "Matching Apps Found in UniCore Store:";
                                 color: UiTheme.text-ok;
                                 font-size: 12px;
                                 font-weight: 700;
@@ -3662,7 +3879,7 @@ export component MainWindow inherits Window {
                             }
                             HorizontalLayout {
                                 Button {
-                                    text: "Open Unicore Store";
+                                    text: "Open UniCore Store";
                                     clicked => {
                                         root.ecosystem-dialog-only = false;
                                         root.active-tab = 4;
@@ -3931,7 +4148,7 @@ export component MainWindow inherits Window {
                                     font-weight: 700;
                                 }
                                 Text {
-                                    text: "Add any classic PC or DOS .exe, CD .iso, or .zip game in 1 click, or install Steam / Heroic / RetroArch / freeware classics from Unicore Store.";
+                                    text: "Add any classic PC or DOS .exe, CD .iso, or .zip game in 1 click, or install Steam / Heroic / RetroArch / freeware classics from UniCore Store.";
                                     color: UiTheme.text-muted;
                                     font-size: 12px;
                                     wrap: word-wrap;
@@ -4840,7 +5057,7 @@ export component MainWindow inherits Window {
             }
         }
 
-        // v1.3.0 10-Theme Desktop Studio (--themes)
+        // v4.2.0 Themes, 15 HD Wallpapers & 15 Animated Screensavers Studio (--themes / --wallpapers / --screensavers)
         if root.themes-dialog-only && !root.picker-open : VerticalLayout {
             vertical-stretch: 1;
             spacing: 10px;
@@ -4848,7 +5065,9 @@ export component MainWindow inherits Window {
             Rectangle {
                 height: 62px;
                 border-radius: 10px;
-                background: UiTheme.accent;
+                background: @linear-gradient(135deg, #07090e 0%, #241706 60%, #3f2606 100%);
+                border-width: 1px;
+                border-color: #fbbf24;
                 HorizontalLayout {
                     padding: 14px;
                     spacing: 10px;
@@ -4859,12 +5078,13 @@ export component MainWindow inherits Window {
                         Text {
                             text: root.tr.hdr-theme-studio;
                             color: #ffffff;
-                            font-size: 16px;
+                            font-size: 15px;
                             font-weight: 800;
+                            overflow: elide;
                         }
                         Text {
                             text: root.tr.sub-theme-studio;
-                            color: #e0f2fe;
+                            color: #fef3c7;
                             font-size: 11px;
                             overflow: elide;
                         }
@@ -4876,10 +5096,31 @@ export component MainWindow inherits Window {
                 }
             }
 
-            // 2 x 5 Visual Live-Preview Theme Grid (all 10 themes visible at once)
-            VerticalLayout {
+            HorizontalLayout {
+                spacing: 8px;
+                TabPill {
+                    label: root.lang-badge == "BM" ? "10 Tema Desktop" : "10 Desktop Themes";
+                    active: root.studio-subtab == 0;
+                    clicked => { root.studio-subtab = 0; }
+                }
+                TabPill {
+                    label: root.lang-badge == "BM" ? "15 Kertas Dinding HD" : "15 HD Wallpapers";
+                    active: root.studio-subtab == 1;
+                    clicked => { root.studio-subtab = 1; }
+                }
+                TabPill {
+                    label: root.lang-badge == "BM" ? "15 Penyelamat Skrin" : "15 Screensavers";
+                    active: root.studio-subtab == 2;
+                    clicked => { root.studio-subtab = 2; }
+                }
+                Rectangle { horizontal-stretch: 1; }
+            }
+
+            // Subtab 0: 10 Complete Theme Environments (2 x 5)
+            if root.studio-subtab == 0 : VerticalLayout {
                 spacing: 8px;
                 alignment: start;
+                vertical-stretch: 1;
                 HorizontalLayout {
                     spacing: 8px;
                     for card in root.theme-row-1 : ThemeStudioTile {
@@ -4898,15 +5139,125 @@ export component MainWindow inherits Window {
                 }
             }
 
-            if root.theme-studio-status != "" : Text {
-                text: root.theme-studio-status;
+            // Subtab 1: 15 High-Art HD Wallpapers Gallery (3 x 5)
+            if root.studio-subtab == 1 : ScrollView {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    spacing: 8px;
+                    alignment: start;
+                    HorizontalLayout {
+                        spacing: 8px;
+                        for w in root.wp-row-1 : WallpaperTile {
+                            horizontal-stretch: 1;
+                            item: w;
+                            clicked(id) => { root.apply-wallpaper-preset(id); }
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        for w in root.wp-row-2 : WallpaperTile {
+                            horizontal-stretch: 1;
+                            item: w;
+                            clicked(id) => { root.apply-wallpaper-preset(id); }
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        for w in root.wp-row-3 : WallpaperTile {
+                            horizontal-stretch: 1;
+                            item: w;
+                            clicked(id) => { root.apply-wallpaper-preset(id); }
+                        }
+                    }
+                }
+            }
+
+            // Subtab 2: 15 Animated Screensavers Gallery & Idle Controls (3 x 5)
+            if root.studio-subtab == 2 : VerticalLayout {
+                vertical-stretch: 1;
+                spacing: 8px;
+                ScrollView {
+                    vertical-stretch: 1;
+                    VerticalLayout {
+                        spacing: 8px;
+                        alignment: start;
+                        HorizontalLayout {
+                            spacing: 8px;
+                            for s in root.ss-row-1 : ScreensaverTile {
+                                horizontal-stretch: 1;
+                                item: s;
+                                clicked(id) => { root.select-screensaver(id); }
+                            }
+                        }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            for s in root.ss-row-2 : ScreensaverTile {
+                                horizontal-stretch: 1;
+                                item: s;
+                                clicked(id) => { root.select-screensaver(id); }
+                            }
+                        }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            for s in root.ss-row-3 : ScreensaverTile {
+                                horizontal-stretch: 1;
+                                item: s;
+                                clicked(id) => { root.select-screensaver(id); }
+                            }
+                        }
+                    }
+                }
+                Card {
+                    HorizontalLayout {
+                        padding: 10px;
+                        spacing: 10px;
+                        Text {
+                            text: root.ss-selected-name;
+                            color: #fbbf24;
+                            font-size: 12px;
+                            font-weight: 700;
+                            vertical-alignment: center;
+                            width: 165px;
+                            overflow: elide;
+                        }
+                        Text {
+                            text: (root.lang-badge == "BM" ? "Mula:" : "Delay:") + " " + (Math.round(root.ss-delay-min) == 0 ? "Off" : (Math.round(root.ss-delay-min) + "m"));
+                            color: UiTheme.text-secondary;
+                            font-size: 11.5px;
+                            vertical-alignment: center;
+                            width: 78px;
+                        }
+                        Slider {
+                            minimum: 0;
+                            maximum: 60;
+                            step: 1;
+                            value <=> root.ss-delay-min;
+                            horizontal-stretch: 1;
+                        }
+                        Switch {
+                            text: root.lang-badge == "BM" ? "Jam" : "Clock";
+                            checked <=> root.ss-show-clock;
+                        }
+                        Button {
+                            text: root.lang-badge == "BM" ? "Pratonton" : "Live Preview";
+                            clicked => { root.preview-screensaver(root.ss-selected-id, root.ss-show-clock); }
+                        }
+                        Button {
+                            text: root.lang-badge == "BM" ? "Simpan" : "Apply";
+                            primary: true;
+                            clicked => { root.apply-screensaver(root.ss-selected-id, Math.round(root.ss-delay-min), root.ss-show-clock); }
+                        }
+                    }
+                }
+            }
+
+            if root.theme-studio-status != "" || root.ss-status != "" : Text {
+                text: root.studio-subtab == 2 && root.ss-status != "" ? root.ss-status : root.theme-studio-status;
                 color: UiTheme.text-accent;
                 font-size: 11.5px;
                 font-weight: 600;
                 overflow: elide;
             }
-
-            Rectangle { vertical-stretch: 1; }
 
             HorizontalLayout {
                 height: 36px;
@@ -4921,6 +5272,11 @@ export component MainWindow inherits Window {
                         root.settings-subtab = 3;
                         root.refresh-settings();
                     }
+                }
+                if root.studio-subtab == 1 : Button {
+                    height: 36px;
+                    text: root.tr.btn-browse;
+                    clicked => { root.open-file-picker("wallpaper"); }
                 }
                 Button {
                     height: 36px;
@@ -4938,6 +5294,270 @@ export component MainWindow inherits Window {
                     font-weight: 700;
                     vertical-alignment: center;
                 }
+                Button {
+                    height: 36px;
+                    text: root.tr.btn-close;
+                    clicked => { root.cancel-open(); }
+                }
+            }
+        }
+
+        // v4.2.0 Dedicated UniCore OS System Update & A/B Recovery Center (--update)
+        if root.update-dialog-only && !root.picker-open : VerticalLayout {
+            vertical-stretch: 1;
+            spacing: 10px;
+
+            Rectangle {
+                height: 66px;
+                border-radius: 10px;
+                background: @linear-gradient(135deg, #07090e 0%, #241706 58%, #3f2606 100%);
+                border-width: 1px;
+                border-color: #fbbf24;
+                HorizontalLayout {
+                    padding: 12px;
+                    spacing: 10px;
+                    Rectangle {
+                        width: 40px; height: 40px; border-radius: 10px;
+                        background: #1c1406; border-width: 1.5px; border-color: #fbbf24;
+                        Text { text: "UC"; color: #fef08a; font-size: 13px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+                    }
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        alignment: center;
+                        spacing: 2px;
+                        Text { text: root.tr.hdr-update-center; color: #ffffff; font-size: 15px; font-weight: 800; overflow: elide; }
+                        Text { text: root.tr.sub-update-center; color: #fef3c7; font-size: 11px; overflow: elide; }
+                    }
+                    Rectangle {
+                        height: 26px; y: 7px; border-radius: 6px;
+                        background: #14281d; border-width: 1px; border-color: #22c55e;
+                        HorizontalLayout {
+                            padding-left: 8px; padding-right: 8px;
+                            Text { text: root.upd-pubkey-ok ? "Ed25519 Verified" : "v" + root.upd-current-version; color: #4ade80; font-size: 11px; font-weight: 700; vertical-alignment: center; }
+                        }
+                    }
+                    Button {
+                        text: root.lang-badge;
+                        clicked => { root.toggle-language(); }
+                    }
+                    Button {
+                        text: root.upd-busy ? "Checking..." : "Check Updates";
+                        primary: true;
+                        enabled: !root.upd-busy;
+                        clicked => { root.check-ota-update(root.upd-url-input); }
+                    }
+                }
+            }
+
+            ScrollView {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    spacing: 10px;
+                    alignment: start;
+
+                    // Dual-Slot A/B Overview Cards
+                    HorizontalLayout {
+                        spacing: 10px;
+                        Card {
+                            horizontal-stretch: 1;
+                            VerticalLayout {
+                                padding: 12px;
+                                spacing: 4px;
+                                HorizontalLayout {
+                                    Text { text: "Slot A (UNICORE_SYS_A)"; color: UiTheme.text-primary; font-size: 13px; font-weight: 800; horizontal-stretch: 1; }
+                                    Text {
+                                        text: root.upd-active-slot == "UNICORE_SYS_A" ? "ACTIVE" : "STANDBY";
+                                        color: root.upd-active-slot == "UNICORE_SYS_A" ? UiTheme.text-ok : UiTheme.text-muted;
+                                        font-size: 11px; font-weight: 800;
+                                    }
+                                }
+                                InfoRow { label: "Installed Version:"; value: root.upd-slot-a-version; value-color: UiTheme.text-accent; }
+                                Text { text: "Immutable SquashFS root • Auto-verified boot"; color: UiTheme.text-muted; font-size: 10.5px; }
+                            }
+                        }
+                        Card {
+                            horizontal-stretch: 1;
+                            VerticalLayout {
+                                padding: 12px;
+                                spacing: 4px;
+                                HorizontalLayout {
+                                    Text { text: "Slot B (UNICORE_SYS_B)"; color: UiTheme.text-primary; font-size: 13px; font-weight: 800; horizontal-stretch: 1; }
+                                    Text {
+                                        text: root.upd-active-slot == "UNICORE_SYS_B" ? "ACTIVE" : "STANDBY";
+                                        color: root.upd-active-slot == "UNICORE_SYS_B" ? UiTheme.text-ok : UiTheme.text-muted;
+                                        font-size: 11px; font-weight: 800;
+                                    }
+                                }
+                                InfoRow { label: "Installed Version:"; value: root.upd-slot-b-version; value-color: UiTheme.text-accent; }
+                                Text { text: "/data apps, files & settings always preserved"; color: UiTheme.text-muted; font-size: 10.5px; }
+                            }
+                        }
+                    }
+
+                    // Live Progress & Available Release Card
+                    Card {
+                        VerticalLayout {
+                            padding: 12px;
+                            spacing: 8px;
+                            HorizontalLayout {
+                                spacing: 10px;
+                                VerticalLayout {
+                                    horizontal-stretch: 1;
+                                    spacing: 2px;
+                                    Text {
+                                        text: root.upd-update-available ? ("New UniCore OS Update Available: v" + root.upd-latest-version) : ("UniCore OS v" + root.upd-current-version + " — " + root.upd-pending-summary);
+                                        color: root.upd-update-available ? #fbbf24 : UiTheme.text-primary;
+                                        font-size: 13.5px; font-weight: 800;
+                                    }
+                                    Text { text: root.upd-release-notes; color: UiTheme.text-secondary; font-size: 11.5px; wrap: word-wrap; }
+                                }
+                                Button {
+                                    text: root.upd-busy ? "Updating..." : "Download & Install OTA";
+                                    primary: true;
+                                    enabled: root.upd-can-update && !root.upd-busy;
+                                    clicked => { root.apply-ota-update(root.upd-url-input); }
+                                }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 6px;
+                                for step[idx] in ["1. Verify", "2. Download", "3. SHA-256", "4. Flash Slot", "5. Ready"] : Rectangle {
+                                    height: 22px; horizontal-stretch: 1; border-radius: 5px;
+                                    background: root.upd-progress-pct >= (idx == 0 ? 10 : (idx == 1 ? 25 : (idx == 2 ? 70 : (idx == 3 ? 85 : 100)))) ? #d97706 : UiTheme.surface-subtle;
+                                    Text {
+                                        text: step;
+                                        color: root.upd-progress-pct >= (idx == 0 ? 10 : (idx == 1 ? 25 : (idx == 2 ? 70 : (idx == 3 ? 85 : 100)))) ? #ffffff : UiTheme.text-muted;
+                                        font-size: 10.5px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center;
+                                    }
+                                }
+                            }
+
+                            if root.upd-busy || root.upd-progress-pct > 0 : VerticalLayout {
+                                spacing: 4px;
+                                ProgressIndicator {
+                                    indeterminate: root.upd-busy && root.upd-progress-pct == 0;
+                                    progress: root.upd-progress-pct / 100.0;
+                                    height: 8px;
+                                }
+                                Text {
+                                    text: root.upd-progress-pct + "% — " + root.upd-progress-detail;
+                                    color: UiTheme.text-accent; font-size: 11px; font-weight: 600;
+                                }
+                            }
+
+                            if !root.upd-can-update : Text {
+                                text: "Live Boot Mode (" + root.sys-boot-mode + "): Install UniCore OS to disk first to unlock zero-risk A/B OTA updates & instant rollback.";
+                                color: #fbbf24; font-size: 11.5px; wrap: word-wrap;
+                            }
+                        }
+                    }
+
+                    // Channel, Offline ISO & Instant Rollback Card
+                    Card {
+                        VerticalLayout {
+                            padding: 12px;
+                            spacing: 8px;
+                            HorizontalLayout {
+                                spacing: 10px;
+                                Text { text: "Update Channel:"; color: UiTheme.text-muted; font-size: 12px; width: 112px; vertical-alignment: center; }
+                                ComboBox {
+                                    model: ["Stable (Production Releases)", "Beta (Early Preview Builds)"];
+                                    current-index <=> root.upd-channel-idx;
+                                    selected => { root.set-update-channel(self.current-index); }
+                                    horizontal-stretch: 1;
+                                }
+                                Switch {
+                                    text: "Auto-Check";
+                                    checked <=> root.upd-auto-check;
+                                    enabled: !root.upd-busy;
+                                    toggled => { root.toggle-auto-check-updates(self.checked); }
+                                }
+                            }
+                            HorizontalLayout {
+                                spacing: 8px;
+                                LineEdit {
+                                    text <=> root.upd-url-input;
+                                    placeholder-text: "HTTPS Manifest URL (https://.../unicore-manifest.json)";
+                                    enabled: !root.upd-busy;
+                                    horizontal-stretch: 1;
+                                }
+                            }
+                            HorizontalLayout {
+                                spacing: 8px;
+                                LineEdit {
+                                    text <=> root.upd-local-path;
+                                    placeholder-text: "Offline .iso or manifest (/data/home/Downloads/unicore-os-x86_64.iso)";
+                                    enabled: !root.upd-busy;
+                                    horizontal-stretch: 1;
+                                }
+                                Button {
+                                    text: root.tr.btn-browse;
+                                    enabled: !root.upd-busy;
+                                    clicked => { root.open-file-picker("update-iso"); }
+                                }
+                                Button {
+                                    text: "Apply Offline Update";
+                                    enabled: root.upd-can-update && !root.upd-busy;
+                                    clicked => { root.apply-local-update(root.upd-local-path, root.upd-allow-unsigned); }
+                                }
+                            }
+                            HorizontalLayout {
+                                spacing: 12px;
+                                CheckBox {
+                                    text: "Allow unsigned local ISO / dev build";
+                                    checked <=> root.upd-allow-unsigned;
+                                    enabled: !root.upd-busy;
+                                    horizontal-stretch: 1;
+                                }
+                                Button {
+                                    text: "Rollback Standby Slot";
+                                    enabled: root.upd-can-rollback && !root.upd-busy;
+                                    clicked => { root.rollback-os-slot(); }
+                                }
+                                if root.upd-needs-reboot : Button {
+                                    text: "Reboot Now";
+                                    primary: true;
+                                    enabled: !root.upd-busy;
+                                    clicked => { root.power-action("reboot"); }
+                                }
+                            }
+                            if root.upd-status != "" : Text {
+                                text: root.upd-status;
+                                color: UiTheme.text-accent; font-size: 11.5px; wrap: word-wrap;
+                            }
+                        }
+                    }
+
+                    // Persistent Update Audit History
+                    Card {
+                        VerticalLayout {
+                            padding: 12px;
+                            spacing: 4px;
+                            Text { text: "System Update Audit History (/data/unicore/update-history.log)"; color: UiTheme.text-primary; font-size: 12.5px; font-weight: 700; }
+                            Text { text: root.upd-history-text; color: UiTheme.text-muted; font-size: 11px; wrap: word-wrap; }
+                        }
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                height: 36px;
+                spacing: 8px;
+                Button {
+                    height: 36px;
+                    text: "Refresh Status";
+                    enabled: !root.upd-busy;
+                    clicked => { root.refresh-update-status(); }
+                }
+                Button {
+                    height: 36px;
+                    text: root.tr.btn-open-center;
+                    clicked => {
+                        root.update-dialog-only = false;
+                        root.switch-to-full-center();
+                    }
+                }
+                Rectangle { horizontal-stretch: 1; }
                 Button {
                     height: 36px;
                     text: root.tr.btn-close;
@@ -5154,6 +5774,11 @@ export component MainWindow inherits Window {
                     text: root.tr.btn-open-themes;
                     primary: true;
                     clicked => { root.cpanel-open-target("themes"); }
+                }
+                Button {
+                    height: 36px;
+                    text: "OS Update";
+                    clicked => { root.cpanel-open-target("update"); }
                 }
                 Button {
                     height: 36px;
@@ -6486,7 +7111,7 @@ export component MainWindow inherits Window {
             }
         }
 
-        // Main Unicore OS Center Shell (Left Navigation Rail + Content Workspace)
+        // Main UniCore OS Center Shell (Left Navigation Rail + Content Workspace)
         if root.show-tabs : HorizontalLayout {
             spacing: 10px;
             vertical-stretch: 1;
@@ -6497,7 +7122,7 @@ export component MainWindow inherits Window {
                     padding: 8px;
                     spacing: 4px;
 
-                    // Sidebar Brand Header (Unicore OS Solar Eclipse Corona Emblem)
+                    // Sidebar Brand Header (UniCore OS Solar Eclipse Corona Emblem)
                     HorizontalLayout {
                         padding-left: 4px;
                         padding-right: 2px;
@@ -6515,8 +7140,8 @@ export component MainWindow inherits Window {
                             alignment: center;
                             horizontal-stretch: 1;
                             spacing: 0px;
-                            Text { text: "Unicore"; color: UiTheme.text-primary; font-size: 13px; font-weight: 800; }
-                            Text { text: "v4.1.0"; color: UiTheme.text-muted; font-size: 10px; }
+                            Text { text: "UniCore"; color: UiTheme.text-primary; font-size: 13px; font-weight: 800; }
+                            Text { text: "v4.2.0"; color: UiTheme.text-muted; font-size: 10px; }
                         }
                         Rectangle {
                             width: 30px; height: 24px; y: 4px; border-radius: 5px;
@@ -6567,12 +7192,17 @@ export component MainWindow inherits Window {
                     Rectangle { height: 2px; }
 
                     StoreNavItem {
+                        label: "OS Update";
+                        active: false;
+                        clicked => { root.update-dialog-only = true; root.refresh-update-status(); }
+                    }
+                    StoreNavItem {
                         label: "Control Panel";
                         active: false;
                         clicked => { root.control-panel-only = true; }
                     }
                     StoreNavItem {
-                        label: "10 Themes";
+                        label: "Themes & Screens";
                         active: false;
                         clicked => { root.themes-dialog-only = true; }
                     }
@@ -7131,14 +7761,14 @@ export component MainWindow inherits Window {
             }
         }
 
-        // Tab 2: About Unicore OS, Hardware Profile & Mobile Subsystem
+        // Tab 2: About UniCore OS, Hardware Profile & Mobile Subsystem
         if root.show-tabs && root.active-tab == 2 : ScrollView {
             vertical-stretch: 1;
             VerticalLayout {
                 spacing: 12px;
                 alignment: start;
 
-                // Official About Unicore OS & Developer Card (Solar Eclipse Corona Edition)
+                // Official About UniCore OS & Developer Card (Solar Eclipse Corona Edition)
                 Rectangle {
                     border-radius: 12px;
                     background: @linear-gradient(135deg, #07090e 0%, #241706 58%, #3f2606 100%);
@@ -7169,7 +7799,7 @@ export component MainWindow inherits Window {
                             horizontal-stretch: 1;
                             spacing: 3px;
                             Text {
-                                text: "Unicore OS  v4.1.0";
+                                text: "UniCore OS  v4.2.0";
                                 color: #ffffff;
                                 font-size: 17px;
                                 font-weight: 800;
@@ -7187,6 +7817,11 @@ export component MainWindow inherits Window {
                                 font-size: 11px;
                                 overflow: elide;
                             }
+                        }
+                        Button {
+                            text: "OS Update Center";
+                            primary: true;
+                            clicked => { root.update-dialog-only = true; root.refresh-update-status(); }
                         }
                     }
                 }
@@ -7223,7 +7858,7 @@ export component MainWindow inherits Window {
                         padding: 14px;
                         spacing: 8px;
                         Text {
-                            text: "Install Unicore OS to Disk (Hybrid BIOS + UEFI / Safe Dual-Boot)";
+                            text: "Install UniCore OS to Disk (Hybrid BIOS + UEFI / Safe Dual-Boot)";
                             color: UiTheme.text-primary;
                             font-size: 15px;
                             font-weight: 700;
@@ -7240,8 +7875,8 @@ export component MainWindow inherits Window {
                         }
                         Text {
                             text: root.inst-mode-idx == 1
-                                ? "SAFE DUAL-BOOT: Installs A/B slots into unallocated GPT free space (>= 10 GB) without touching or resizing existing NTFS partitions, reuses the EFI System Partition, and auto-adds existing boot entries + Unicore Recovery to GRUB."
-                                : "WHOLE-DISK MODE: Creates GPT Hybrid BIOS + UEFI layout with Slot A (UNICORE_SYS_A), Slot B fallback (UNICORE_SYS_B), Unicore Recovery submenu, and persistent UNICORE_DATA. ALL existing data on the selected disk will be erased.";
+                                ? "SAFE DUAL-BOOT: Installs A/B slots into unallocated GPT free space (>= 10 GB) without touching or resizing existing NTFS partitions, reuses the EFI System Partition, and auto-adds existing boot entries + UniCore Recovery to GRUB."
+                                : "WHOLE-DISK MODE: Creates GPT Hybrid BIOS + UEFI layout with Slot A (UNICORE_SYS_A), Slot B fallback (UNICORE_SYS_B), UniCore Recovery submenu, and persistent UNICORE_DATA. ALL existing data on the selected disk will be erased.";
                             color: root.inst-mode-idx == 1 ? #38bdf8 : #fbbf24;
                             font-size: 12px;
                             wrap: word-wrap;
@@ -7297,7 +7932,7 @@ export component MainWindow inherits Window {
                                 horizontal-stretch: 1;
                             }
                             Button {
-                                text: root.inst-busy ? "Installing..." : (root.inst-mode-idx == 1 ? "Install Alongside Existing OS" : "Erase & Install Unicore OS");
+                                text: root.inst-busy ? "Installing..." : (root.inst-mode-idx == 1 ? "Install Alongside Existing OS" : "Erase & Install UniCore OS");
                                 primary: true;
                                 enabled: root.inst-has-disk && !root.inst-busy;
                                 clicked => { root.start-disk-install(root.inst-disk-idx, root.inst-mode-idx, root.inst-confirm-input, root.inst-encrypt-data, root.inst-luks-pass, root.inst-luks-confirm); }
@@ -8317,9 +8952,24 @@ export component MainWindow inherits Window {
                                     vertical-alignment: center;
                                 }
                                 Button {
+                                    text: "15 Wallpapers";
+                                    clicked => {
+                                        root.studio-subtab = 1;
+                                        root.themes-dialog-only = true;
+                                    }
+                                }
+                                Button {
+                                    text: "15 Screensavers";
+                                    clicked => {
+                                        root.studio-subtab = 2;
+                                        root.themes-dialog-only = true;
+                                    }
+                                }
+                                Button {
                                     text: root.tr.btn-open-themes + " (" + root.active-theme-preset-label + ")";
                                     primary: true;
                                     clicked => {
+                                        root.studio-subtab = 0;
                                         root.themes-dialog-only = true;
                                     }
                                 }
@@ -8335,7 +8985,7 @@ export component MainWindow inherits Window {
                                     vertical-alignment: center;
                                 }
                                 ComboBox {
-                                    model: ["Dark (Unicore Midnight)", "Light (Unicore Daylight)"];
+                                    model: ["Dark (UniCore Midnight)", "Light (UniCore Daylight)"];
                                     current-index <=> root.set-theme-idx;
                                     horizontal-stretch: 1;
                                 }
@@ -8352,8 +9002,8 @@ export component MainWindow inherits Window {
                                 }
                                 ComboBox {
                                     model: [
-                                        "Midnight Blue (Default)",
-                                        "Daylight Slate",
+                                        "Solar Eclipse Corona (Default)",
+                                        "Daylight Silk",
                                         "Aurora Violet",
                                         "Nordic Frost",
                                         "Dracula Neon",
@@ -8361,7 +9011,12 @@ export component MainWindow inherits Window {
                                         "Amber Sunset",
                                         "Sakura Blossom",
                                         "Cyberpunk Synth",
-                                        "Retro Classic 98",
+                                        "Retro Heritage 98",
+                                        "Imperial Gold Dunes",
+                                        "Bioluminescent Ocean",
+                                        "Crimson Volcano Nebula",
+                                        "Crystal Prism Cathedral",
+                                        "Alpine Milky Way",
                                         "Custom Image Path"
                                     ];
                                     current-index <=> root.set-wallpaper-idx;
@@ -8369,7 +9024,7 @@ export component MainWindow inherits Window {
                                 }
                             }
 
-                            if root.set-wallpaper-idx == 10 : HorizontalLayout {
+                            if root.set-wallpaper-idx == 15 : HorizontalLayout {
                                 spacing: 8px;
                                 Rectangle { width: 160px; }
                                 LineEdit {
@@ -8985,7 +9640,7 @@ export component MainWindow inherits Window {
                                     horizontal-stretch: 1;
                                 }
                                 Button {
-                                    text: "Enroll Unicore MOK";
+                                    text: "Enroll UniCore MOK";
                                     primary: true;
                                     clicked => { root.enroll-secureboot-mok(root.set-sb-mok-pass); }
                                 }
@@ -9050,6 +9705,21 @@ export component MainWindow inherits Window {
                                     text: "Apply Timers";
                                     primary: true;
                                     clicked => { root.apply-idle-timers(Math.round(root.pwr-screen-min), Math.round(root.pwr-lock-min), Math.round(root.pwr-suspend-bat-min)); }
+                                }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 10px;
+                                Text {
+                                    text: "Screensaver: " + root.ss-selected-name + " (" + (Math.round(root.ss-delay-min) == 0 ? "Off" : (Math.round(root.ss-delay-min) + "m")) + ")";
+                                    color: UiTheme.text-secondary;
+                                    font-size: 12px;
+                                    vertical-alignment: center;
+                                    horizontal-stretch: 1;
+                                }
+                                Button {
+                                    text: "Configure 15 Screensavers...";
+                                    clicked => { root.studio-subtab = 2; root.themes-dialog-only = true; }
                                 }
                             }
 
@@ -9323,7 +9993,7 @@ export component MainWindow inherits Window {
                             spacing: 8px;
                             LineEdit {
                                 text <=> root.ai-prompt-input;
-                                placeholder-text: "Ask Unicore AI Assistant (local Ollama or Gemini/OpenAI API)...";
+                                placeholder-text: "Ask UniCore AI Assistant (local Ollama or Gemini/OpenAI API)...";
                                 enabled: (root.ai-running || (root.ai-provider-idx != 0 && root.ai-api-key-set)) && !root.ai-busy;
                                 horizontal-stretch: 1;
                             }
@@ -9436,7 +10106,7 @@ export component MainWindow inherits Window {
             }
         }
 
-        // Tab 4: Unicore App Store (Curated Storefront)
+        // Tab 4: UniCore App Store (Curated Storefront)
         if root.show-tabs && root.active-tab == 4 : HorizontalLayout {
             spacing: 12px;
             vertical-stretch: 1;
@@ -9449,7 +10119,7 @@ export component MainWindow inherits Window {
                     spacing: 6px;
 
                     Text {
-                        text: "Unicore " + root.tr.tab-store;
+                        text: "UniCore " + root.tr.tab-store;
                         color: UiTheme.text-primary;
                         font-size: 14px;
                         font-weight: 800;

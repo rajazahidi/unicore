@@ -1,0 +1,12 @@
+[Icon Theme]
+Name=UniCore-Icons-Light
+Comment=UniCore OS Sovereign Imperial Icon Theme (Light Desktop Variant)
+Inherits=UniCore-Icons,Papirus-Light,Adwaita,hicolor
+Directories=scalable/apps
+
+[scalable/apps]
+Size=128
+MinSize=16
+MaxSize=512
+Type=Scalable
+Context=Applications

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Generate UniCore OS v1.3.0 10-Theme Desktop Environment assets.
+"""Generate UniCore OS v4.2.0 Desktop Environment & 15 High-Art HD Wallpapers.
 
 Pure Python 3 standard library only (runs cleanly inside Alpine 3.22 build containers).
 Generates into <rootfs>:
-  - 7 crisp 1280x800 HD PNG wallpapers (paired with existing midnight/daylight/aurora PNGs = 10 total)
+  - 15 crisp 1280x800 HD PNG wallpapers (/usr/share/unicore/wallpaper*.png)
   - 10 Openbox / labwc window decoration themes (/usr/share/themes/UniCore-<Name>/openbox-3/themerc)
   - 10 Waybar CSS stylesheets (/usr/share/unicore/themes/waybar-<id>.css)
   - 10 Fuzzel launcher configs (/usr/share/unicore/themes/fuzzel-<id>.ini)
@@ -47,7 +47,7 @@ THEMES = [
         "close_fg": "#f87171",
         "term_bg": "0f172a",
         "term_fg": "f8fafc",
-        "wallpaper": None,  # uses existing /usr/share/unicore/wallpaper.png
+        "wallpaper": "wallpaper.png",
     },
     {
         "id": "daylight",
@@ -76,7 +76,7 @@ THEMES = [
         "close_fg": "#dc2626",
         "term_bg": "f8fafc",
         "term_fg": "0f172a",
-        "wallpaper": None,  # uses existing /usr/share/unicore/wallpaper-light.png
+        "wallpaper": "wallpaper-light.png",
     },
     {
         "id": "aurora",
@@ -105,7 +105,7 @@ THEMES = [
         "close_fg": "#fb7185",
         "term_bg": "131126",
         "term_fg": "f5f3ff",
-        "wallpaper": None,  # uses existing /usr/share/unicore/wallpaper-aurora.png
+        "wallpaper": "wallpaper-aurora.png",
     },
     {
         "id": "nordic",
@@ -312,17 +312,38 @@ THEMES = [
     },
 ]
 
+WALLPAPERS = [
+    ("solar-eclipse", "wallpaper.png"),
+    ("daylight-silk", "wallpaper-light.png"),
+    ("aurora", "wallpaper-aurora.png"),
+    ("nordic", "wallpaper-nordic.png"),
+    ("dracula", "wallpaper-dracula.png"),
+    ("emerald", "wallpaper-emerald.png"),
+    ("sunset", "wallpaper-sunset.png"),
+    ("sakura", "wallpaper-sakura.png"),
+    ("cyberpunk", "wallpaper-cyberpunk.png"),
+    ("classic98", "wallpaper-classic98.png"),
+    ("dunes", "wallpaper-dunes.png"),
+    ("ocean", "wallpaper-ocean.png"),
+    ("crimson", "wallpaper-crimson.png"),
+    ("prism", "wallpaper-prism.png"),
+    ("alpine", "wallpaper-alpine.png"),
+]
+
 
 def _png_chunk(tag: bytes, data: bytes) -> bytes:
     crc = zlib.crc32(tag + data) & 0xFFFFFFFF
     return struct.pack("!I", len(data)) + tag + data + struct.pack("!I", crc)
 
 
-def write_png_rgb(path: str, width: int, height: int, rows_iter) -> None:
-    raw = bytearray()
-    for row in rows_iter:
-        raw.append(0)  # filter type 0 (None)
-        raw.extend(row)
+def write_png_rgb(path: str, width: int, height: int, buf: bytearray) -> None:
+    stride = width * 3
+    raw = bytearray((stride + 1) * height)
+    dst_step = stride + 1
+    for y in range(height):
+        src_off = y * stride
+        dst_off = y * dst_step + 1
+        raw[dst_off : dst_off + stride] = buf[src_off : src_off + stride]
     ihdr = struct.pack("!IIBBBBB", width, height, 8, 2, 0, 0, 0)
     comp = zlib.compress(bytes(raw), level=6)
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
@@ -343,187 +364,352 @@ def _clamp(v: float) -> int:
     return 0 if iv < 0 else (255 if iv > 255 else iv)
 
 
-def generate_wallpaper(theme_id: str, out_path: str) -> None:
-    """Fast procedural 1280x800 wallpapers using row-oriented math (zero Pillow dependency)."""
-    # Precompute 1D waves along X for crisp layered mountain ridges / aurora / synthwave grid
-    xs = [x / float(W - 1) for x in range(W)]
-    sin_x1 = [math.sin(t * math.pi * 2.2 + 0.4) for t in xs]
-    sin_x2 = [math.sin(t * math.pi * 4.7 + 1.9) for t in xs]
-    sin_x3 = [math.sin(t * math.pi * 7.5 + 0.8) for t in xs]
+def _fill_vertical_grad(buf: bytearray, top_rgb, bot_rgb, mid_rgb=None, mid_t=0.55) -> None:
+    for y in range(H):
+        ty = y / float(H - 1)
+        if mid_rgb is None:
+            r = _lerp(top_rgb[0], bot_rgb[0], ty)
+            g = _lerp(top_rgb[1], bot_rgb[1], ty)
+            b = _lerp(top_rgb[2], bot_rgb[2], ty)
+        elif ty < mid_t:
+            kt = ty / mid_t
+            r = _lerp(top_rgb[0], mid_rgb[0], kt)
+            g = _lerp(top_rgb[1], mid_rgb[1], kt)
+            b = _lerp(top_rgb[2], mid_rgb[2], kt)
+        else:
+            kt = (ty - mid_t) / (1.0 - mid_t)
+            r = _lerp(mid_rgb[0], bot_rgb[0], kt)
+            g = _lerp(mid_rgb[1], bot_rgb[1], kt)
+            b = _lerp(mid_rgb[2], bot_rgb[2], kt)
+        row = bytes((r, g, b)) * W
+        off = y * W * 3
+        buf[off : off + W * 3] = row
 
-    def rows():
+
+def _add_stars(buf: bytearray, count: int, seed: int, max_y_frac: float, tint_rgb=(255, 250, 235)) -> None:
+    s = seed & 0xFFFFFFFF
+    max_y = int(H * max_y_frac)
+    tr, tg, tb = tint_rgb
+    for i in range(count):
+        s = (s * 1664525 + 1013904223) & 0xFFFFFFFF
+        sx = (s >> 16) % (W - 6) + 3
+        s = (s * 1664525 + 1013904223) & 0xFFFFFFFF
+        sy = (s >> 16) % max(4, max_y - 4) + 2
+        s = (s * 1664525 + 1013904223) & 0xFFFFFFFF
+        bright = 0.35 + 0.65 * (((s >> 24) & 0xFF) / 255.0)
+        off = (sy * W + sx) * 3
+        buf[off] = _clamp(buf[off] + tr * bright)
+        buf[off + 1] = _clamp(buf[off + 1] + tg * bright)
+        buf[off + 2] = _clamp(buf[off + 2] + tb * bright)
+        if (i % 7) == 0:
+            for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                p = ((sy + dy) * W + (sx + dx)) * 3
+                buf[p] = _clamp(buf[p] + tr * bright * 0.42)
+                buf[p + 1] = _clamp(buf[p + 1] + tg * bright * 0.42)
+                buf[p + 2] = _clamp(buf[p + 2] + tb * bright * 0.42)
+
+
+def _add_glow_blob(buf: bytearray, cx: float, cy: float, radius: float, rgb, power: float = 2.0, aspect: float = 1.0) -> None:
+    rx = radius
+    ry = radius * aspect
+    x0 = max(0, int(cx - rx))
+    x1 = min(W - 1, int(cx + rx))
+    y0 = max(0, int(cy - ry))
+    y1 = min(H - 1, int(cy + ry))
+    gr, gg, gb = rgb
+    inv_rx = 1.0 / max(1.0, rx)
+    inv_ry = 1.0 / max(1.0, ry)
+    for y in range(y0, y1 + 1):
+        dy = (y - cy) * inv_ry
+        dy2 = dy * dy
+        if dy2 >= 1.0:
+            continue
+        row_off = y * W * 3
+        for x in range(x0, x1 + 1):
+            dx = (x - cx) * inv_rx
+            d2 = dx * dx + dy2
+            if d2 >= 1.0:
+                continue
+            w = (1.0 - d2) ** power
+            p = row_off + x * 3
+            buf[p] = _clamp(buf[p] + gr * w)
+            buf[p + 1] = _clamp(buf[p + 1] + gg * w)
+            buf[p + 2] = _clamp(buf[p + 2] + gb * w)
+
+
+def _paint_ridge(buf: bytearray, ys_float, rgb_top, rgb_bot, shimmer_rgb=None) -> None:
+    tr, tg, tb = rgb_top
+    br, bg, bb = rgb_bot
+    for x in range(W):
+        y_start = max(0, min(H - 1, int(ys_float[x] * H)))
+        span = max(1, H - y_start)
+        for y in range(y_start, H):
+            t = (y - y_start) / float(span)
+            off = (y * W + x) * 3
+            r = _lerp(tr, br, t)
+            g = _lerp(tg, bg, t)
+            b = _lerp(tb, bb, t)
+            if shimmer_rgb and (y - y_start) < 2:
+                r = _clamp(r + shimmer_rgb[0])
+                g = _clamp(g + shimmer_rgb[1])
+                b = _clamp(b + shimmer_rgb[2])
+            buf[off] = r
+            buf[off + 1] = g
+            buf[off + 2] = b
+
+
+def _paint_ribbon(buf: bytearray, center_ys, thickness_px: float, rgb) -> None:
+    rr, rg, rb = rgb
+    half = int(thickness_px) + 1
+    inv_t = 1.0 / max(1.0, thickness_px)
+    for x in range(W):
+        cy = int(center_ys[x] * H)
+        y0 = max(0, cy - half)
+        y1 = min(H - 1, cy + half)
+        for y in range(y0, y1 + 1):
+            u = 1.0 - abs(y - cy) * inv_t
+            if u <= 0.0:
+                continue
+            w = u * u
+            off = (y * W + x) * 3
+            buf[off] = _clamp(buf[off] + rr * w)
+            buf[off + 1] = _clamp(buf[off + 1] + rg * w)
+            buf[off + 2] = _clamp(buf[off + 2] + rb * w)
+
+
+def generate_wallpaper(wp_id: str, out_path: str) -> None:
+    """Fast procedural 1280x800 HD wallpaper generator (pure Python stdlib)."""
+    xs = [x / float(W - 1) for x in range(W)]
+    s1 = [math.sin(t * math.pi * 2.1 + 0.4) for t in xs]
+    s2 = [math.sin(t * math.pi * 4.6 + 1.9) for t in xs]
+    s3 = [math.sin(t * math.pi * 8.3 + 0.7) for t in xs]
+
+    buf = bytearray(W * H * 3)
+
+    if wp_id == "solar-eclipse":
+        # Default: Royal obsidian cosmos with subtle amber horizon mist & radiant 24k Solar Eclipse Corona
+        _fill_vertical_grad(buf, (4, 6, 12), (24, 15, 7), (7, 10, 18), 0.72)
+        _add_stars(buf, 190, 4242, 0.75, (254, 240, 190))
+        cx, cy = W * 0.50, H * 0.44
+        _add_glow_blob(buf, cx, cy, 380.0, (130, 82, 16), power=2.6, aspect=0.95)
+        _add_glow_blob(buf, cx, cy, 175.0, (215, 145, 28), power=2.2)
+        # Corona ring + obsidian eclipse totality center + 1-o'clock diamond star flare
+        r_ring, r_disc = 108.0, 102.0
+        bx0, bx1 = max(0, int(cx - 145)), min(W - 1, int(cx + 145))
+        by0, by1 = max(0, int(cy - 145)), min(H - 1, int(cy + 145))
+        fx_star, fy_star = cx + r_ring * 0.72, cy - r_ring * 0.69
+        for y in range(by0, by1 + 1):
+            dy = y - cy
+            row_off = y * W * 3
+            for x in range(bx0, bx1 + 1):
+                dx = x - cx
+                d = math.hypot(dx, dy)
+                p = row_off + x * 3
+                r, g, b = float(buf[p]), float(buf[p + 1]), float(buf[p + 2])
+                if d < r_disc:
+                    fade = max(0.0, min(1.0, (r_disc - d) * 0.5))
+                    rim = math.exp(-(r_disc - d) / 5.0) * 0.25
+                    r = r * (1.0 - fade) + (5.0 + 180.0 * rim) * fade
+                    g = g * (1.0 - fade) + (7.0 + 120.0 * rim) * fade
+                    b = b * (1.0 - fade) + (11.0 + 25.0 * rim) * fade
+                ring_d = abs(d - r_ring)
+                if ring_d < 8.0:
+                    ra = math.exp(-(ring_d * ring_d) / 8.5)
+                    r = r * (1.0 - ra) + 252.0 * ra
+                    g = g * (1.0 - ra) + 206.0 * ra
+                    b = b * (1.0 - ra) + 72.0 * ra
+                sd = math.hypot(x - fx_star, y - fy_star)
+                if sd < 48.0:
+                    sx, sy = x - fx_star, y - fy_star
+                    core = math.exp(-(sd * sd) / 36.0)
+                    rh = math.exp(-abs(sy) * 0.55) * math.exp(-abs(sx) * 0.08)
+                    rv = math.exp(-abs(sx) * 0.55) * math.exp(-abs(sy) * 0.08)
+                    st = min(1.2, core + (rh + rv) * 0.85)
+                    r += 255.0 * st
+                    g += 245.0 * st
+                    b += 195.0 * st
+                buf[p], buf[p + 1], buf[p + 2] = _clamp(r), _clamp(g), _clamp(b)
+        _paint_ridge(buf, [0.85 + 0.03 * s1[x] + 0.012 * s2[x] for x in range(W)], (28, 19, 10), (7, 9, 14), (75, 52, 14))
+
+    elif wp_id == "daylight-silk":
+        _fill_vertical_grad(buf, (238, 245, 255), (224, 236, 250), (248, 250, 252), 0.5)
+        _add_glow_blob(buf, W * 0.78, H * 0.24, 340.0, (25, 18, 5), power=2.0)
+        _add_glow_blob(buf, W * 0.22, H * 0.35, 320.0, (0, 20, 40), power=2.0)
+        for idx, amp in enumerate((0.40, 0.48, 0.56)):
+            rib = [amp + 0.08 * s1[x] + 0.03 * math.sin(xs[x] * 7.0 + idx) for x in range(W)]
+            col = (-28, -12, 12) if idx != 1 else (-14, -20, -4)
+            _paint_ribbon(buf, rib, 32.0, col)
+        _paint_ridge(buf, [0.76 + 0.045 * s1[x] + 0.015 * s2[x] for x in range(W)], (215, 228, 245), (186, 206, 232))
+        _paint_ridge(buf, [0.86 + 0.03 * s2[x] for x in range(W)], (196, 214, 238), (168, 192, 222))
+
+    elif wp_id == "aurora":
+        _fill_vertical_grad(buf, (6, 8, 24), (10, 14, 34), (16, 22, 54), 0.65)
+        _add_stars(buf, 260, 1337, 0.66, (220, 238, 255))
+        _paint_ribbon(buf, [0.28 + 0.08 * s1[x] + 0.04 * s2[x] for x in range(W)], 68.0, (28, 155, 128))
+        _paint_ribbon(buf, [0.36 + 0.09 * s2[x] - 0.03 * s1[x] for x in range(W)], 54.0, (115, 68, 210))
+        _paint_ribbon(buf, [0.32 + 0.06 * s3[x] for x in range(W)], 30.0, (52, 220, 175))
+        _paint_ridge(buf, [0.68 + 0.07 * s1[x] + 0.03 * s2[x] for x in range(W)], (19, 17, 42), (9, 10, 22), (35, 70, 68))
+        _paint_ridge(buf, [0.80 + 0.04 * s2[x] for x in range(W)], (12, 12, 28), (6, 7, 16))
+
+    elif wp_id == "nordic":
+        _fill_vertical_grad(buf, (32, 38, 52), (48, 58, 76), (42, 49, 64), 0.6)
+        _add_stars(buf, 160, 777, 0.60, (210, 235, 245))
+        _paint_ribbon(buf, [0.30 + 0.09 * s1[x] + 0.04 * s2[x] for x in range(W)], 56.0, (82, 148, 168))
+        _paint_ribbon(buf, [0.34 + 0.06 * s2[x] for x in range(W)], 28.0, (136, 192, 208))
+        _paint_ridge(buf, [0.66 + 0.08 * s1[x] + 0.03 * s2[x] for x in range(W)], (46, 52, 64), (36, 42, 54), (60, 88, 102))
+        _paint_ridge(buf, [0.79 + 0.045 * s2[x] + 0.02 * s3[x] for x in range(W)], (36, 42, 54), (27, 32, 42))
+
+    elif wp_id == "dracula":
+        _fill_vertical_grad(buf, (24, 24, 38), (44, 38, 66), (34, 34, 52), 0.5)
+        _add_stars(buf, 220, 999, 0.92, (240, 210, 255))
+        _add_glow_blob(buf, W * 0.27, H * 0.32, 340.0, (118, 76, 195), power=2.1)
+        _add_glow_blob(buf, W * 0.74, H * 0.64, 360.0, (175, 55, 138), power=2.1)
+        _add_glow_blob(buf, W * 0.52, H * 0.48, 260.0, (42, 138, 168), power=2.4)
+        _paint_ribbon(buf, [0.48 + 0.14 * s1[x] + 0.04 * s3[x] for x in range(W)], 42.0, (80, 48, 128))
+
+    elif wp_id == "emerald":
+        _fill_vertical_grad(buf, (8, 26, 22), (16, 62, 48), (12, 42, 34), 0.45)
+        _add_stars(buf, 110, 314, 0.48, (190, 255, 225))
+        _add_glow_blob(buf, W * 0.55, H * 0.36, 360.0, (24, 108, 78), power=2.0)
+        _paint_ridge(buf, [0.54 + 0.07 * s1[x] + 0.025 * s3[x] for x in range(W)], (18, 62, 49), (12, 42, 34), (40, 115, 86))
+        _paint_ridge(buf, [0.69 + 0.06 * s2[x] + 0.02 * s1[x] for x in range(W)], (13, 44, 35), (9, 30, 24), (24, 85, 62))
+        _paint_ridge(buf, [0.83 + 0.04 * s3[x] for x in range(W)], (8, 25, 20), (5, 16, 13))
+
+    elif wp_id == "sunset":
+        _fill_vertical_grad(buf, (36, 18, 34), (58, 30, 22), (225, 105, 42), 0.62)
+        _add_glow_blob(buf, W * 0.50, H * 0.50, 360.0, (130, 62, 18), power=2.1, aspect=0.75)
+        _add_glow_blob(buf, W * 0.50, H * 0.52, 128.0, (240, 190, 75), power=1.5)
+        _paint_ribbon(buf, [0.38 + 0.04 * s1[x] for x in range(W)], 24.0, (95, 42, 18))
+        _paint_ridge(buf, [0.61 + 0.055 * s1[x] + 0.02 * s2[x] for x in range(W)], (54, 30, 22), (34, 19, 15), (90, 45, 20))
+        _paint_ridge(buf, [0.76 + 0.04 * s2[x] + 0.015 * s3[x] for x in range(W)], (28, 17, 13), (17, 11, 9))
+
+    elif wp_id == "sakura":
+        _fill_vertical_grad(buf, (255, 232, 240), (255, 246, 249), (255, 241, 246), 0.55)
+        _add_glow_blob(buf, W * 0.72, H * 0.28, 220.0, (4, -36, -18), power=1.8)
+        _add_glow_blob(buf, W * 0.72, H * 0.28, 86.0, (8, -6, 6), power=1.6)
+        # Drifting sakura blossom petals
+        seed = 2026
+        for _ in range(95):
+            seed = (seed * 1664525 + 1013904223) & 0xFFFFFFFF
+            px = (seed >> 16) % (W - 14) + 7
+            seed = (seed * 1664525 + 1013904223) & 0xFFFFFFFF
+            py = (seed >> 16) % (H - 80) + 10
+            for dy in range(-2, 3):
+                for dx in range(-3, 4):
+                    if dx * dx + dy * dy <= 7:
+                        p = ((py + dy) * W + (px + dx)) * 3
+                        buf[p], buf[p + 1], buf[p + 2] = 244, 114, 182
+        _paint_ridge(buf, [0.73 + 0.06 * s1[x] + 0.02 * s2[x] for x in range(W)], (253, 216, 228), (249, 192, 212))
+        _paint_ridge(buf, [0.85 + 0.04 * s2[x] for x in range(W)], (249, 192, 212), (244, 168, 196))
+
+    elif wp_id == "cyberpunk":
+        horizon_y = int(H * 0.56)
+        _fill_vertical_grad(buf, (8, 7, 22), (14, 9, 32), (46, 14, 72), 0.56)
+        _add_stars(buf, 160, 8080, 0.45, (145, 245, 255))
+        _add_glow_blob(buf, W * 0.50, H * 0.42, 280.0, (145, 28, 115), power=2.2)
+        # Retro synthwave sliced sun
+        cx_s, cy_s, rad_s = W * 0.50, H * 0.42, 138.0
+        for y in range(max(0, int(cy_s - rad_s)), min(horizon_y, int(cy_s + rad_s))):
+            if y > cy_s and (y % 11) >= 7:
+                continue
+            dy = y - cy_s
+            st = max(0.0, min(1.0, (dy + rad_s) / (2.0 * rad_s)))
+            sr, sg, sb = _lerp(253, 236, st), _lerp(224, 72, st), _lerp(71, 153, st)
+            half_x = int(math.sqrt(max(0.0, rad_s * rad_s - dy * dy)))
+            row_off = y * W * 3
+            for x in range(max(0, int(cx_s - half_x)), min(W, int(cx_s + half_x))):
+                p = row_off + x * 3
+                buf[p], buf[p + 1], buf[p + 2] = sr, sg, sb
+        # Perspective synthwave grid below horizon
+        for y in range(horizon_y, H):
+            depth = max(0.015, (y - horizon_y) / float(H - horizon_y))
+            h_phase = (1.0 / (depth + 0.06)) % 1.0
+            is_h = h_phase < 0.08
+            bg_r, bg_g, bg_b = _lerp(22, 10, depth), _lerp(12, 8, depth), _lerp(42, 22, depth)
+            inv_d = 2.2 / (depth + 0.08)
+            thr = 0.028 / (depth + 0.25)
+            row_off = y * W * 3
+            for x in range(W):
+                vc = (xs[x] - 0.5) * inv_d
+                is_v = abs(vc - round(vc)) < thr
+                p = row_off + x * 3
+                if is_h or is_v:
+                    buf[p], buf[p + 1], buf[p + 2] = (34, 211, 238) if is_v else (236, 72, 153)
+                else:
+                    buf[p], buf[p + 1], buf[p + 2] = bg_r, bg_g, bg_b
+
+    elif wp_id == "classic98":
+        _fill_vertical_grad(buf, (0, 128, 128), (0, 104, 108), (0, 134, 134), 0.45)
+        for y in range(H):
+            row_off = y * W * 3
+            band = (y // 4) & 1
+            yv = int(12 * abs(y / float(H - 1) - 0.5))
+            for x in range(W):
+                chk = 4 if (((x // 4) + band) & 1) == 0 else -3
+                vig = yv + int(12 * abs(xs[x] - 0.5))
+                p = row_off + x * 3
+                buf[p] = 0
+                buf[p + 1] = _clamp(128 + chk - vig)
+                buf[p + 2] = _clamp(128 + chk - vig)
+        _add_glow_blob(buf, W * 0.50, H * 0.44, 290.0, (12, 34, 34), power=2.0)
+
+    elif wp_id == "dunes":
+        # Imperial Gold Dunes under starry indigo sky
+        _fill_vertical_grad(buf, (11, 14, 36), (38, 28, 46), (26, 22, 48), 0.48)
+        _add_stars(buf, 200, 5150, 0.56, (254, 240, 185))
+        _add_glow_blob(buf, W * 0.72, H * 0.25, 220.0, (120, 88, 30), power=2.2)
+        _paint_ridge(buf, [0.54 + 0.06 * s1[x] - 0.02 * s2[x] for x in range(W)], (180, 122, 42), (96, 58, 18), (251, 191, 36))
+        _paint_ridge(buf, [0.68 + 0.07 * s2[x] + 0.025 * s1[x] for x in range(W)], (146, 92, 28), (66, 38, 12), (245, 158, 11))
+        _paint_ridge(buf, [0.82 + 0.05 * s1[x] + 0.015 * s3[x] for x in range(W)], (98, 58, 16), (36, 20, 8), (217, 119, 6))
+
+    elif wp_id == "ocean":
+        # Bioluminescent Deep Ocean with caustic shafts
+        _fill_vertical_grad(buf, (6, 44, 78), (3, 12, 28), (5, 28, 56), 0.42)
+        _add_glow_blob(buf, W * 0.50, H * 0.08, 420.0, (24, 150, 185), power=2.2, aspect=0.65)
+        for sx_frac in (0.24, 0.42, 0.60, 0.78):
+            _paint_ribbon(buf, [0.22 + 0.35 * xs[x] * (0.5 + sx_frac) for x in range(W)], 26.0, (14, 96, 128))
+        _add_stars(buf, 140, 6262, 0.90, (103, 232, 249))
+        _paint_ridge(buf, [0.80 + 0.04 * s1[x] + 0.02 * s2[x] for x in range(W)], (5, 26, 48), (3, 10, 22), (34, 211, 238))
+
+    elif wp_id == "crimson":
+        # Crimson Volcano Nebula
+        _fill_vertical_grad(buf, (16, 6, 14), (24, 8, 12), (46, 12, 22), 0.52)
+        _add_stars(buf, 185, 7171, 0.85, (254, 215, 170))
+        _add_glow_blob(buf, W * 0.36, H * 0.38, 360.0, (175, 34, 52), power=2.2)
+        _add_glow_blob(buf, W * 0.68, H * 0.60, 320.0, (220, 92, 28), power=2.1)
+        _paint_ribbon(buf, [0.46 + 0.11 * s1[x] - 0.04 * s2[x] for x in range(W)], 44.0, (165, 58, 22))
+        _paint_ridge(buf, [0.78 + 0.05 * s2[x] for x in range(W)], (42, 12, 16), (14, 5, 8), (190, 68, 32))
+
+    elif wp_id == "prism":
+        # Crystal Prism Cathedral (dark slate facets + iridescent gold/cyan/violet beams)
+        _fill_vertical_grad(buf, (12, 16, 28), (18, 24, 42), (15, 20, 34), 0.5)
         for y in range(H):
             ty = y / float(H - 1)
-            row = bytearray(W * 3)
-            if theme_id == "nordic":
-                # Polar night sky with soft frost aurora ribbon & dark fjord silhouettes
-                sky_r = _lerp(36, 59, ty)
-                sky_g = _lerp(42, 69, ty)
-                sky_b = _lerp(56, 86, ty)
-                for x in range(W):
-                    tx = xs[x]
-                    ridge1 = 0.66 + 0.08 * sin_x1[x] + 0.03 * sin_x2[x]
-                    ridge2 = 0.78 + 0.05 * sin_x2[x] + 0.02 * sin_x3[x]
-                    if ty > ridge2:
-                        r, g, b = 36, 42, 54
-                    elif ty > ridge1:
-                        r, g, b = 46, 52, 64
-                    else:
-                        ribbon = 0.30 + 0.09 * sin_x1[x] + 0.04 * sin_x2[x]
-                        dist = abs(ty - ribbon)
-                        glow = max(0.0, 1.0 - dist * 5.2) ** 2
-                        r = _clamp(sky_r + 88 * glow)
-                        g = _clamp(sky_g + 135 * glow)
-                        b = _clamp(sky_b + 145 * glow)
-                    off = x * 3
-                    row[off], row[off + 1], row[off + 2] = r, g, b
+            row_off = y * W * 3
+            for x in range(W):
+                tx = xs[x]
+                diag1 = (tx * 1.15 - ty * 0.85 + 0.5)
+                diag2 = (tx * 0.70 + ty * 1.10)
+                facet = ((int(diag1 * 7.0) + int(diag2 * 5.0)) & 3) * 7
+                beam = max(0.0, 1.0 - abs(tx * 0.9 - ty * 0.85 - 0.05) * 4.5) ** 2
+                beam2 = max(0.0, 1.0 - abs(tx * 0.65 + ty * 0.8 - 0.72) * 5.0) ** 2
+                p = row_off + x * 3
+                buf[p] = _clamp(buf[p] + facet + 195 * beam + 75 * beam2)
+                buf[p + 1] = _clamp(buf[p + 1] + facet + 145 * beam + 165 * beam2)
+                buf[p + 2] = _clamp(buf[p + 2] + facet + 45 * beam + 210 * beam2)
+        _add_stars(buf, 90, 9090, 0.9, (254, 243, 199))
 
-            elif theme_id == "dracula":
-                # Twilight violet-indigo backdrop with glowing orchid/cyan geometric arcs
-                base_r = _lerp(32, 48, ty)
-                base_g = _lerp(34, 42, ty)
-                base_b = _lerp(48, 72, ty)
-                for x in range(W):
-                    tx = xs[x]
-                    d1 = math.hypot(tx - 0.25, (ty - 0.30) * 0.625)
-                    d2 = math.hypot(tx - 0.78, (ty - 0.68) * 0.625)
-                    g1 = max(0.0, 1.0 - d1 * 2.1) ** 2
-                    g2 = max(0.0, 1.0 - d2 * 2.2) ** 2
-                    r = _clamp(base_r + 145 * g1 + 185 * g2)
-                    g = _clamp(base_g + 95 * g1 + 55 * g2)
-                    b = _clamp(base_b + 190 * g1 + 130 * g2)
-                    off = x * 3
-                    row[off], row[off + 1], row[off + 2] = r, g, b
+    else:
+        # alpine: Alpine Milky Way
+        _fill_vertical_grad(buf, (7, 11, 24), (20, 32, 58), (13, 21, 42), 0.62)
+        # Diagonal Milky Way band glow
+        _paint_ribbon(buf, [0.58 - 0.44 * xs[x] + 0.04 * s1[x] for x in range(W)], 92.0, (55, 72, 128))
+        _add_stars(buf, 320, 3003, 0.68, (235, 244, 255))
+        _add_glow_blob(buf, W * 0.22, H * 0.24, 150.0, (110, 145, 210), power=2.0)
+        _paint_ridge(buf, [0.60 + 0.09 * abs(s1[x]) + 0.04 * s2[x] for x in range(W)], (64, 86, 120), (22, 30, 48), (150, 185, 230))
+        _paint_ridge(buf, [0.74 + 0.05 * s2[x] + 0.025 * s3[x] for x in range(W)], (26, 36, 56), (11, 15, 26), (70, 95, 130))
 
-            elif theme_id == "emerald":
-                # Misty rainforest canopy layers in deep pine, jade, and mint highlight
-                sky_r = _lerp(9, 18, ty)
-                sky_g = _lerp(28, 66, ty)
-                sky_b = _lerp(24, 54, ty)
-                for x in range(W):
-                    r1 = 0.56 + 0.07 * sin_x1[x] + 0.03 * sin_x3[x]
-                    r2 = 0.70 + 0.06 * sin_x2[x] + 0.02 * sin_x1[x]
-                    r3 = 0.84 + 0.04 * sin_x3[x]
-                    if ty > r3:
-                        r, g, b = 8, 22, 18
-                    elif ty > r2:
-                        r, g, b = 12, 36, 29
-                    elif ty > r1:
-                        r, g, b = 16, 54, 43
-                    else:
-                        mist = max(0.0, 1.0 - abs(ty - 0.38) * 3.4) ** 2
-                        r = _clamp(sky_r + 22 * mist)
-                        g = _clamp(sky_g + 95 * mist)
-                        b = _clamp(sky_b + 65 * mist)
-                    off = x * 3
-                    row[off], row[off + 1], row[off + 2] = r, g, b
-
-            elif theme_id == "sunset":
-                # Warm golden-amber horizon glow over silhouetted canyon hills
-                if ty < 0.62:
-                    kt = ty / 0.62
-                    sky_r = _lerp(42, 234, kt)
-                    sky_g = _lerp(22, 118, kt)
-                    sky_b = _lerp(36, 48, kt)
-                else:
-                    sky_r, sky_g, sky_b = 40, 26, 20
-                for x in range(W):
-                    tx = xs[x]
-                    h1 = 0.60 + 0.05 * sin_x1[x] + 0.025 * sin_x2[x]
-                    h2 = 0.74 + 0.04 * sin_x2[x] + 0.02 * sin_x3[x]
-                    if ty > h2:
-                        r, g, b = 26, 17, 13
-                    elif ty > h1:
-                        r, g, b = 46, 28, 20
-                    else:
-                        sun_d = math.hypot((tx - 0.50) * 1.6, ty - 0.52)
-                        if sun_d < 0.16:
-                            r, g, b = 254, 240, 138
-                        else:
-                            glow = max(0.0, 1.0 - sun_d * 1.8) ** 2
-                            r = _clamp(sky_r + 45 * glow)
-                            g = _clamp(sky_g + 68 * glow)
-                            b = _clamp(sky_b + 25 * glow)
-                    off = x * 3
-                    row[off], row[off + 1], row[off + 2] = r, g, b
-
-            elif theme_id == "sakura":
-                # Soft daylight cherry-blossom cream-rose gradient with gentle pastel clouds
-                base_r = _lerp(255, 255, ty)
-                base_g = _lerp(236, 248, ty)
-                base_b = _lerp(242, 250, ty)
-                for x in range(W):
-                    tx = xs[x]
-                    wave1 = 0.72 + 0.06 * sin_x1[x] + 0.02 * sin_x2[x]
-                    wave2 = 0.84 + 0.04 * sin_x2[x]
-                    if ty > wave2:
-                        r, g, b = 251, 207, 220
-                    elif ty > wave1:
-                        r, g, b = 253, 224, 234
-                    else:
-                        d = math.hypot(tx - 0.72, (ty - 0.28) * 0.625)
-                        blush = max(0.0, 1.0 - d * 2.0) ** 2
-                        r = _clamp(base_r - 2 * blush)
-                        g = _clamp(base_g - 32 * blush)
-                        b = _clamp(base_b - 18 * blush)
-                    off = x * 3
-                    row[off], row[off + 1], row[off + 2] = r, g, b
-
-            elif theme_id == "cyberpunk":
-                # Retro-futuristic synthwave horizon, neon magenta sun & cyan perspective grid
-                horizon = 0.56
-                if ty < horizon:
-                    kt = ty / horizon
-                    sky_r = _lerp(9, 44, kt)
-                    sky_g = _lerp(8, 14, kt)
-                    sky_b = _lerp(24, 68, kt)
-                    for x in range(W):
-                        tx = xs[x]
-                        sd = math.hypot((tx - 0.50) * 1.6, ty - 0.42)
-                        if sd < 0.20 and (ty < 0.44 or (y % 10) < 7):
-                            st = max(0.0, min(1.0, (ty - 0.22) / 0.40))
-                            r = _lerp(253, 236, st)
-                            g = _lerp(224, 72, st)
-                            b = _lerp(71, 153, st)
-                        else:
-                            glow = max(0.0, 1.0 - sd * 2.0) ** 2
-                            r = _clamp(sky_r + 125 * glow)
-                            g = _clamp(sky_g + 22 * glow)
-                            b = _clamp(sky_b + 95 * glow)
-                        off = x * 3
-                        row[off], row[off + 1], row[off + 2] = r, g, b
-                else:
-                    # Perspective synthwave grid below horizon
-                    depth = max(0.015, (ty - horizon) / (1.0 - horizon))
-                    h_phase = (1.0 / (depth + 0.06)) % 1.0
-                    is_hline = h_phase < 0.08
-                    for x in range(W):
-                        tx = xs[x] - 0.5
-                        v_coord = (tx / (depth + 0.08)) * 2.2
-                        v_phase = abs(v_coord - round(v_coord))
-                        is_vline = v_phase < (0.028 / (depth + 0.25))
-                        if is_hline or is_vline:
-                            r, g, b = (34, 211, 238) if is_vline else (236, 72, 153)
-                        else:
-                            r = _lerp(22, 10, depth)
-                            g = _lerp(12, 8, depth)
-                            b = _lerp(42, 22, depth)
-                        off = x * 3
-                        row[off], row[off + 1], row[off + 2] = r, g, b
-
-            else:
-                # classic98: Iconic Windows 98 teal (#008080) with subtle woven retro texture
-                for x in range(W):
-                    checker = 3 if ((x // 4 + y // 4) & 1) == 0 else -2
-                    vignette = int(10 * abs(xs[x] - 0.5) + 10 * abs(ty - 0.5))
-                    r = _clamp(0 + checker)
-                    g = _clamp(128 + checker - vignette)
-                    b = _clamp(128 + checker - vignette)
-                    off = x * 3
-                    row[off], row[off + 1], row[off + 2] = r, g, b
-            yield row
-
-    write_png_rgb(out_path, W, H, rows())
+    write_png_rgb(out_path, W, H, buf)
 
 
 def write_themerc(t: dict, out_path: str) -> None:
@@ -533,7 +719,7 @@ def write_themerc(t: dict, out_path: str) -> None:
     inactive_label_fg = "#e0e0e0" if is_c98 else t["fg_muted"]
     btn_fg = "#ffffff" if is_c98 else ("#334155" if is_light else t["fg"])
     border_w = 2 if is_c98 else 1
-    content = f"""# {t["ob_name"]} - UniCore OS v1.3.0 Openbox/labwc decoration theme
+    content = f"""# {t["ob_name"]} - UniCore OS v4.2.0 Openbox/labwc decoration theme
 
 border.width: {border_w}
 padding.width: 6
@@ -882,18 +1068,17 @@ def generate_all(rootfs: str) -> None:
     os.makedirs(themes_dir, exist_ok=True)
     os.makedirs(ob_root, exist_ok=True)
 
+    for wp_id, fname in WALLPAPERS:
+        generate_wallpaper(wp_id, os.path.join(share_dir, fname))
+
     for t in THEMES:
         tid = t["id"]
-        if t["wallpaper"]:
-            wp_path = os.path.join(share_dir, t["wallpaper"])
-            generate_wallpaper(tid, wp_path)
         write_themerc(t, os.path.join(ob_root, t["ob_name"], "openbox-3", "themerc"))
         write_waybar_css(t, os.path.join(themes_dir, f"waybar-{tid}.css"))
         write_fuzzel_ini(t, os.path.join(themes_dir, f"fuzzel-{tid}.ini"))
         write_foot_ini(t, os.path.join(themes_dir, f"foot-{tid}.ini"))
         write_mako_conf(t, os.path.join(themes_dir, f"mako-{tid}.conf"))
 
-    # Backward-compatible symlinks replacing legacy static dark/light duplicate files
     compat_links = [
         (os.path.join(ob_root, "UniCore-Dark"), "UniCore-Midnight"),
         (os.path.join(ob_root, "UniCore-Light"), "UniCore-Daylight"),
@@ -909,9 +1094,13 @@ def generate_all(rootfs: str) -> None:
                 shutil.rmtree(link_path)
             else:
                 os.unlink(link_path)
-        os.symlink(target, link_path)
+        try:
+            os.symlink(target, link_path)
+        except OSError:
+            if os.name != "nt":
+                raise
 
-    print(f"Generated 10 UniCore OS Desktop Theme Environments into {rootfs}")
+    print(f"Generated {len(WALLPAPERS)} UniCore OS HD Wallpapers & {len(THEMES)} Theme Environments into {rootfs}")
 
 
 if __name__ == "__main__":

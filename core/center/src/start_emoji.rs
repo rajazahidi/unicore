@@ -1,4 +1,4 @@
-//! Modern everyday desktop shell modules for Unicore OS (`unicore-center`):
+//! Modern everyday desktop shell modules for UniCore OS (`unicore-center`):
 //! - Native Graphical Start Menu (`--start-menu`) app discovery, search & launch
 //! - Emoji Picker (`--emoji` / `Super+.`)
 //! - Friendly non-technical hardware header summary
@@ -146,7 +146,7 @@ pub fn insert_emoji(symbol: &str) -> Result<String, String> {
     Ok(format!("Copied & ready: {clean}"))
 }
 
-/// Curated 8 core apps pinned at the top of the Unicore Start Menu.
+/// Curated 8 core apps pinned at the top of the UniCore Start Menu.
 pub fn builtin_pinned_apps(lang: UiLang) -> Vec<DesktopAppItem> {
     let ms = matches!(lang, UiLang::Ms);
     vec![
@@ -233,7 +233,7 @@ pub fn builtin_pinned_apps(lang: UiLang) -> Vec<DesktopAppItem> {
     ]
 }
 
-/// Curated 12 core apps for the 6x2 Pinned grid in Unicore Start Menu.
+/// Curated 12 core apps for the 6x2 Pinned grid in UniCore Start Menu.
 pub fn builtin_win11_pinned_apps(lang: UiLang) -> Vec<DesktopAppItem> {
     let ms = matches!(lang, UiLang::Ms);
     vec![
@@ -360,7 +360,7 @@ pub fn builtin_win11_pinned_apps(lang: UiLang) -> Vec<DesktopAppItem> {
     ]
 }
 
-/// Curated 6 Recommended quick-access tools shown in the lower half of the Unicore Start Menu.
+/// Curated 6 Recommended quick-access tools shown in the lower half of the UniCore Start Menu.
 pub fn builtin_win11_recommended_apps(lang: UiLang) -> Vec<DesktopAppItem> {
     let ms = matches!(lang, UiLang::Ms);
     vec![
@@ -415,13 +415,13 @@ pub fn builtin_win11_recommended_apps(lang: UiLang) -> Vec<DesktopAppItem> {
             pinned: false,
         },
         DesktopAppItem {
-            id: "rec-guide".to_string(),
-            name: if ms { "Panduan Pengguna" } else { "User Guide" }.to_string(),
-            comment: if ms { "Manual rasmi luar talian" } else { "Offline manual & tips" }.to_string(),
+            id: "rec-update".to_string(),
+            name: if ms { "Kemas Kini Sistem" } else { "UniCore OS Update" }.to_string(),
+            comment: if ms { "Kemas kini A/B & undur pantas" } else { "Signed A/B OTA & rollback" }.to_string(),
             category: "system".to_string(),
-            exec_cmd: "/usr/bin/unicore-center --help-guide".to_string(),
-            badge: "DOC".to_string(),
-            accent_hex: "#0d9488".to_string(),
+            exec_cmd: "/usr/bin/unicore-center --update".to_string(),
+            badge: "UPD".to_string(),
+            accent_hex: "#d97706".to_string(),
             pinned: false,
         },
     ]

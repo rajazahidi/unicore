@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=Unicore Center
-Name[ms]=Pusat Unicore
-GenericName=Unicore OS Center
-Comment=Manage apps, games, themes, devices, and Unicore OS settings
+Name=UniCore Center
+Name[ms]=Pusat UniCore
+GenericName=UniCore OS Center
+Comment=Manage apps, games, themes, devices, and UniCore OS settings
 Exec=/usr/bin/unicore-center
 Icon=unicore-os
 StartupWMClass=unicore_center

@@ -1,8 +1,8 @@
 /*
- * Unicore OS Native 30 FPS Animated Framebuffer Boot Splash (/sbin/unicore-bootsplash)
+ * UniCore OS Native 30 FPS Animated Framebuffer Boot Splash (/sbin/unicore-bootsplash)
  * Developed by Raja Zahidi bin Raja Abdullah <rajazahidi@aol.com>
  *
- * Pure C11, zero external libraries beyond -lm (compiles to ~38 KB static musl binary).
+ * Pure C11, zero external libraries beyond -lm (compiles to ~42 KB static musl binary).
  * Works across Legacy BIOS (vesafb), UEFI (efifb/simpledrm), and KMS DRM fbdev emulation
  * at any resolution (640x480 .. 3840x2160) and 16/24/32-bpp pixel format.
  *
@@ -11,7 +11,8 @@
  *   - Luminous 24k golden corona ring + orbiting progress comet arc
  *   - Smooth-sliding obsidian eclipse disc revealing totality & etched gold 'U' crest
  *   - Sparkling 1-o'clock 4-point diamond ring star flare
- *   - Crisp "UNICORE OS" wordmark and subtle "BY RAJA ZAHIDI" attribution
+ *   - Crisp "UniCore OS" wordmark and subtle "BY RAJA ZAHIDI" attribution
+ *   - Supports --mode update --progress <0..100> --label <text> for OS upgrade splash
  *   - Silky 30 FPS molten amber-to-champagne-gold kinetic aurora progress bar
  *   - Consumes 0 MB RAM after exit (clean SIGTERM handoff right before compositor starts)
  */
@@ -76,7 +77,7 @@ static float sdf_segment(float x, float y, float ax, float ay, float bx, float b
     return sqrtf(dx * dx + dy * dy) - rad;
 }
 
-/* Crisp 5x7 bitmap font for "UNICORE OS" and "BY RAJA ZAHIDI" */
+/* Crisp 5x7 bitmap font for "UniCore OS", update status labels & "BY RAJA ZAHIDI" */
 typedef struct {
     char ch;
     const char *rows[7];
@@ -88,18 +89,77 @@ static const Glyph5x7 kFont[] = {
     {'C', {"01111", "10000", "10000", "10000", "10000", "10000", "01111"}},
     {'D', {"11110", "10001", "10001", "10001", "10001", "10001", "11110"}},
     {'E', {"11111", "10000", "10000", "11110", "10000", "10000", "11111"}},
+    {'F', {"11111", "10000", "10000", "11110", "10000", "10000", "10000"}},
+    {'G', {"01111", "10000", "10000", "10111", "10001", "10001", "01110"}},
     {'H', {"10001", "10001", "10001", "11111", "10001", "10001", "10001"}},
     {'I', {"01110", "00100", "00100", "00100", "00100", "00100", "01110"}},
     {'J', {"00111", "00010", "00010", "00010", "10010", "10010", "01100"}},
+    {'K', {"10001", "10010", "10100", "11000", "10100", "10010", "10001"}},
+    {'L', {"10000", "10000", "10000", "10000", "10000", "10000", "11111"}},
+    {'M', {"10001", "11011", "10101", "10101", "10001", "10001", "10001"}},
     {'N', {"10001", "11001", "10101", "10011", "10001", "10001", "10001"}},
     {'O', {"01110", "10001", "10001", "10001", "10001", "10001", "01110"}},
+    {'P', {"11110", "10001", "10001", "11110", "10000", "10000", "10000"}},
     {'R', {"11110", "10001", "10001", "11110", "10100", "10010", "10001"}},
     {'S', {"01111", "10000", "10000", "01110", "00001", "00001", "11110"}},
+    {'T', {"11111", "00100", "00100", "00100", "00100", "00100", "00100"}},
     {'U', {"10001", "10001", "10001", "10001", "10001", "10001", "01110"}},
+    {'V', {"10001", "10001", "10001", "10001", "10001", "01010", "00100"}},
+    {'W', {"10001", "10001", "10001", "10101", "10101", "11011", "10001"}},
+    {'X', {"10001", "10001", "01010", "00100", "01010", "10001", "10001"}},
     {'Y', {"10001", "10001", "01010", "00100", "00100", "00100", "00100"}},
     {'Z', {"11111", "00001", "00010", "00100", "01000", "10000", "11111"}},
+    {'a', {"00000", "00000", "01110", "00001", "01111", "10001", "01111"}},
+    {'b', {"10000", "10000", "11110", "10001", "10001", "10001", "11110"}},
+    {'c', {"00000", "00000", "01110", "10000", "10000", "10000", "01110"}},
+    {'d', {"00001", "00001", "01111", "10001", "10001", "10001", "01111"}},
+    {'e', {"00000", "00000", "01110", "10001", "11111", "10000", "01110"}},
+    {'f', {"00110", "01001", "01000", "11100", "01000", "01000", "01000"}},
+    {'g', {"00000", "01111", "10001", "01111", "00001", "10001", "01110"}},
+    {'h', {"10000", "10000", "11110", "10001", "10001", "10001", "10001"}},
+    {'i', {"00100", "00000", "01100", "00100", "00100", "00100", "01110"}},
+    {'k', {"10000", "10000", "10010", "10100", "11000", "10100", "10010"}},
+    {'l', {"01100", "00100", "00100", "00100", "00100", "00100", "01110"}},
+    {'m', {"00000", "00000", "11010", "10101", "10101", "10001", "10001"}},
+    {'n', {"00000", "00000", "11110", "10001", "10001", "10001", "10001"}},
+    {'o', {"00000", "00000", "01110", "10001", "10001", "10001", "01110"}},
+    {'p', {"00000", "11110", "10001", "11110", "10000", "10000", "10000"}},
+    {'r', {"00000", "00000", "10110", "11001", "10000", "10000", "10000"}},
+    {'s', {"00000", "00000", "01111", "10000", "01110", "00001", "11110"}},
+    {'t', {"00100", "00100", "01110", "00100", "00100", "00101", "00010"}},
+    {'u', {"00000", "00000", "10001", "10001", "10001", "10011", "01101"}},
+    {'v', {"00000", "00000", "10001", "10001", "10001", "01010", "00100"}},
+    {'w', {"00000", "00000", "10001", "10001", "10101", "10101", "01010"}},
+    {'y', {"00000", "10001", "10001", "01111", "00001", "10001", "01110"}},
+    {'0', {"01110", "10011", "10101", "10101", "11001", "10001", "01110"}},
+    {'1', {"00100", "01100", "00100", "00100", "00100", "00100", "01110"}},
+    {'2', {"01110", "10001", "00001", "00110", "01000", "10000", "11111"}},
+    {'3', {"11110", "00001", "00001", "01110", "00001", "00001", "11110"}},
+    {'4', {"00010", "00110", "01010", "10010", "11111", "00010", "00010"}},
+    {'5', {"11111", "10000", "11110", "00001", "00001", "10001", "01110"}},
+    {'6', {"01110", "10000", "10000", "11110", "10001", "10001", "01110"}},
+    {'7', {"11111", "00001", "00010", "00100", "01000", "01000", "01000"}},
+    {'8', {"01110", "10001", "10001", "01110", "10001", "10001", "01110"}},
+    {'9', {"01110", "10001", "10001", "01111", "00001", "00001", "01110"}},
+    {'.', {"00000", "00000", "00000", "00000", "00000", "01100", "01100"}},
+    {'%', {"11001", "11010", "00010", "00100", "01000", "01011", "10011"}},
+    {'-', {"00000", "00000", "00000", "11111", "00000", "00000", "00000"}},
+    {'/', {"00001", "00010", "00010", "00100", "01000", "01000", "10000"}},
+    {':', {"00000", "01100", "01100", "00000", "01100", "01100", "00000"}},
+    {'!', {"00100", "00100", "00100", "00100", "00100", "00000", "00100"}},
     {' ', {"00000", "00000", "00000", "00000", "00000", "00000", "00000"}},
 };
+
+enum SplashMode {
+    SPLASH_BOOT = 0,
+    SPLASH_UPDATE = 1,
+};
+
+typedef struct {
+    int mode;
+    int progress;
+    const char *label;
+} SplashOpts;
 
 static const Glyph5x7 *find_glyph(char c) {
     for (size_t i = 0; i < sizeof(kFont) / sizeof(kFont[0]); ++i) {
@@ -148,7 +208,7 @@ static float sdf_etched_u(float x, float y, float ux, float uy, float scale) {
 }
 
 /* Draw the #4 Solar Eclipse Corona (Sovereign Golden Eclipse + Diamond Flare + Etched U) */
-static void draw_unicore_emblem(Canvas *c, float cx, float cy, float scale, float t_sec) {
+static void draw_unicore_emblem(Canvas *c, float cx, float cy, float scale, float t_sec, const SplashOpts *opts) {
     float glow_rad = 195.0f * scale;
     int x0 = (int)(cx - glow_rad); if (x0 < 0) x0 = 0;
     int x1 = (int)(cx + glow_rad); if (x1 >= c->w) x1 = c->w - 1;
@@ -156,7 +216,7 @@ static void draw_unicore_emblem(Canvas *c, float cx, float cy, float scale, floa
     int y1 = (int)(cy + glow_rad); if (y1 >= c->h) y1 = c->h - 1;
 
     float slide = clampf(t_sec / 0.70f, 0.0f, 1.0f);
-    float ease = 1.0f - powf(1.0f - slide, 3.0f);
+    float ease = (opts && opts->mode == SPLASH_UPDATE) ? 1.0f : (1.0f - powf(1.0f - slide, 3.0f));
     float pulse = 0.5f + 0.5f * sinf(t_sec * 2.5f);
 
     float R_ring = 54.0f * scale;
@@ -168,6 +228,9 @@ static void draw_unicore_emblem(Canvas *c, float cx, float cy, float scale, floa
     /* Orbiting luminous progress comet arc angle [0 .. 2*PI) */
     float arc_head = fmodf(t_sec * 1.55f + 0.9f, 2.0f * (float)M_PI);
     float arc_len = 2.05f; /* ~117 degrees */
+    float upd_frac = (opts && opts->mode == SPLASH_UPDATE)
+        ? clampf((float)opts->progress / 100.0f, 0.0f, 1.0f)
+        : 0.0f;
 
     /* 1-o'clock Diamond Ring Star Flare coordinates */
     float fx_star = cx + R_eff * 0.72f;
@@ -209,24 +272,39 @@ static void draw_unicore_emblem(Canvas *c, float cx, float cy, float scale, floa
                 b = b * (1.0f - a) + cb * a;
             }
 
-            /* 3. Orbiting Champagne-Gold Progress Comet Arc */
+            /* 3. Orbiting Champagne-Gold Progress Comet Arc (or deterministic update progress ring) */
             float d_orbit = fabsf(dist - R_arc) - 1.9f * scale;
             if (d_orbit < 6.0f * scale) {
-                float ang = atan2f(dy, dx);
-                if (ang < 0.0f) ang += 2.0f * (float)M_PI;
-                /* Angular distance behind arc_head in [0 .. 2*PI) */
-                float behind = arc_head - ang;
-                if (behind < 0.0f) behind += 2.0f * (float)M_PI;
-                if (behind <= arc_len) {
-                    float t_trail = 1.0f - (behind / arc_len);
-                    float intensity = powf(t_trail, 1.65f);
-                    float a = clampf(0.55f - d_orbit * 0.8f, 0.0f, 1.0f) * intensity;
-                    float cr = 245.0f + 10.0f * t_trail;
-                    float cg = 180.0f + 72.0f * t_trail;
-                    float cb = 48.0f  + 195.0f * t_trail;
-                    r = r * (1.0f - a) + cr * a;
-                    g = g * (1.0f - a) + cg * a;
-                    b = b * (1.0f - a) + cb * a;
+                if (opts && opts->mode == SPLASH_UPDATE && upd_frac > 0.001f) {
+                    float ang = atan2f(dy, dx) + 0.5f * (float)M_PI; /* 0 at 12 o'clock clockwise */
+                    if (ang < 0.0f) ang += 2.0f * (float)M_PI;
+                    if (ang <= upd_frac * 2.0f * (float)M_PI) {
+                        float t_pos = ang / (upd_frac * 2.0f * (float)M_PI);
+                        float a = clampf(0.55f - d_orbit * 0.8f, 0.0f, 1.0f);
+                        float cr = 235.0f + 20.0f * t_pos;
+                        float cg = 175.0f + 72.0f * t_pos;
+                        float cb = 45.0f + 160.0f * t_pos;
+                        r = r * (1.0f - a) + cr * a;
+                        g = g * (1.0f - a) + cg * a;
+                        b = b * (1.0f - a) + cb * a;
+                    }
+                } else {
+                    float ang = atan2f(dy, dx);
+                    if (ang < 0.0f) ang += 2.0f * (float)M_PI;
+                    /* Angular distance behind arc_head in [0 .. 2*PI) */
+                    float behind = arc_head - ang;
+                    if (behind < 0.0f) behind += 2.0f * (float)M_PI;
+                    if (behind <= arc_len) {
+                        float t_trail = 1.0f - (behind / arc_len);
+                        float intensity = powf(t_trail, 1.65f);
+                        float a = clampf(0.55f - d_orbit * 0.8f, 0.0f, 1.0f) * intensity;
+                        float cr = 245.0f + 10.0f * t_trail;
+                        float cg = 180.0f + 72.0f * t_trail;
+                        float cb = 48.0f  + 195.0f * t_trail;
+                        r = r * (1.0f - a) + cr * a;
+                        g = g * (1.0f - a) + cg * a;
+                        b = b * (1.0f - a) + cb * a;
+                    }
                 }
             }
 
@@ -306,8 +384,8 @@ static void draw_wordmark(Canvas *c, const char *text, int cx, int y0, int px_sc
     }
 }
 
-/* Molten amber-to-champagne-gold kinetic aurora progress bar */
-static void draw_progress_wave(Canvas *c, float cx, float cy, float bar_w, float bar_h, float t_sec) {
+/* Molten amber-to-champagne-gold kinetic aurora progress bar (or deterministic fill in update mode) */
+static void draw_progress_wave(Canvas *c, float cx, float cy, float bar_w, float bar_h, float t_sec, const SplashOpts *opts) {
     float hx = bar_w * 0.5f;
     float hy = bar_h * 0.5f;
     float rad = hy;
@@ -317,7 +395,9 @@ static void draw_progress_wave(Canvas *c, float cx, float cy, float bar_w, float
     int y0 = (int)(cy - hy - (float)pad); if (y0 < 0) y0 = 0;
     int y1 = (int)(cy + hy + (float)pad); if (y1 >= c->h) y1 = c->h - 1;
 
-    float sweep = 0.5f + 0.42f * sinf(t_sec * 2.2f);
+    int is_upd = (opts && opts->mode == SPLASH_UPDATE && opts->progress >= 0);
+    float upd_frac = is_upd ? clampf((float)opts->progress / 100.0f, 0.0f, 1.0f) : 0.0f;
+    float sweep = is_upd ? upd_frac : (0.5f + 0.42f * sinf(t_sec * 2.2f));
     float comet_x = (cx - hx) + sweep * bar_w;
     float comet_sigma = bar_w * 0.24f;
 
@@ -341,9 +421,16 @@ static void draw_progress_wave(Canvas *c, float cx, float cy, float bar_w, float
                 /* Dark obsidian-amber track */
                 float tr = 31.0f, tg = 26.0f, tb = 18.0f;
                 /* Molten amber -> 24k gold -> champagne-white highlight */
-                float cd = (fx - comet_x) / comet_sigma;
-                float inten = expf(-cd * cd * 2.2f);
                 float gold_tip = clampf((fx - (cx - hx)) / bar_w, 0.0f, 1.0f);
+                float inten;
+                if (is_upd) {
+                    float edge_aa = clampf((comet_x - fx) * 0.5f + 0.5f, 0.0f, 1.0f);
+                    float pulse = 0.88f + 0.12f * sinf(t_sec * 3.0f - gold_tip * 6.0f);
+                    inten = edge_aa * pulse;
+                } else {
+                    float cd = (fx - comet_x) / comet_sigma;
+                    inten = expf(-cd * cd * 2.2f);
+                }
                 float cr = 217.0f * (1.0f - gold_tip) + 254.0f * gold_tip;
                 float cg = 119.0f * (1.0f - gold_tip) + 240.0f * gold_tip;
                 float cb = 6.0f   * (1.0f - gold_tip) + 138.0f * gold_tip;
@@ -363,7 +450,29 @@ static void draw_progress_wave(Canvas *c, float cx, float cy, float bar_w, float
     }
 }
 
-static void render_full_frame(Canvas *c, float t_sec) {
+static void draw_labels(Canvas *c, float cx, float scale, float emblem_cy, float bar_cy, const SplashOpts *opts) {
+    int text_scale = (int)(2.8f * scale + 0.5f);
+    if (text_scale < 2) text_scale = 2;
+    int text_y = (int)(emblem_cy + 88.0f * scale);
+    draw_wordmark(c, "UniCore OS", (int)cx, text_y, text_scale, 248, 250, 252);
+
+    if (opts && opts->mode == SPLASH_UPDATE) {
+        char upd_buf[128];
+        const char *lbl = (opts->label && opts->label[0]) ? opts->label : "Updating System...";
+        snprintf(upd_buf, sizeof(upd_buf), "%s %d%%", lbl, opts->progress);
+        int lbl_scale = (int)(1.5f * scale + 0.5f);
+        if (lbl_scale < 1) lbl_scale = 1;
+        int lbl_y = (int)(bar_cy + 18.0f * scale);
+        draw_wordmark(c, upd_buf, (int)cx, lbl_y, lbl_scale, 254, 240, 138);
+    }
+
+    int sub_scale = (int)(1.4f * scale + 0.5f);
+    if (sub_scale < 1) sub_scale = 1;
+    int sub_y = (int)((float)c->h * 0.88f);
+    draw_wordmark(c, "BY RAJA ZAHIDI", (int)cx, sub_y, sub_scale, 252, 211, 77);
+}
+
+static void render_full_frame(Canvas *c, float t_sec, const SplashOpts *opts) {
     /* Fill deep royal obsidian background (#05080b) */
     size_t total = (size_t)c->w * (size_t)c->h;
     for (size_t i = 0; i < total; ++i) {
@@ -377,23 +486,14 @@ static void render_full_frame(Canvas *c, float t_sec) {
     float cx = (float)c->w * 0.5f;
     float emblem_cy = (float)c->h * 0.39f;
 
-    draw_unicore_emblem(c, cx, emblem_cy, scale, t_sec);
-
-    int text_scale = (int)(2.8f * scale + 0.5f);
-    if (text_scale < 2) text_scale = 2;
-    int text_y = (int)(emblem_cy + 88.0f * scale);
-    draw_wordmark(c, "UNICORE OS", (int)cx, text_y, text_scale, 248, 250, 252);
+    draw_unicore_emblem(c, cx, emblem_cy, scale, t_sec, opts);
 
     float bar_cy = (float)c->h * 0.72f;
     float bar_w = 224.0f * scale;
     float bar_h = 6.5f * scale;
     if (bar_h < 5.0f) bar_h = 5.0f;
-    draw_progress_wave(c, cx, bar_cy, bar_w, bar_h, t_sec);
-
-    int sub_scale = (int)(1.4f * scale + 0.5f);
-    if (sub_scale < 1) sub_scale = 1;
-    int sub_y = (int)((float)c->h * 0.88f);
-    draw_wordmark(c, "BY RAJA ZAHIDI", (int)cx, sub_y, sub_scale, 252, 211, 77);
+    draw_progress_wave(c, cx, bar_cy, bar_w, bar_h, t_sec, opts);
+    draw_labels(c, cx, scale, emblem_cy, bar_cy, opts);
 }
 
 static int write_ppm(const Canvas *c, const char *path) {
@@ -498,6 +598,7 @@ int main(int argc, char **argv) {
     int render_h = 800;
     int max_secs = 45;
     int daemonize = 0;
+    SplashOpts opts = {SPLASH_BOOT, 0, NULL};
 
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--render-ppm") == 0 && i + 1 < argc) {
@@ -514,6 +615,15 @@ int main(int argc, char **argv) {
             max_secs = atoi(argv[++i]);
         } else if (strcmp(argv[i], "--daemon") == 0) {
             daemonize = 1;
+        } else if (strcmp(argv[i], "--mode") == 0 && i + 1 < argc) {
+            const char *m = argv[++i];
+            opts.mode = (strcmp(m, "update") == 0) ? SPLASH_UPDATE : SPLASH_BOOT;
+        } else if (strcmp(argv[i], "--progress") == 0 && i + 1 < argc) {
+            opts.progress = atoi(argv[++i]);
+            if (opts.progress < 0) opts.progress = 0;
+            if (opts.progress > 100) opts.progress = 100;
+        } else if (strcmp(argv[i], "--label") == 0 && i + 1 < argc) {
+            opts.label = argv[++i];
         }
     }
 
@@ -522,14 +632,15 @@ int main(int argc, char **argv) {
         if (render_h < 240 || render_h > 2160) render_h = 800;
         Canvas c = {render_w, render_h, (uint8_t *)calloc((size_t)render_w * (size_t)render_h * 3u, 1u)};
         if (!c.rgb) return 1;
-        render_full_frame(&c, (float)render_frame / 30.0f);
+        render_full_frame(&c, (float)render_frame / 30.0f, &opts);
         int rc = write_ppm(&c, render_ppm);
         free(c.rgb);
         if (rc != 0) {
             fprintf(stderr, "Failed writing splash PPM: %s\n", render_ppm);
             return 1;
         }
-        printf("{\"bootsplash\":\"ok\",\"os\":\"Unicore OS\",\"width\":%d,\"height\":%d,\"frame\":%d,\"path\":\"%s\"}\n",
+        printf("{\"bootsplash\":\"ok\",\"os\":\"UniCore OS\",\"mode\":\"%s\",\"progress\":%d,\"width\":%d,\"height\":%d,\"frame\":%d,\"path\":\"%s\"}\n",
+               opts.mode == SPLASH_UPDATE ? "update" : "boot", opts.progress,
                render_w, render_h, render_frame, render_ppm);
         return 0;
     }
@@ -595,7 +706,7 @@ int main(int argc, char **argv) {
     struct timespec start_ts;
     clock_gettime(CLOCK_MONOTONIC, &start_ts);
 
-    render_full_frame(&c, 0.0f);
+    render_full_frame(&c, 0.0f, &opts);
     blit_to_fb(fb_mem, &finfo, &vinfo, &c, 0, c.h - 1);
 
     float min_dim = (float)(c.w < c.h ? c.w : c.h);
@@ -606,10 +717,6 @@ int main(int argc, char **argv) {
     float bar_w = 224.0f * scale;
     float bar_h = 6.5f * scale;
     if (bar_h < 5.0f) bar_h = 5.0f;
-
-    int text_scale = (int)(2.8f * scale + 0.5f);
-    if (text_scale < 2) text_scale = 2;
-    int text_y = (int)(emblem_cy + 88.0f * scale);
 
     int emblem_y0 = (int)(emblem_cy - 180.0f * scale);
     int bar_y0 = (int)(bar_cy - bar_h * 0.5f - 12.0f);
@@ -624,16 +731,12 @@ int main(int argc, char **argv) {
         if (max_secs > 0 && elapsed >= (float)max_secs) break;
 
         if ((frame % 2) == 0) {
-            int sub_scale = (int)(1.4f * scale + 0.5f);
-            if (sub_scale < 1) sub_scale = 1;
-            int sub_y = (int)((float)c.h * 0.88f);
-            draw_unicore_emblem(&c, cx, emblem_cy, scale, elapsed);
-            draw_wordmark(&c, "UNICORE OS", (int)cx, text_y, text_scale, 248, 250, 252);
-            draw_wordmark(&c, "BY RAJA ZAHIDI", (int)cx, sub_y, sub_scale, 252, 211, 77);
+            draw_unicore_emblem(&c, cx, emblem_cy, scale, elapsed, &opts);
+            draw_labels(&c, cx, scale, emblem_cy, bar_cy, &opts);
             blit_to_fb(fb_mem, &finfo, &vinfo, &c, emblem_y0, c.h - 1);
         }
 
-        draw_progress_wave(&c, cx, bar_cy, bar_w, bar_h, elapsed);
+        draw_progress_wave(&c, cx, bar_cy, bar_w, bar_h, elapsed, &opts);
         blit_to_fb(fb_mem, &finfo, &vinfo, &c, bar_y0, bar_y1);
 
         frame++;

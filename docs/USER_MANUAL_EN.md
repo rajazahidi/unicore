@@ -1,24 +1,24 @@
-# Unicore OS `v4.1.0` — Official User Manual (English)
+# UniCore OS `v4.2.0` — Official User Manual (English)
 
 > **Developer & Architect:** Raja Zahidi bin Raja Abdullah (`rajazahidi@aol.com`)
 
-Welcome to **Unicore OS `v4.1.0`** — an original, fast, zero-bloat universal desktop operating system crafted for effortless everyday usability with real clickable Desktop Icons (`Unicore-Icons`), bank-grade privacy, native Post-Quantum VPN, studio-grade audio Equalizer, and invisible automatic execution for desktop apps (`.exe`/`.msi`/`.com`/`.bat`), optical game discs (`.iso`/`.cue`/`.bin`/`.mds`/`.nrg`), Web Apps, and Mobile (`.apk`) applications.
+Welcome to **UniCore OS `v4.2.0`** — an original, fast, zero-bloat universal desktop operating system crafted for effortless everyday usability with real clickable Desktop Icons (`UniCore-Icons`), 15 HD Wallpapers, 15 Animated Screensavers, a full A/B System Update Center (`--update`), bank-grade privacy, native Post-Quantum VPN, studio-grade audio Equalizer, and invisible automatic execution for desktop apps (`.exe`/`.msi`/`.com`/`.bat`), optical game discs (`.iso`/`.cue`/`.bin`/`.mds`/`.nrg`), Web Apps, and Mobile (`.apk`) applications.
 
 ---
 
 ## 1. Getting Around Your Desktop
 
 ### 1.1 Desktop Icons, Start Menu, Taskbar & Right-Click Menus
-- **Clickable Desktop Icons (`~/Desktop`):** Real desktop shortcuts (*This PC, Google Chrome, App Store, Game Hub, Unicore Center, Trash*) plus any folder, document, or app shortcut you create — styled with bespoke `Unicore-Icons` luxury vectors. Double-click to open, right-click for quick actions (*Open, Copy Path, Move to Trash*).
+- **Clickable Desktop Icons (`~/Desktop`):** Real desktop shortcuts (*This PC, Google Chrome, App Store, Game Hub, UniCore Center, Trash*) plus any folder, document, or app shortcut you create — styled with bespoke `UniCore-Icons` luxury vectors. Double-click to open, right-click for quick actions (*Open, Copy Path, Move to Trash*).
 - **Start Menu (`Super` / Meta key or bottom golden solar eclipse icon):** Instant search across all apps, 12 pinned everyday apps, 6 recommended quick tools, *All apps >* alphabetical list, personal folder shortcuts, Emoji Picker, and Power menu.
 - **Taskbar:** Displays Control Panel icon, centered Start + Search + Files + Google Chrome + App Store + open window icons, Quick Settings cluster, Clock (24h or 12h), and Show Desktop sliver.
-- **Desktop Right-Click Menu:** Right-click any empty desktop space for **New Folder**, **New Text Document**, **Themes & Wallpaper**, **Display Settings**, **Control Panel**, **About Unicore OS**, **Refresh Desktop**, or **Open Terminal**.
+- **Desktop Right-Click Menu:** Right-click any empty desktop space for **New Folder**, **New Text Document**, **Wallpapers & Screensavers**, **Display Settings**, **Control Panel**, **UniCore OS Update**, **About UniCore OS**, **Refresh Desktop**, or **Open Terminal**.
 - **Computer Explorer (`Super + E`):** Browse local folders (*Documents, Downloads, Pictures, Music, Videos*), internal drives, USB sticks (auto-mounted plug-and-play), and `~/Cloud` drives. Right-click any file or folder to **Open Terminal Here**, **Copy Path**, **Print File**, **Extract Here / Compress to ZIP**, or **Run in Sandbox**.
 
 ### 1.2 Essential Keyboard Shortcuts
 | Shortcut | Action |
 | :--- | :--- |
-| `Super` (Meta) | Toggle Unicore Start Menu |
+| `Super` (Meta) | Toggle UniCore Start Menu |
 | `Super + E` | Open Computer Explorer |
 | `Super + A` | Open AI Copilot |
 | `Super + .` | Open Emoji Picker |
@@ -87,11 +87,11 @@ Transform speakers or headphones with the built-in C++17 **ResonanceFX Audio DSP
 
 ---
 
-## 6. 10 Themes, Phone Link, Cloud Drives, Family Safety & Updates
+## 6. 15 Wallpapers & Screensavers, 10 Themes, Phone Link, Family Safety & OS Update Center
 
-- **10 Desktop Themes (`--themes`):** Switch wallpaper, taskbar, window frames, icons, terminal, notifications, and app colors together in 1 click across *Midnight, Daylight, Aurora, Nordic, Dracula, Emerald, Sunset, Sakura, Cyberpunk,* and *Retro Classic 98*.
+- **Personalization Studio (`--themes` / `--wallpapers` / `--screensavers`):** Switch 10 coordinated OS themes (*UniCore Midnight, UniCore Daylight, Aurora, Nordic, Dracula, Emerald, Sunset, Sakura, Cyberpunk, Retro Classic 98*), browse all **15 HD `1280×800` Wallpapers**, and configure **15 Live Animated Wayland Screensavers** with zero-hang idle safety and live preview.
 - **Phone Link (`--phone`):** Sync phone notifications, SMS, shared clipboard, and wireless file sharing (KDE Connect, `0 MB` idle) plus USB/Wi-Fi screen mirroring (`scrcpy`).
 - **Cloud Drives (`--cloud`):** Mount external cloud storage (OAuth/WebDAV/Nextcloud) directly into `~/Cloud`.
 - **Safe PC Data Migration (`--migrate`):** Import Documents, Pictures, Music, Videos, Browser Bookmarks, and Fonts from existing NTFS drives mounted strictly **Read-Only**.
 - **Family Safety & Parental Controls (`--parental`):** 1-click Family Safe DNS (`1.1.1.3`), daily screen-time limits, bedtime curfew, and per-app blocking.
-- **Zero-Downtime A/B OS Updates (`System → OS Updates`):** Cryptographically signed with Ed25519; updates flash to the inactive system slot and automatically roll back if a boot health check ever fails.
+- **Dedicated OS Update Center (`--update` / `System → OS Updates`):** Ed25519-signed zero-downtime A/B updates with live 5-stage progress streaming, `Stable`/`Beta` channel switcher, offline ISO updates, and automatic rollback if a boot health check ever fails.

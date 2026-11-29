@@ -4,7 +4,7 @@ use std::io::Write;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-use crate::settings::SYS_HELPER_BIN;
+use crate::settings::{validate_screensaver_id, SYS_HELPER_BIN};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UserAccount {
@@ -23,6 +23,9 @@ pub struct PowerOverview {
     pub battery: String,
     pub on_ac: bool,
     pub swayidle_running: bool,
+    pub screensaver_id: String,
+    pub screensaver_min: i32,
+    pub screensaver_clock: bool,
 }
 
 impl Default for PowerOverview {
@@ -35,6 +38,9 @@ impl Default for PowerOverview {
             battery: "N/A".to_string(),
             on_ac: true,
             swayidle_running: false,
+            screensaver_id: "solar-eclipse".to_string(),
+            screensaver_min: 5,
+            screensaver_clock: true,
         }
     }
 }
@@ -128,6 +134,13 @@ pub fn parse_power_status(raw: &str) -> PowerOverview {
             "battery" => ov.battery = val.to_string(),
             "on_ac" => ov.on_ac = val != "0",
             "swayidle_running" => ov.swayidle_running = val == "1",
+            "screensaver_id" => {
+                if let Ok(id) = validate_screensaver_id(val) {
+                    ov.screensaver_id = id;
+                }
+            }
+            "screensaver_min" => ov.screensaver_min = val.parse::<i32>().unwrap_or(5).clamp(0, 120),
+            "screensaver_clock" => ov.screensaver_clock = val != "0",
             _ => {}
         }
     }
@@ -272,6 +285,24 @@ pub fn set_idle_timers(screen_min: i32, lock_min: i32, suspend_bat_min: i32) -> 
             .stdout(Stdio::null())
             .stderr(Stdio::null())
             .spawn();
+    }
+    Ok(())
+}
+
+pub fn set_screensaver_config(id: &str, min: i32, clock: bool) -> Result<(), String> {
+    let clean_id = validate_screensaver_id(id)?;
+    let m = min.clamp(0, 120).to_string();
+    let clk = if clock { "1" } else { "0" };
+    if cfg!(target_os = "linux") && Path::new(SYS_HELPER_BIN).is_file() {
+        run_sys_helper_with_stdin(&["power-screensaver", &clean_id, &m, clk], None)?;
+        if Path::new("/usr/libexec/unicore-power").is_file() {
+            let _ = Command::new("/usr/libexec/unicore-power")
+                .arg("apply-idle")
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .spawn();
+        }
     }
     Ok(())
 }

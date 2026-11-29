@@ -49,6 +49,23 @@ json_str() {
     printf '%s\n' "${raw}" | sed -n "s/^[[:space:]]*\"${key}\":[[:space:]]*\"\([^\"]*\)\".*/\1/p" | head -n1
 }
 
+emit_progress() {
+    pct="$1"
+    stage="$2"
+    detail="$3"
+    printf 'UNICORE_PROGRESS:%s:%s:%s\n' "${pct}" "${stage}" "${detail}"
+    mkdir -p /run/unicore 2>/dev/null || true
+    printf '{"percent":%s,"stage":"%s","detail":"%s"}\n' "${pct}" "${stage}" "${detail}" > /run/unicore/update-progress.json 2>/dev/null || true
+}
+
+append_history() {
+    ev="$1"
+    detail="$2"
+    mkdir -p /data/unicore 2>/dev/null || true
+    ts="$(date -u '+%Y-%m-%dT%H:%M:%SZ' 2>/dev/null || echo 'unknown')"
+    printf '%s | %s | %s\n' "${ts}" "${ev}" "${detail}" >> /data/unicore/update-history.log 2>/dev/null || true
+}
+
 slot_dir_name() {
     case "$1" in
         UNICORE_SYS_A) printf 'slot_a\n' ;;
@@ -153,11 +170,13 @@ flash_standby_slot() {
     mkdir -p "${SLOT_MNT}/unicore" "${EFI_MNT}/boot/${target_dir}" "${EFI_MNT}/boot/grub"
 
     echo "==> Flashing ${target_slot} SquashFS atomically"
+    emit_progress 85 flash_slot "Flashing ${target_slot} system image atomically"
     cp "${squash_src}" "${SLOT_MNT}/unicore/unicore-rootfs-${ARCH}.squashfs.new"
     sync
     mv -f "${SLOT_MNT}/unicore/unicore-rootfs-${ARCH}.squashfs.new" "${SLOT_MNT}/unicore/unicore-rootfs-${ARCH}.squashfs"
 
     echo "==> Flashing ${target_dir} kernel & initramfs atomically"
+    emit_progress 92 flash_kernel "Flashing ${target_dir} kernel & initramfs"
     cp "${vmlinuz_src}" "${EFI_MNT}/boot/${target_dir}/vmlinuz-${ARCH}.new"
     cp "${initrd_src}" "${EFI_MNT}/boot/${target_dir}/initramfs-${ARCH}.img.new"
     sync
@@ -168,6 +187,7 @@ flash_standby_slot() {
     rm -rf "/data/sys_overlay/${target_dir}"
     mkdir -p "/data/sys_overlay/${target_dir}/upper" "/data/sys_overlay/${target_dir}/work"
 
+    emit_progress 96 stage_grub "Staging GRUB A/B boot entry & preserving user /data"
     grubenv_path="${EFI_MNT}/boot/grub/grubenv"
     if [ ! -f "${grubenv_path}" ]; then
         cur_ver="$(awk -F= '$1=="VERSION_ID"{gsub(/["'\'']/, "", $2); print $2; exit}' /etc/os-release 2>/dev/null || printf '0.1.0')"
@@ -178,6 +198,8 @@ flash_standby_slot() {
 
     umount "${SLOT_MNT}"
     umount "${EFI_MNT}"
+    append_history "STAGED" "UniCore OS ${new_version} -> ${target_slot}"
+    emit_progress 100 complete "Staged UniCore OS ${new_version} into ${target_slot}. Reboot to activate."
     echo "Staged UniCore OS ${new_version} into ${target_slot}. Reboot to boot & auto-verify."
 }
 
@@ -277,6 +299,7 @@ case "${MODE}" in
 
     apply-url)
         require_installed_root
+        emit_progress 10 verify_manifest "Downloading & verifying signed Ed25519 manifest"
         mkdir -p "${STAGING}"
         rm -rf "${STAGING:?}"/*
 
@@ -310,10 +333,14 @@ case "${MODE}" in
         fi
 
         echo "==> Downloading UniCore OS ${new_ver} artifacts to ${STAGING}"
+        emit_progress 25 download_kernel "Downloading Linux kernel (vmlinuz)"
         curl -fsSL --connect-timeout 15 --max-time 300 -o "${STAGING}/vmlinuz-${ARCH}" "${vm_url}"
+        emit_progress 40 download_initrd "Downloading Stage-1 initramfs"
         curl -fsSL --connect-timeout 15 --max-time 300 -o "${STAGING}/initramfs-${ARCH}.img" "${in_url}"
+        emit_progress 55 download_rootfs "Downloading UniCore OS SquashFS system image"
         curl -fsSL --connect-timeout 15 --max-time 1800 -o "${STAGING}/unicore-rootfs-${ARCH}.squashfs" "${sq_url}"
 
+        emit_progress 75 verify_sha256 "Verifying SHA-256 checksums of all update artifacts"
         "${UNILOAD_BIN}" update verify-file "${STAGING}/vmlinuz-${ARCH}" "${vm_sha}" >/dev/null
         "${UNILOAD_BIN}" update verify-file "${STAGING}/initramfs-${ARCH}.img" "${in_sha}" >/dev/null
         "${UNILOAD_BIN}" update verify-file "${STAGING}/unicore-rootfs-${ARCH}.squashfs" "${sq_sha}" >/dev/null
@@ -328,6 +355,7 @@ case "${MODE}" in
 
     apply-local)
         require_installed_root
+        emit_progress 15 verify_manifest "Inspecting local ISO / manifest package"
         mkdir -p "${WORK}"
         manifest_file=""
         src_root=""
@@ -389,6 +417,7 @@ case "${MODE}" in
             in_path="$(find_local_file "${in_fn}" boot)" || { echo "Error: Missing ${in_fn}" >&2; exit 1; }
             sq_path="$(find_local_file "${sq_fn}" unicore)" || { echo "Error: Missing ${sq_fn}" >&2; exit 1; }
 
+            emit_progress 70 verify_sha256 "Verifying SHA-256 checksums of local artifacts"
             "${UNILOAD_BIN}" update verify-file "${vm_path}" "${vm_sha}" >/dev/null
             "${UNILOAD_BIN}" update verify-file "${in_path}" "${in_sha}" >/dev/null
             "${UNILOAD_BIN}" update verify-file "${sq_path}" "${sq_sha}" >/dev/null
@@ -399,6 +428,7 @@ case "${MODE}" in
                 echo "Error: Local ISO has no signed unicore-manifest.json; pass --allow-unsigned to override." >&2
                 exit 1
             fi
+            emit_progress 60 verify_sha256 "Preparing local ISO system image"
             vm_path="${src_root}/boot/vmlinuz-${ARCH}"
             in_path="${src_root}/boot/initramfs-${ARCH}.img"
             sq_path="${src_root}/unicore/unicore-rootfs-${ARCH}.squashfs"
@@ -433,12 +463,14 @@ case "${MODE}" in
             "${UNILOAD_BIN}" update grubenv confirm --file "${grubenv_path}" --slot "${BOOT_SLOT}" >/dev/null
             sync
             umount "${EFI_MNT}"
+            append_history "CONFIRMED" "Healthy A/B boot verified on ${BOOT_SLOT}"
             echo "Confirmed healthy A/B boot on ${BOOT_SLOT}."
         fi
         ;;
 
     rollback)
         require_installed_root
+        emit_progress 20 verify_manifest "Checking standby A/B slot health"
         efi_dev="$(find_efi_dev)"
         [ -n "${efi_dev}" ] || { echo "Error: UNICORE_EFI partition not found." >&2; exit 1; }
         mkdir -p "${EFI_MNT}"
@@ -449,11 +481,14 @@ case "${MODE}" in
             echo "Error: Standby slot ${target_slot} does not contain a complete bootable OS image." >&2
             exit 1
         fi
+        emit_progress 75 stage_grub "Switching active GRUB target to ${target_slot}"
         grubenv_path="${EFI_MNT}/boot/grub/grubenv"
         [ -f "${grubenv_path}" ] || { echo "Error: grubenv missing on UNICORE_EFI." >&2; exit 1; }
         "${UNILOAD_BIN}" update grubenv rollback --file "${grubenv_path}" >/dev/null
         sync
         umount "${EFI_MNT}"
+        append_history "ROLLBACK" "Scheduled rollback to ${target_slot}"
+        emit_progress 100 complete "Scheduled rollback to ${target_slot}. Reboot to activate."
         echo "Scheduled rollback to ${target_slot}. Reboot to boot previous OS slot."
         ;;
 

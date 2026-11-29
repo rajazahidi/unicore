@@ -697,7 +697,7 @@ grep -q '^UNICORE_TASKBAR_STYLE=floating$' /data/home/.config/unicore/personaliz
 grep -q '^UNICORE_KB_LAYOUT=my$' /data/home/.config/unicore/personalize.conf
 grep -q '^UNICORE_NATURAL_SCROLL=no$' /data/home/.config/unicore/personalize.conf
 grep -q 'gtk-application-prefer-dark-theme=0' /home/unicore/.config/gtk-3.0/settings.ini
-grep -q 'gtk-icon-theme-name=Unicore-Icons-Light' /home/unicore/.config/gtk-3.0/settings.ini
+grep -q 'gtk-icon-theme-name=UniCore-Icons-Light' /home/unicore/.config/gtk-3.0/settings.ini
 grep -qE '<name>UniCore-(Daylight|Light)</name>' /home/unicore/.config/labwc/rc.xml
 grep -q '<naturalScroll>no</naturalScroll>' /home/unicore/.config/labwc/rc.xml
 grep -q '<pointerSpeed>0.3</pointerSpeed>' /home/unicore/.config/labwc/rc.xml
@@ -705,25 +705,36 @@ grep -q '^XKB_DEFAULT_LAYOUT=my$' /home/unicore/.config/labwc/environment
 grep -q '#f1f5f9' /home/unicore/.config/waybar/style.css
 grep -q 'border-radius: 14px' /home/unicore/.config/waybar/style.css
 
-echo "[4/5] Verifying Unicore OS v4.1.0 Identity (Solar Eclipse Corona), Bespoke Icons, Zero Redundant Emulators, Idle Safety, Chrome, CDEmu & Capturing 29 Screenshots..."
-# Verify Unicore OS v4.1.0 identity, Solar Eclipse Corona emblem, Developer Attribution & Clean Desktop
-grep -q 'NAME="Unicore OS"' /etc/os-release
+echo "[4/5] Verifying UniCore OS v4.2.0 Identity, 15 Wallpapers, 15 Screensavers, Update Environment, Bespoke Icons & Capturing 34 Screenshots..."
+# Verify UniCore OS v4.2.0 identity, Solar Eclipse Corona emblem, Developer Attribution & Clean Desktop
+grep -q 'NAME="UniCore OS"' /etc/os-release
 grep -q 'ID=unicore' /etc/os-release
-grep -q 'VERSION_ID="4.1.0"' /etc/os-release
+grep -q 'VERSION_ID="4.2.0"' /etc/os-release
 grep -q 'Raja Zahidi bin Raja Abdullah' /etc/os-release
 grep -q 'rajazahidi@aol.com' /etc/os-release
 test -f /usr/share/icons/hicolor/scalable/apps/unicore-os.svg
-test -f /usr/share/icons/Unicore-Icons/index.theme
-test -f /usr/share/icons/Unicore-Icons-Light/index.theme
+test -f /usr/share/icons/UniCore-Icons/index.theme
+test -f /usr/share/icons/UniCore-Icons-Light/index.theme
 for ic_path in \
     apps/unicore-os.svg apps/unicore-browser.svg apps/unicore-store.svg apps/unicore-games.svg \
     apps/preferences-system.svg apps/utilities-terminal.svg apps/network-vpn.svg apps/multimedia-volume-control.svg \
     devices/computer.svg devices/drive-harddisk.svg \
     places/folder.svg places/folder-documents.svg places/user-home.svg places/user-trash.svg places/user-trash-full.svg; do
-    test -f "/usr/share/icons/Unicore-Icons/scalable/${ic_path}" || { echo "ERROR: Missing Unicore-Icons/scalable/${ic_path}"; exit 1; }
+    test -f "/usr/share/icons/UniCore-Icons/scalable/${ic_path}" || { echo "ERROR: Missing UniCore-Icons/scalable/${ic_path}"; exit 1; }
 done
+for wp_file in \
+    wallpaper.png wallpaper-light.png wallpaper-aurora.png wallpaper-nordic.png wallpaper-dracula.png \
+    wallpaper-emerald.png wallpaper-sunset.png wallpaper-sakura.png wallpaper-cyberpunk.png wallpaper-classic98.png \
+    wallpaper-dunes.png wallpaper-ocean.png wallpaper-crimson.png wallpaper-prism.png wallpaper-alpine.png; do
+    test -s "/usr/share/unicore/${wp_file}" || { echo "ERROR: Missing wallpaper /usr/share/unicore/${wp_file}"; exit 1; }
+done
+test -x /usr/libexec/unicore-screensaver
+/usr/libexec/unicore-screensaver --check | grep -q '"count":15'
+/usr/libexec/unicore-screensaver --check | grep -q '"UniCore OS"'
+[ "$(/usr/libexec/unicore-screensaver --list | wc -l)" -eq 15 ] || { echo "ERROR: Expected 15 screensaver modes"; exit 1; }
+/usr/libexec/unicore-power status | grep -q '^screensaver_id='
 test -x /usr/libexec/unicore-desktop-icons
-/usr/libexec/unicore-desktop-icons --check | grep -q '"Unicore OS"'
+/usr/libexec/unicore-desktop-icons --check | grep -q '"UniCore OS"'
 pgrep -f '[u]nicore-desktop-icons' >/dev/null 2>&1 || { echo "ERROR: unicore-desktop-icons is not running on Wayland!"; ps -ef | grep -i unicore || true; cat /tmp/unicore-desktop-icons.log 2>/dev/null || true; exit 1; }
 for d_icon in unicore-files.desktop unicore-browser.desktop unicore-store.desktop unicore-games.desktop unicore-center.desktop unicore-trash.desktop; do
     test -f "/home/unicore/Desktop/${d_icon}" || { echo "ERROR: Missing desktop shortcut ${d_icon}"; exit 1; }
@@ -756,7 +767,7 @@ su -s /bin/sh unicore -c 'export HOME=/home/unicore XDG_RUNTIME_DIR=/run/user/10
 
 # Verify zero Firefox & pre-installed Chromium Wayland + Google Chrome smart launcher
 if command -v firefox >/dev/null 2>&1; then
-    echo "ERROR: Firefox binary must not exist in Unicore OS"
+    echo "ERROR: Firefox binary must not exist in UniCore OS"
     exit 1
 fi
 command -v chromium >/dev/null 2>&1
@@ -794,7 +805,7 @@ if pgrep -x cdemu-daemon >/dev/null 2>&1; then
 fi
 rm -rf /tmp/qa_cd
 
-# Verify v2.1.0 30 FPS Animated Boot Logo Splash binary, 0-MB idle handoff & headless frame render
+# Verify v4.2.0 30 FPS Animated Boot Splash, Update Mode Splash & 15-Mode Screensaver headless renders
 test -x /usr/sbin/unicore-bootsplash
 test -x /usr/libexec/unicore-bootsplash-ctl
 if pgrep -f '[u]nicore-bootsplash' >/dev/null 2>&1; then
@@ -802,34 +813,49 @@ if pgrep -f '[u]nicore-bootsplash' >/dev/null 2>&1; then
     exit 1
 fi
 grep -q 'menu.width.min: 230' /usr/share/themes/UniCore-Midnight/openbox-3/themerc
-/usr/sbin/unicore-bootsplash --render-ppm /tmp/v210_bootsplash.ppm --frame 26 --width 1280 --height 800 | grep -q '"Unicore OS"'
-test -s /tmp/v210_bootsplash.ppm
+/usr/sbin/unicore-bootsplash --render-ppm /tmp/v210_bootsplash.ppm --frame 26 --width 1280 --height 800 | grep -q '"UniCore OS"'
+/usr/sbin/unicore-bootsplash --mode update --progress 68 --label "INSTALLING UNICORE OS 4.2.0" --render-ppm /tmp/v420_update_splash.ppm --frame 24 --width 1280 --height 800 | grep -q '"UniCore OS"'
+/usr/libexec/unicore-screensaver --id solar-eclipse --clock --render-ppm /tmp/v420_ss_eclipse.ppm --frame 36 --width 1280 --height 800 | grep -q '"solar-eclipse"'
+/usr/libexec/unicore-screensaver --id aurora-curtains --clock --render-ppm /tmp/v420_ss_aurora.ppm --frame 45 --width 1280 --height 800 | grep -q '"aurora-curtains"'
 python3 - <<'PY_PPM2PNG'
 import struct, zlib
-with open("/tmp/v210_bootsplash.ppm", "rb") as f:
-    magic = f.readline().strip()
-    assert magic == b"P6", f"unexpected ppm magic {magic}"
-    dims = f.readline().split()
-    w, h = int(dims[0]), int(dims[1])
-    maxv = int(f.readline().strip())
-    assert maxv == 255
-    rgb = f.read(w * h * 3)
-assert len(rgb) == w * h * 3
-raw = bytearray()
-stride = w * 3
-for y in range(h):
-    raw.append(0)
-    raw.extend(rgb[y * stride:(y + 1) * stride])
-def chunk(tag, data):
-    return struct.pack("!I", len(data)) + tag + data + struct.pack("!I", zlib.crc32(tag + data) & 0xFFFFFFFF)
-with open("/tmp/v210_bootsplash.png", "wb") as out:
-    out.write(b"\x89PNG\r\n\x1a\n")
-    out.write(chunk(b"IHDR", struct.pack("!IIBBBBB", w, h, 8, 2, 0, 0, 0)))
-    out.write(chunk(b"IDAT", zlib.compress(bytes(raw), 6)))
-    out.write(chunk(b"IEND", b""))
+
+def ppm_to_png(ppm_path, png_path):
+    with open(ppm_path, "rb") as f:
+        magic = f.readline().strip()
+        assert magic == b"P6", f"unexpected ppm magic {magic}"
+        dims = f.readline().split()
+        w, h = int(dims[0]), int(dims[1])
+        maxv = int(f.readline().strip())
+        assert maxv == 255
+        rgb = f.read(w * h * 3)
+    assert len(rgb) == w * h * 3
+    raw = bytearray()
+    stride = w * 3
+    for y in range(h):
+        raw.append(0)
+        raw.extend(rgb[y * stride:(y + 1) * stride])
+    def chunk(tag, data):
+        return struct.pack("!I", len(data)) + tag + data + struct.pack("!I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+    with open(png_path, "wb") as out:
+        out.write(b"\x89PNG\r\n\x1a\n")
+        out.write(chunk(b"IHDR", struct.pack("!IIBBBBB", w, h, 8, 2, 0, 0, 0)))
+        out.write(chunk(b"IDAT", zlib.compress(bytes(raw), 6)))
+        out.write(chunk(b"IEND", b""))
+
+for src_ppm, dst_png in [
+    ("/tmp/v210_bootsplash.ppm", "/tmp/v210_bootsplash.png"),
+    ("/tmp/v420_update_splash.ppm", "/tmp/v420_update_splash.png"),
+    ("/tmp/v420_ss_eclipse.ppm", "/tmp/v420_ss_eclipse.png"),
+    ("/tmp/v420_ss_aurora.ppm", "/tmp/v420_ss_aurora.png"),
+]:
+    ppm_to_png(src_ppm, dst_png)
 PY_PPM2PNG
 test -s /tmp/v210_bootsplash.png
-rm -f /tmp/v210_bootsplash.ppm
+test -s /tmp/v420_update_splash.png
+test -s /tmp/v420_ss_eclipse.png
+test -s /tmp/v420_ss_aurora.png
+rm -f /tmp/v210_bootsplash.ppm /tmp/v420_update_splash.ppm /tmp/v420_ss_eclipse.ppm /tmp/v420_ss_aurora.ppm
 
 pkill -f '[u]nicore-center' >/dev/null 2>&1 || true
 sleep 0.8
@@ -843,7 +869,7 @@ pkill -f '[u]nicore-center' >/dev/null 2>&1 || true
 sleep 0.6
 /usr/bin/unicore-center "$@" >/tmp/center_qa.log 2>&1 &
 for i in $(seq 1 18); do
-    if wlrctl toplevel list 2>/dev/null | grep -qiE "Fragaria|UniCore|Capture|Start|Classic|Legacy|Phone|Game|Guide|Web|Theme|Quick|Settings|Drivers|Control|Device|Storage|Region|Language|AegisTunnel|ResonanceFX|Equalizer|VPN"; then
+    if wlrctl toplevel list 2>/dev/null | grep -qiE "Fragaria|UniCore|Capture|Start|Classic|Legacy|Phone|Game|Guide|Web|Theme|Quick|Settings|Drivers|Control|Device|Storage|Region|Language|AegisTunnel|ResonanceFX|Equalizer|VPN|Update|Wallpaper|Screensaver"; then
         break
     fi
     sleep 0.3
@@ -887,7 +913,7 @@ sleep 1
 su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v130_themes.png --themes'
 su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v140_android.png --tab system'
 
-# Restore default Unicore Midnight dark theme (docked taskbar + native Desktop Icons) & capture clean v4.1.0 desktop suite
+# Restore default UniCore Midnight dark theme (docked taskbar + native Desktop Icons) & capture clean v4.2.0 desktop suite
 su -s /bin/sh unicore -c '
     export HOME=/home/unicore XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0
     /usr/libexec/unicore-personalize set --preset midnight --theme dark --wallpaper /usr/share/unicore/wallpaper.png --kb-layout us --natural-scroll yes --tap yes --pointer-speed 0.0
@@ -920,6 +946,8 @@ su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v210_center.png --tab apps'
 su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v220_retro_suite.png --retro-suite'
 su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v220_store.png --tab store'
 su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v300_about.png --about'
+su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v420_update_center.png --update'
+su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v420_studio_wallpapers.png --wallpapers'
 rm -f /tmp/qa_snap.sh
 test -s /tmp/v210_clean_desktop.png
 test -s /tmp/v400_files.png
@@ -929,7 +957,9 @@ test -s /tmp/v210_center.png
 test -s /tmp/v220_retro_suite.png
 test -s /tmp/v220_store.png
 test -s /tmp/v300_about.png
-# Verify Start Menu & Quick Settings visibly rendered over the Unicore desktop with icons
+test -s /tmp/v420_update_center.png
+test -s /tmp/v420_studio_wallpapers.png
+# Verify Start Menu & Quick Settings visibly rendered over the UniCore desktop with icons
 CLEAN_SZ="$(wc -c < /tmp/v210_clean_desktop.png)"
 START_SZ="$(wc -c < /tmp/v210_start_dark.png)"
 QUICK_SZ="$(wc -c < /tmp/v210_quick_dark.png)"
@@ -959,7 +989,7 @@ test -s /tmp/v150_region.png
 test -s /tmp/v160_vpn.png
 test -s /tmp/v160_equalizer.png
 
-echo "Packaging 29 screenshots to virtio transfer block (/dev/vda)..."
+echo "Packaging 34 screenshots to virtio transfer block (/dev/vda)..."
 [ -b /dev/vda ] || modprobe virtio_blk >/dev/null 2>&1 || true
 sleep 0.2
 test -b /dev/vda || { echo "ERROR: /dev/vda screenshot transfer disk missing!"; ls -la /dev/vd* || true; exit 1; }
@@ -970,6 +1000,8 @@ tar -c -C /tmp \
     v150_devmgr.png v150_storage.png v150_region.png v160_vpn.png v160_equalizer.png \
     v210_bootsplash.png v210_clean_desktop.png v210_start_dark.png v210_quick_dark.png \
     v210_center.png v220_retro_suite.png v220_store.png v300_about.png v400_files.png \
+    v420_update_splash.png v420_ss_eclipse.png v420_ss_aurora.png v420_update_center.png \
+    v420_studio_wallpapers.png \
     | dd of=/dev/vda bs=65536 conv=fsync 2>&1
 sync
 
@@ -1041,6 +1073,11 @@ printf '\n===GATE1_OK===\n'
                 "v220_store.png": "desktop_v220_store.png",
                 "v300_about.png": "desktop_v300_about.png",
                 "v400_files.png": "desktop_v400_files.png",
+                "v420_update_splash.png": "desktop_v420_update_splash.png",
+                "v420_ss_eclipse.png": "desktop_v420_ss_eclipse.png",
+                "v420_ss_aurora.png": "desktop_v420_ss_aurora.png",
+                "v420_update_center.png": "desktop_v420_update_center.png",
+                "v420_studio_wallpapers.png": "desktop_v420_studio_wallpapers.png",
             }
             extracted = set()
             with tarfile.open(shots_img, "r:") as tf:
@@ -1059,7 +1096,7 @@ printf '\n===GATE1_OK===\n'
             missing = sorted(set(shot_map.keys()) - extracted)
             if missing:
                 raise RuntimeError(f"Missing screenshots in /dev/vda tar archive: {missing}")
-            print(f"    [PASS] Gate 1 passed! 29 Screenshots extracted via virtio tar in {dest_dir}")
+            print(f"    [PASS] Gate 1 passed! {len(shot_map)} Screenshots extracted via virtio tar in {dest_dir}")
         finally:
             h.close()
 

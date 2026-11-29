@@ -75,10 +75,10 @@ use unicore_center::settings::{
     apply_firewall_settings, apply_theme_preset_to_config, bt_device_action, clamp_pointer_speed,
     connect_wifi, delete_vpn_connection, desktop_layout_from_index, desktop_layout_to_index,
     disconnect_wifi, discover_printers, enroll_secureboot_mok, find_theme_preset, forget_wifi,
-    import_vpn_profile, launch_document_scanner, list_backup_targets, list_vpn_connections,
-    load_nightlight_config, load_personalize_config, persistent_display_config_dir,
-    print_test_page, read_audio_overview, read_bluetooth_overview, read_display_overview,
-    read_firewall_overview, read_network_overview, read_printers_overview,
+    import_vpn_profile, launch_document_scanner, launch_screensaver_preview, list_backup_targets,
+    list_vpn_connections, load_nightlight_config, load_personalize_config,
+    persistent_display_config_dir, print_test_page, read_audio_overview, read_bluetooth_overview,
+    read_display_overview, read_firewall_overview, read_network_overview, read_printers_overview,
     read_secureboot_overview, remove_printer, run_backup_create, run_backup_restore,
     run_power_action, save_and_apply_nightlight, save_and_apply_personalize, scan_bluetooth_brief,
     set_audio_card_profile, set_audio_mute, set_audio_volume, set_bluetooth_enabled,
@@ -86,7 +86,7 @@ use unicore_center::settings::{
     set_wifi_radio, theme_preset_to_index, toggle_vpn_connection, validate_backup_passphrase,
     validate_backup_path, AudioCardProfile, AudioSink, BackupTarget, BluetoothDevice,
     DiscoveredPrinter, DisplayOutput, PersonalizeConfig, PrinterInfo, VpnConnection, WifiNetwork,
-    KB_LAYOUTS, THEME_PRESETS, WALLPAPER_PRESETS,
+    KB_LAYOUTS, SCREENSAVER_PRESETS, THEME_PRESETS, WALLPAPER_PRESETS, WALLPAPER_PRESET_INFOS,
 };
 use unicore_center::start_emoji::{
     builtin_win11_pinned_apps, builtin_win11_recommended_apps, discover_start_menu_apps,
@@ -107,13 +107,14 @@ use unicore_center::system_hub::{
 };
 use unicore_center::taskmgr::{list_user_processes, terminate_process, ProcessInfo};
 use unicore_center::updater::{
-    apply_local_update, apply_remote_update, check_remote_update, read_update_overview,
-    rollback_update, set_auto_check_updates,
+    apply_local_update_with_progress, apply_remote_update_with_progress, check_remote_update,
+    read_update_history, read_update_overview, rollback_update, set_auto_check_updates,
+    set_update_channel,
 };
 use unicore_center::users_power::{
     add_user_account, authenticate_user, delete_user_account, read_power_overview,
     read_smart_health, read_users_list, set_account_password, set_idle_timers, set_power_profile,
-    UserAccount,
+    set_screensaver_config, UserAccount,
 };
 use uniload::inspector::WinEra;
 use uniload::sandbox::{format_env_vars_str, AppSandbox, PermissionProfile};
@@ -414,10 +415,15 @@ fn apply_ui_language(ui: &MainWindow, lang: UiLang) {
         title_resonance_fx: l.title_resonance_fx.into(),
         hdr_resonance_fx: l.hdr_resonance_fx.into(),
         sub_resonance_fx: l.sub_resonance_fx.into(),
+        title_update_center: l.title_update_center.into(),
+        hdr_update_center: l.hdr_update_center.into(),
+        sub_update_center: l.sub_update_center.into(),
     });
     refresh_guide_chapters(ui, lang, ui.get_guide_chapter_idx());
     let cur_pers = load_personalize_config(&persistent_display_config_dir());
     sync_theme_studio_cards(ui, &cur_pers.theme_preset, lang);
+    let pwr = read_power_overview();
+    sync_wallpaper_and_screensaver_cards(ui, &cur_pers.wallpaper, &pwr.screensaver_id, lang);
     if ui.get_family_dialog_only() {
         refresh_family_hub(ui, lang);
     }
@@ -439,6 +445,7 @@ fn clear_v150_dialogs(ui: &MainWindow) {
     ui.set_aegis_vpn_dialog_only(false);
     ui.set_resonance_dialog_only(false);
     ui.set_themes_dialog_only(false);
+    ui.set_update_dialog_only(false);
     ui.set_ecosystem_dialog_only(false);
     ui.set_open_dialog_only(false);
 }
@@ -637,6 +644,66 @@ fn sync_theme_studio_cards(ui: &MainWindow, active_preset: &str, lang: UiLang) {
             info.name_en
         }));
     }
+}
+
+fn sync_wallpaper_and_screensaver_cards(
+    ui: &MainWindow,
+    active_wp_path: &str,
+    active_ss_id: &str,
+    lang: UiLang,
+) {
+    let malay = lang == UiLang::Ms;
+    let wp_items: Vec<WallpaperTileItem> = WALLPAPER_PRESET_INFOS
+        .iter()
+        .map(|w| WallpaperTileItem {
+            id: SharedString::from(w.id),
+            name: SharedString::from(if malay { w.name_ms } else { w.name_en }),
+            path: SharedString::from(w.path),
+            top_color: parse_hex_color(w.top_hex),
+            bottom_color: parse_hex_color(w.bottom_hex),
+            accent_color: parse_hex_color(w.accent_hex),
+            active: w.path == active_wp_path,
+        })
+        .collect();
+    ui.set_wp_row_1(ModelRc::new(VecModel::from(
+        wp_items.iter().take(5).cloned().collect::<Vec<_>>(),
+    )));
+    ui.set_wp_row_2(ModelRc::new(VecModel::from(
+        wp_items.iter().skip(5).take(5).cloned().collect::<Vec<_>>(),
+    )));
+    ui.set_wp_row_3(ModelRc::new(VecModel::from(
+        wp_items.iter().skip(10).take(5).cloned().collect::<Vec<_>>(),
+    )));
+    ui.set_active_wallpaper_path(SharedString::from(active_wp_path));
+
+    let ss_items: Vec<ScreensaverTileItem> = SCREENSAVER_PRESETS
+        .iter()
+        .map(|s| ScreensaverTileItem {
+            id: SharedString::from(s.id),
+            name: SharedString::from(if malay { s.name_ms } else { s.name_en }),
+            subtitle: SharedString::from(if malay { s.subtitle_ms } else { s.subtitle_en }),
+            bg_color: parse_hex_color(s.bg_hex),
+            accent_color: parse_hex_color(s.accent_hex),
+            accent2_color: parse_hex_color(s.accent2_hex),
+            active: s.id == active_ss_id,
+        })
+        .collect();
+    ui.set_ss_row_1(ModelRc::new(VecModel::from(
+        ss_items.iter().take(5).cloned().collect::<Vec<_>>(),
+    )));
+    ui.set_ss_row_2(ModelRc::new(VecModel::from(
+        ss_items.iter().skip(5).take(5).cloned().collect::<Vec<_>>(),
+    )));
+    ui.set_ss_row_3(ModelRc::new(VecModel::from(
+        ss_items.iter().skip(10).take(5).cloned().collect::<Vec<_>>(),
+    )));
+    let sel_name = SCREENSAVER_PRESETS
+        .iter()
+        .find(|s| s.id == active_ss_id)
+        .map(|s| if malay { s.name_ms } else { s.name_en })
+        .unwrap_or("Off / Disabled");
+    ui.set_ss_selected_id(SharedString::from(active_ss_id));
+    ui.set_ss_selected_name(SharedString::from(sel_name));
 }
 
 fn refresh_family_hub(ui: &MainWindow, lang: UiLang) {
@@ -943,6 +1010,24 @@ fn refresh_update_status(ui: &MainWindow) {
     ui.set_upd_current_version(SharedString::from(upd.current_version.as_str()));
     ui.set_upd_active_slot(SharedString::from(upd.active_slot.as_str()));
     ui.set_upd_standby_slot(SharedString::from(upd.standby_slot.as_str()));
+    ui.set_upd_slot_a_version(SharedString::from(if upd.slot_a_version.is_empty() {
+        "-"
+    } else {
+        upd.slot_a_version.as_str()
+    }));
+    ui.set_upd_slot_b_version(SharedString::from(if upd.slot_b_version.is_empty() {
+        "-"
+    } else {
+        upd.slot_b_version.as_str()
+    }));
+    let ch_norm = if upd.channel.eq_ignore_ascii_case("beta") {
+        "beta"
+    } else {
+        "stable"
+    };
+    ui.set_upd_channel(SharedString::from(ch_norm));
+    ui.set_upd_channel_idx(if ch_norm == "beta" { 1 } else { 0 });
+    ui.set_upd_pubkey_ok(upd.pubkey_configured);
     ui.set_upd_pending_summary(SharedString::from(upd.pending_summary()));
     if ui.get_upd_url_input().is_empty() && !upd.update_url.is_empty() {
         ui.set_upd_url_input(SharedString::from(upd.update_url.as_str()));
@@ -950,6 +1035,12 @@ fn refresh_update_status(ui: &MainWindow) {
     ui.set_upd_can_update(upd.can_update);
     ui.set_upd_can_rollback(upd.can_rollback);
     ui.set_upd_auto_check(upd.auto_check);
+    let hist = read_update_history();
+    if hist.is_empty() {
+        ui.set_upd_history_text(SharedString::from("No system update events recorded yet."));
+    } else {
+        ui.set_upd_history_text(SharedString::from(hist.join("\n").as_str()));
+    }
 }
 
 fn set_disp_modes_for_output(ui: &MainWindow, output: Option<&DisplayOutput>) {
@@ -1215,6 +1306,14 @@ fn refresh_settings(ui: &MainWindow, state: &mut SettingsUiState) {
     ui.set_pwr_screen_min(pwr.screen_min as f32);
     ui.set_pwr_lock_min(pwr.lock_min as f32);
     ui.set_pwr_suspend_bat_min(pwr.suspend_bat_min as f32);
+    ui.set_ss_delay_min(pwr.screensaver_min as f32);
+    ui.set_ss_show_clock(pwr.screensaver_clock);
+    sync_wallpaper_and_screensaver_cards(
+        ui,
+        &pers.wallpaper,
+        &pwr.screensaver_id,
+        ui_lang_from_badge(ui),
+    );
     ui.set_pwr_battery_label(SharedString::from(format!(
         "{} ({})",
         pwr.battery,
@@ -1445,7 +1544,7 @@ fn refresh_retro_cdemu_state(ui: &MainWindow) {
     } else if cd.cdemu_installed && cd.vhba_installed {
         "Ready / Idle (0 MB RAM) — Supports .bin/.cue, .mdf/.mds, .nrg, .ccd, .iso".to_string()
     } else {
-        "Native CDEmu (vhba.ko) ready on Unicore OS Linux".to_string()
+        "Native CDEmu (vhba.ko) ready on UniCore OS Linux".to_string()
     };
     ui.set_gh_cdemu_summary(SharedString::from(summary.as_str()));
 }
@@ -1960,6 +2059,10 @@ fn main() {
     ui.set_set_accent_idx(init_acc);
     ui.invoke_set_accent_color(init_acc);
     sync_theme_studio_cards(&ui, &pers_cfg.theme_preset, initial_lang);
+    let init_pwr = read_power_overview();
+    ui.set_ss_delay_min(init_pwr.screensaver_min as f32);
+    ui.set_ss_show_clock(init_pwr.screensaver_clock);
+    sync_wallpaper_and_screensaver_cards(&ui, &pers_cfg.wallpaper, &init_pwr.screensaver_id, initial_lang);
 
     let start_apps_cache: Rc<RefCell<Vec<DesktopAppItem>>> = Rc::new(RefCell::new(Vec::new()));
     let win_parts_cache: Rc<RefCell<Vec<WindowsPartition>>> = Rc::new(RefCell::new(Vec::new()));
@@ -2090,13 +2193,22 @@ fn main() {
                 ui.set_fam_subtab(*sub);
                 refresh_family_hub(&ui, lang);
             }
-            LaunchMode::ThemeStudio => {
+            LaunchMode::ThemeStudio(sub) => {
                 let lang = *current_lang.borrow();
                 ui.set_themes_dialog_only(true);
+                ui.set_studio_subtab(*sub);
                 let cur = load_personalize_config(&persistent_display_config_dir());
+                let pwr = read_power_overview();
                 ui.invoke_set_theme(cur.theme == "light");
                 ui.invoke_set_theme_preset(theme_preset_to_index(&cur.theme_preset));
                 sync_theme_studio_cards(&ui, &cur.theme_preset, lang);
+                ui.set_ss_delay_min(pwr.screensaver_min as f32);
+                ui.set_ss_show_clock(pwr.screensaver_clock);
+                sync_wallpaper_and_screensaver_cards(&ui, &cur.wallpaper, &pwr.screensaver_id, lang);
+            }
+            LaunchMode::UpdateCenter => {
+                ui.set_update_dialog_only(true);
+                refresh_update_status(&ui);
             }
             LaunchMode::ControlPanel => {
                 ui.set_control_panel_only(true);
@@ -3712,6 +3824,17 @@ fn main() {
                         ui.set_upd_busy(false);
                         match res {
                             Ok(info) => {
+                                ui.set_upd_update_available(info.update_available);
+                                ui.set_upd_latest_version(SharedString::from(info.latest_version.as_str()));
+                                ui.set_upd_sig_status(SharedString::from(info.signature_status.as_str()));
+                                if !info.notes.is_empty() {
+                                    ui.set_upd_release_notes(SharedString::from(info.notes.as_str()));
+                                } else {
+                                    ui.set_upd_release_notes(SharedString::from(format!(
+                                        "Channel: {} • Verification: {}",
+                                        info.channel, info.signature_status
+                                    )));
+                                }
                                 let msg = if info.update_available {
                                     format!(
                                         "Update available: {} -> {} (channel: {}, sig: {})",
@@ -3745,18 +3868,24 @@ fn main() {
     let spawn_update_op = |ui: &MainWindow,
                            progress_msg: &str,
                            needs_reboot_on_ok: bool,
-                           op: Box<dyn FnOnce() -> Result<String, String> + Send>| {
+                           op: Box<dyn FnOnce(slint::Weak<MainWindow>) -> Result<String, String> + Send>| {
         ui.set_upd_busy(true);
+        ui.set_upd_progress_pct(5);
+        ui.set_upd_progress_stage(SharedString::from("starting"));
+        ui.set_upd_progress_detail(SharedString::from(progress_msg));
         ui.set_upd_status(SharedString::from(progress_msg));
         set_status(ui, progress_msg, false);
         let thread_ui = ui.as_weak();
         std::thread::spawn(move || {
-            let res = op();
+            let res = op(thread_ui.clone());
             let _ = slint::invoke_from_event_loop(move || {
                 if let Some(ui) = thread_ui.upgrade() {
                     ui.set_upd_busy(false);
                     match res {
                         Ok(msg) => {
+                            ui.set_upd_progress_pct(100);
+                            ui.set_upd_progress_stage(SharedString::from("complete"));
+                            ui.set_upd_progress_detail(SharedString::from(msg.as_str()));
                             if needs_reboot_on_ok {
                                 ui.set_upd_needs_reboot(true);
                             }
@@ -3765,6 +3894,7 @@ fn main() {
                             set_status(&ui, msg, false);
                         }
                         Err(err) => {
+                            ui.set_upd_progress_pct(0);
                             ui.set_upd_status(SharedString::from(err.as_str()));
                             set_status(&ui, err, true);
                         }
@@ -3783,7 +3913,20 @@ fn main() {
                 &ui,
                 "Downloading, verifying SHA-256, and flashing standby A/B slot...",
                 true,
-                Box::new(move || apply_remote_update(&url_str)),
+                Box::new(move |prog_ui| {
+                    apply_remote_update_with_progress(&url_str, |pct, stage, detail| {
+                        let st = stage.to_string();
+                        let dt = detail.to_string();
+                        let w = prog_ui.clone();
+                        let _ = slint::invoke_from_event_loop(move || {
+                            if let Some(u) = w.upgrade() {
+                                u.set_upd_progress_pct(pct);
+                                u.set_upd_progress_stage(SharedString::from(st.as_str()));
+                                u.set_upd_progress_detail(SharedString::from(dt.as_str()));
+                            }
+                        });
+                    })
+                }),
             );
         });
     }
@@ -3797,7 +3940,20 @@ fn main() {
                 &ui,
                 "Verifying and flashing local update into standby A/B slot...",
                 true,
-                Box::new(move || apply_local_update(&path_str, allow_unsigned)),
+                Box::new(move |prog_ui| {
+                    apply_local_update_with_progress(&path_str, allow_unsigned, |pct, stage, detail| {
+                        let st = stage.to_string();
+                        let dt = detail.to_string();
+                        let w = prog_ui.clone();
+                        let _ = slint::invoke_from_event_loop(move || {
+                            if let Some(u) = w.upgrade() {
+                                u.set_upd_progress_pct(pct);
+                                u.set_upd_progress_stage(SharedString::from(st.as_str()));
+                                u.set_upd_progress_detail(SharedString::from(dt.as_str()));
+                            }
+                        });
+                    })
+                }),
             );
         });
     }
@@ -3810,8 +3966,28 @@ fn main() {
                 &ui,
                 "Switching GRUB active boot target to standby A/B slot...",
                 true,
-                Box::new(rollback_update),
+                Box::new(move |_| rollback_update()),
             );
+        });
+    }
+
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_set_update_channel(move |idx| {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            let ch = if idx == 1 { "beta" } else { "stable" };
+            match set_update_channel(ch) {
+                Ok(_) => {
+                    ui.set_upd_channel(SharedString::from(ch));
+                    let msg = format!("Update channel set to {ch}");
+                    ui.set_upd_status(SharedString::from(msg.as_str()));
+                    set_status(&ui, msg, false);
+                }
+                Err(err) => {
+                    ui.set_upd_status(SharedString::from(err.as_str()));
+                    set_status(&ui, err, true);
+                }
+            }
         });
     }
 
@@ -4163,6 +4339,9 @@ fn main() {
                 }
                 "cdemu-img" => {
                     ui.set_gh_cdemu_image_input(SharedString::from(entry.path.as_str()))
+                }
+                "update-iso" => {
+                    ui.set_upd_local_path(SharedString::from(entry.path.as_str()))
                 }
                 _ => {}
             }
@@ -6062,6 +6241,8 @@ fn main() {
                     ui.set_set_wallpaper_idx(wp_idx);
                     ui.set_set_wallpaper_custom(SharedString::from(saved.wallpaper.as_str()));
                     sync_theme_studio_cards(&ui, &saved.theme_preset, lang);
+                    let cur_ss = ui.get_ss_selected_id().to_string();
+                    sync_wallpaper_and_screensaver_cards(&ui, &saved.wallpaper, &cur_ss, lang);
                     let display_name = find_theme_preset(&saved.theme_preset)
                         .map(|p| if lang == UiLang::Ms { p.name_ms } else { p.name_en })
                         .unwrap_or(saved.theme_preset.as_str());
@@ -6082,6 +6263,104 @@ fn main() {
                 }
                 Err(err) => {
                     ui.set_theme_studio_status(SharedString::from(err.as_str()));
+                    set_status(&ui, err, true);
+                }
+            }
+        });
+    }
+
+    {
+        let ui_weak = ui.as_weak();
+        let lang_rc = Rc::clone(&current_lang);
+        ui.on_apply_wallpaper_preset(move |wp_id| {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            let Some((idx, info)) = WALLPAPER_PRESET_INFOS
+                .iter()
+                .enumerate()
+                .find(|(_, w)| w.id == wp_id.as_str())
+            else {
+                return;
+            };
+            let cfg_dir = persistent_display_config_dir();
+            let mut cur = load_personalize_config(&cfg_dir);
+            cur.wallpaper = info.path.to_string();
+            match save_and_apply_personalize(&cfg_dir, &cur) {
+                Ok(saved) => {
+                    let lang = *lang_rc.borrow();
+                    ui.set_set_wallpaper_idx(idx as i32);
+                    ui.set_set_wallpaper_custom(SharedString::from(saved.wallpaper.as_str()));
+                    let cur_ss = ui.get_ss_selected_id().to_string();
+                    sync_wallpaper_and_screensaver_cards(&ui, &saved.wallpaper, &cur_ss, lang);
+                    let wname = if lang == UiLang::Ms { info.name_ms } else { info.name_en };
+                    let msg = if lang == UiLang::Ms {
+                        format!("Kertas dinding '{}' diaktifkan!", wname)
+                    } else {
+                        format!("Applied '{}' HD wallpaper!", wname)
+                    };
+                    ui.set_theme_studio_status(SharedString::from(msg.as_str()));
+                    ui.set_set_personalize_status(SharedString::from(msg.as_str()));
+                    set_status(&ui, msg, false);
+                }
+                Err(err) => {
+                    ui.set_theme_studio_status(SharedString::from(err.as_str()));
+                    set_status(&ui, err, true);
+                }
+            }
+        });
+    }
+
+    {
+        let ui_weak = ui.as_weak();
+        let lang_rc = Rc::clone(&current_lang);
+        ui.on_select_screensaver(move |ss_id| {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            let wp = ui.get_active_wallpaper_path().to_string();
+            sync_wallpaper_and_screensaver_cards(&ui, &wp, ss_id.as_str(), *lang_rc.borrow());
+        });
+    }
+
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_preview_screensaver(move |ss_id, clock| {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            match launch_screensaver_preview(ss_id.as_str(), clock) {
+                Ok(_) => {
+                    let msg = format!("Previewing '{}' screensaver (move mouse or press key to exit)", ss_id);
+                    ui.set_ss_status(SharedString::from(msg.as_str()));
+                    set_status(&ui, msg, false);
+                }
+                Err(err) => {
+                    ui.set_ss_status(SharedString::from(err.as_str()));
+                    set_status(&ui, err, true);
+                }
+            }
+        });
+    }
+
+    {
+        let ui_weak = ui.as_weak();
+        let lang_rc = Rc::clone(&current_lang);
+        ui.on_apply_screensaver(move |ss_id, delay_min, clock| {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            match set_screensaver_config(ss_id.as_str(), delay_min, clock) {
+                Ok(_) => {
+                    let wp = ui.get_active_wallpaper_path().to_string();
+                    sync_wallpaper_and_screensaver_cards(&ui, &wp, ss_id.as_str(), *lang_rc.borrow());
+                    let msg = if delay_min == 0 {
+                        "Screensaver disabled (0 min idle)".to_string()
+                    } else {
+                        format!(
+                            "Screensaver '{}' enabled ({} min idle{})",
+                            ss_id,
+                            delay_min,
+                            if clock { ", clock on" } else { "" }
+                        )
+                    };
+                    ui.set_ss_status(SharedString::from(msg.as_str()));
+                    set_status(&ui, msg, false);
+                }
+                Err(err) => {
+                    ui.set_ss_status(SharedString::from(err.as_str()));
                     set_status(&ui, err, true);
                 }
             }
@@ -6124,8 +6403,36 @@ fn main() {
                 }
                 "themes" => {
                     ui.set_themes_dialog_only(true);
+                    ui.set_studio_subtab(0);
                     let cur = load_personalize_config(&persistent_display_config_dir());
-                    sync_theme_studio_cards(&ui, &cur.theme_preset, *lang_rc.borrow());
+                    let lang = *lang_rc.borrow();
+                    sync_theme_studio_cards(&ui, &cur.theme_preset, lang);
+                    let pwr = read_power_overview();
+                    sync_wallpaper_and_screensaver_cards(&ui, &cur.wallpaper, &pwr.screensaver_id, lang);
+                }
+                "wallpapers" => {
+                    ui.set_themes_dialog_only(true);
+                    ui.set_studio_subtab(1);
+                    let cur = load_personalize_config(&persistent_display_config_dir());
+                    let lang = *lang_rc.borrow();
+                    sync_theme_studio_cards(&ui, &cur.theme_preset, lang);
+                    let pwr = read_power_overview();
+                    sync_wallpaper_and_screensaver_cards(&ui, &cur.wallpaper, &pwr.screensaver_id, lang);
+                }
+                "screensavers" => {
+                    ui.set_themes_dialog_only(true);
+                    ui.set_studio_subtab(2);
+                    let cur = load_personalize_config(&persistent_display_config_dir());
+                    let lang = *lang_rc.borrow();
+                    sync_theme_studio_cards(&ui, &cur.theme_preset, lang);
+                    let pwr = read_power_overview();
+                    ui.set_ss_delay_min(pwr.screensaver_min as f32);
+                    ui.set_ss_show_clock(pwr.screensaver_clock);
+                    sync_wallpaper_and_screensaver_cards(&ui, &cur.wallpaper, &pwr.screensaver_id, lang);
+                }
+                "update" => {
+                    ui.set_update_dialog_only(true);
+                    refresh_update_status(&ui);
                 }
                 "drivers" => {
                     ui.set_ecosystem_dialog_only(true);

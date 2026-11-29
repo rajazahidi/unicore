@@ -1,31 +1,47 @@
 # Changelog
 
-All notable changes to **Unicore OS** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
+All notable changes to **UniCore OS** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [4.1.0] — Unicore OS: Solar Eclipse Corona Edition
+## [4.2.0] — UniCore OS: Sovereign Craft Edition — Strict `UniCore` Branding, 15 HD Wallpapers, 15 Animated Screensavers & System Update Center
+
+*Developed by Raja Zahidi bin Raja Abdullah (`rajazahidi@aol.com`)*
+
+### Added & Upgraded
+- **Strict `UniCore` Branding Restored System-Wide:**
+  - Standardized all user-facing text, desktop icons (`UniCore-Icons` / `UniCore-Icons-Light`), Start Menu, Control Panel, window titles, `.desktop` shortcuts, GRUB entries, offline guides, and both `unicore-bootsplash` / `generate-splash.py` to exact camel-case **`UniCore OS`**.
+- **15 Procedural HD Wallpapers (`os-builder/generate-theme-assets.py`):**
+  - Expanded desktop backgrounds to 15 bespoke `1280x800` procedural HD artworks (*Solar Eclipse Corona, Daylight Silk, Aurora Violet, Nordic Frost, Dracula Neon, Emerald Forest, Amber Sunset, Sakura Blossom, Cyberpunk Synth, Retro Heritage 98, Imperial Gold Dunes, Bioluminescent Ocean, Crimson Volcano Nebula, Crystal Prism Cathedral,* and *Alpine Milky Way*) selectable via a 3×5 visual gallery and Display Settings.
+- **Native 15-Mode Animated Screensaver Engine (`core/screensaver/unicore-screensaver.c` → `/usr/libexec/unicore-screensaver`):**
+  - Lightweight C11 + Cairo + `gtk-layer-shell` Wayland screensaver with 15 real-time animations, live preview (`--preview`), optional drifting clock (`--clock`), configurable idle timeout (`unicore-power`), `0 MB` idle footprint, instant exit on any key/mouse/touch input, and password-gated lock compatibility.
+- **Dedicated UniCore OS System Update Center (`--update`, `unicore-update`, `unicore-bootsplash --mode update`):**
+  - Full-featured OS Update Center displaying side-by-side Dual-Slot A/B health cards (`UNICORE_SYS_A` / `UNICORE_SYS_B`), live 5-stage progress streaming (`UNICORE_PROGRESS`), release notes, `Stable`/`Beta` channel selection, offline `.iso` / manifest browser, persistent audit history (`/data/unicore/update-history.log`), instant A/B rollback, and `--mode update` boot splash progress indicator.
+
+---
+
+## [4.1.0] — UniCore OS: Solar Eclipse Corona Edition
 
 *Developed by Raja Zahidi bin Raja Abdullah (`rajazahidi@aol.com`)*
 
 ### Added & Redesigned
 - **Solar Eclipse Corona 30 FPS Framebuffer Boot Splash (`core/bootsplash/unicore-bootsplash.c` & `os-builder/generate-splash.py`):**
-  - Replaced earlier boot splash with the sovereign **#4 Solar Eclipse Corona** identity: obsidian eclipse disc sliding smoothly into totality over a breathing 24k golden corona ring, orbiting comet progress arc, etched champagne-gold **`U`** crest, blazing 1-o'clock 4-point diamond ring star flare, `"UNICORE OS"` / `"BY RAJA ZAHIDI"` wordmarks, and molten amber-to-gold kinetic aurora bar (`0 MB` idle after handoff).
+  - Replaced earlier boot splash with the sovereign **#4 Solar Eclipse Corona** identity: obsidian eclipse disc sliding smoothly into totality over a breathing 24k golden corona ring, orbiting comet progress arc, etched champagne-gold **`U`** crest, blazing 1-o'clock 4-point diamond ring star flare, `"UniCore OS"` / `"BY RAJA ZAHIDI"` wordmarks, and molten amber-to-gold kinetic aurora bar (`0 MB` idle after handoff).
 - **Cohesive Solar Eclipse Corona Vector Icons, Taskbar & Lockscreen:**
-  - Redesigned `unicore-os.svg` across `Unicore-Icons`, `Unicore-Icons-Light`, and `hicolor`, plus updated Computer Explorer (`computer.svg`) with a Solar Eclipse screen crest.
-  - Updated the centered taskbar Start button (`\uf185` golden corona), Obsidian-Gold Center sidebar & About hero card (`v4.1.0`), and `unicore-lock` obsidian/24k gold lockscreen palette.
+  - Redesigned `unicore-os.svg` across `UniCore-Icons`, `UniCore-Icons-Light`, and `hicolor`, plus updated Computer Explorer (`computer.svg`) with a Solar Eclipse screen crest.
+  - Updated the centered taskbar Start button (`\uf185` golden corona), Obsidian-Gold Center sidebar & About hero card, and `unicore-lock` obsidian/24k gold lockscreen palette.
 
 ---
 
-## [4.0.0] — Unicore OS: Sovereign Imperial Golden-Emerald Leaf Edition, Custom Icons, Zero Redundant Emulators & Idle Hang Fix
+## [4.0.0] — UniCore OS: Sovereign Imperial Golden-Emerald Leaf Edition, Custom Icons, Zero Redundant Emulators & Idle Hang Fix
 
 *Developed by Raja Zahidi bin Raja Abdullah (`rajazahidi@aol.com`)*
 
 ### Added
 - **Sovereign Imperial Golden-Emerald Leaf Identity & 30 FPS Boot Splash (`core/bootsplash/unicore-bootsplash.c`):**
-  - Redesigned 30 FPS antialiased SDF framebuffer splash with split emerald-jade leaf blade, 24k gold midrib & chevron veins, tapered gold stem, top diamond crown spark, emerald-to-gold kinetic aurora progress bar, and `"UNICORE OS"` + `"BY RAJA ZAHIDI"` wordmarks (`#05080b` obsidian canvas).
-- **Bespoke Luxury OS Icon Theme (`Unicore-Icons` & `Unicore-Icons-Light` — 21 Custom Vectors):**
-  - Handcrafted `128x128` vector icon suite covering *Computer Explorer (`computer.svg`), Recycle Bin Empty/Full (`user-trash.svg` / `user-trash-full.svg`), Hard Disk, Folder, Documents, Downloads, Pictures, Music, Videos, Home, Desktop, Control Panel, Terminal, Web Browser, App Store, Game Hub, AegisTunnel VPN, ResonanceFX Equalizer, Disk Installer,* and the *Unicore Imperial Leaf Crest (`unicore-os.svg`)*.
+  - Redesigned 30 FPS antialiased SDF framebuffer splash with split emerald-jade leaf blade, 24k gold midrib & chevron veins, tapered gold stem, top diamond crown spark, emerald-to-gold kinetic aurora progress bar, and `"UniCore OS"` + `"BY RAJA ZAHIDI"` wordmarks (`#05080b` obsidian canvas).
+- **Bespoke Luxury OS Icon Theme (`UniCore-Icons` & `UniCore-Icons-Light` — 21 Custom Vectors):**
+  - Handcrafted `128x128` vector icon suite covering *Computer Explorer (`computer.svg`), Recycle Bin Empty/Full (`user-trash.svg` / `user-trash-full.svg`), Hard Disk, Folder, Documents, Downloads, Pictures, Music, Videos, Home, Desktop, Control Panel, Terminal, Web Browser, App Store, Game Hub, AegisTunnel VPN, ResonanceFX Equalizer, Disk Installer,* and the *UniCore Leaf Crest (`unicore-os.svg`)*.
 - **Renamed Native Wayland Desktop Icons Service (`core/desktop-icons/unicore-desktop-icons.c` → `/usr/libexec/unicore-desktop-icons`):**
   - Clean emerald-gold selection highlights, single-instance PID lock, automatic cleanup of legacy `fragaria-*.desktop` desktop files, and curated everyday shortcuts.
 

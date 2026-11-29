@@ -1945,12 +1945,12 @@ fn v130_ten_desktop_theme_environments_work() {
     // 1. CLI --themes / --theme-studio opens dedicated 10-Theme Desktop Studio
     for flag in ["--themes", "--theme-studio"] {
         let parsed = parse_args(&[flag.to_string()]).unwrap().unwrap();
-        assert_eq!(parsed.mode, LaunchMode::ThemeStudio);
+        assert_eq!(parsed.mode, LaunchMode::ThemeStudio(0));
     }
 
-    // 2. Exactly 10 curated theme presets & 10 matching wallpapers
+    // 2. Exactly 10 curated theme presets & 15 HD wallpapers
     assert_eq!(THEME_PRESETS.len(), 10);
-    assert_eq!(WALLPAPER_PRESETS.len(), 10);
+    assert_eq!(WALLPAPER_PRESETS.len(), 15);
     for (idx, preset) in THEME_PRESETS.iter().enumerate() {
         assert_eq!(validate_theme_preset(preset.id).unwrap(), preset.id);
         assert_eq!(theme_preset_to_index(preset.id), idx as i32);
@@ -2165,8 +2165,8 @@ USB\tLogitech Receiver\tusbcore\tUSB\tConnected\n";
     assert_ne!(en.title_devmgr, ms.title_devmgr);
     assert_ne!(en.title_storage, ms.title_storage);
     assert_ne!(en.title_region, ms.title_region);
-    assert!(en.title_guide.contains("4.1.0"));
-    assert!(ms.title_guide.contains("4.1.0"));
+    assert!(en.title_guide.contains("4.2.0"));
+    assert!(ms.title_guide.contains("4.2.0"));
 }
 
 #[test]
@@ -2349,12 +2349,12 @@ fn v400_unicore_imperial_leaf_icons_idle_safety_and_brand_safety_work() {
     use unicore_center::settings::{DESKTOP_LAYOUTS, THEME_PRESETS};
     use uniload::catalog::parse_catalog_json;
 
-    // 1. CLI --about launches System / About Unicore OS tab (tab index 2)
+    // 1. CLI --about launches System / About UniCore OS tab (tab index 2)
     let about_opts = parse_args(&["--about".to_string()]).unwrap().unwrap();
     assert_eq!(about_opts.mode, LaunchMode::FullCenter);
     assert_eq!(about_opts.initial_tab, 2);
 
-    // 2. Unicore OS v4.1.0 branding & zero third-party brand mentions in EN/BM UI labels
+    // 2. UniCore OS v4.2.0 branding & zero third-party brand mentions in EN/BM UI labels
     let forbidden_brands = [
         "windows 11",
         "zorin",
@@ -2366,10 +2366,10 @@ fn v400_unicore_imperial_leaf_icons_idle_safety_and_brand_safety_work() {
     ];
     for lang in [UiLang::En, UiLang::Ms] {
         let lbl = UiLabels::for_lang(lang);
-        assert!(lbl.title_center.contains("Unicore"), "title_center={}", lbl.title_center);
-        assert!(lbl.title_start_menu.contains("Unicore"), "title_start_menu={}", lbl.title_start_menu);
-        assert!(lbl.title_quick.contains("Unicore"), "title_quick={}", lbl.title_quick);
-        assert!(lbl.title_guide.contains("Unicore") && lbl.title_guide.contains("4.1.0"));
+        assert!(lbl.title_center.contains("UniCore"), "title_center={}", lbl.title_center);
+        assert!(lbl.title_start_menu.contains("UniCore"), "title_start_menu={}", lbl.title_start_menu);
+        assert!(lbl.title_quick.contains("UniCore"), "title_quick={}", lbl.title_quick);
+        assert!(lbl.title_guide.contains("UniCore") && lbl.title_guide.contains("4.2.0"));
         for field in [
             &lbl.title_center,
             &lbl.title_start_menu,
@@ -2386,9 +2386,9 @@ fn v400_unicore_imperial_leaf_icons_idle_safety_and_brand_safety_work() {
         }
     }
 
-    // 3. Theme presets & layout descriptions use original Unicore identity (zero third-party OS names)
-    assert_eq!(THEME_PRESETS[0].name_en, "Unicore Midnight");
-    assert_eq!(THEME_PRESETS[1].name_en, "Unicore Daylight");
+    // 3. Theme presets & layout descriptions use original UniCore identity (zero third-party OS names)
+    assert_eq!(THEME_PRESETS[0].name_en, "UniCore Midnight");
+    assert_eq!(THEME_PRESETS[1].name_en, "UniCore Daylight");
     for p in THEME_PRESETS {
         let joined = format!("{} {} {} {}", p.name_en, p.name_ms, p.subtitle_en, p.subtitle_ms).to_ascii_lowercase();
         for bad in ["windows 11", "windows 10", "zorin", "macos", "apple", "fragaria"] {
@@ -2409,7 +2409,7 @@ fn v400_unicore_imperial_leaf_icons_idle_safety_and_brand_safety_work() {
             .map(|c| format!("{} {} {}", c.title, c.body, c.tip))
             .collect::<Vec<_>>()
             .join("\n");
-        assert!(all_text.contains("Unicore OS"));
+        assert!(all_text.contains("UniCore OS"));
         assert!(!all_text.to_ascii_lowercase().contains("fragaria"));
         assert!(all_text.contains("Raja Zahidi bin Raja Abdullah"));
         assert!(all_text.contains("rajazahidi@aol.com"));
@@ -2423,17 +2423,17 @@ fn v400_unicore_imperial_leaf_icons_idle_safety_and_brand_safety_work() {
         include_str!("../../../docs/USER_MANUAL_MS.md"),
     ] {
         let low_m = manual.to_ascii_lowercase();
-        assert!(manual.contains("Unicore OS"));
-        assert!(manual.contains("4.1.0"));
+        assert!(manual.contains("UniCore OS"));
+        assert!(manual.contains("4.2.0"));
         assert!(!low_m.contains("fragaria"));
         for bad in ["windows 11", "zorin", "play store", "microsoft store", "macos", "airdrop"] {
             assert!(!low_m.contains(bad), "Forbidden brand '{bad}' found in user manual");
         }
     }
     let os_rel = include_str!("../../../os-builder/overlay/etc/os-release");
-    assert!(os_rel.contains("NAME=\"Unicore OS\""));
+    assert!(os_rel.contains("NAME=\"UniCore OS\""));
     assert!(os_rel.contains("ID=unicore"));
-    assert!(os_rel.contains("VERSION_ID=\"4.1.0\""));
+    assert!(os_rel.contains("VERSION_ID=\"4.2.0\""));
     assert!(os_rel.contains("Raja Zahidi bin Raja Abdullah"));
     assert!(os_rel.contains("rajazahidi@aol.com"));
 
@@ -2451,25 +2451,25 @@ fn v400_unicore_imperial_leaf_icons_idle_safety_and_brand_safety_work() {
         vec!["google-chrome", "libreoffice-native", "vlc", "gimp", "steam", "obs-studio"]
     );
 
-    // 6. Bespoke luxury Unicore-Icons & Unicore-Icons-Light theme + SVG assets
-    assert!(include_str!("../../../os-builder/overlay/usr/share/icons/Unicore-Icons/index.theme").contains("Name=Unicore-Icons"));
-    assert!(include_str!("../../../os-builder/overlay/usr/share/icons/Unicore-Icons-Light/index.theme").contains("Name=Unicore-Icons-Light"));
+    // 6. Bespoke luxury UniCore-Icons & UniCore-Icons-Light theme + SVG assets
+    assert!(include_str!("../../../os-builder/overlay/usr/share/icons/UniCore-Icons/index.theme").contains("Name=UniCore-Icons"));
+    assert!(include_str!("../../../os-builder/overlay/usr/share/icons/UniCore-Icons-Light/index.theme").contains("Name=UniCore-Icons-Light"));
     for svg in [
-        include_str!("../../../os-builder/overlay/usr/share/icons/Unicore-Icons/scalable/apps/unicore-os.svg"),
-        include_str!("../../../os-builder/overlay/usr/share/icons/Unicore-Icons/scalable/devices/computer.svg"),
-        include_str!("../../../os-builder/overlay/usr/share/icons/Unicore-Icons/scalable/places/user-trash.svg"),
-        include_str!("../../../os-builder/overlay/usr/share/icons/Unicore-Icons/scalable/places/user-trash-full.svg"),
-        include_str!("../../../os-builder/overlay/usr/share/icons/Unicore-Icons/scalable/places/folder.svg"),
-        include_str!("../../../os-builder/overlay/usr/share/icons/Unicore-Icons/scalable/places/folder-documents.svg"),
-        include_str!("../../../os-builder/overlay/usr/share/icons/Unicore-Icons/scalable/apps/preferences-system.svg"),
-        include_str!("../../../os-builder/overlay/usr/share/icons/Unicore-Icons/scalable/apps/utilities-terminal.svg"),
+        include_str!("../../../os-builder/overlay/usr/share/icons/UniCore-Icons/scalable/apps/unicore-os.svg"),
+        include_str!("../../../os-builder/overlay/usr/share/icons/UniCore-Icons/scalable/devices/computer.svg"),
+        include_str!("../../../os-builder/overlay/usr/share/icons/UniCore-Icons/scalable/places/user-trash.svg"),
+        include_str!("../../../os-builder/overlay/usr/share/icons/UniCore-Icons/scalable/places/user-trash-full.svg"),
+        include_str!("../../../os-builder/overlay/usr/share/icons/UniCore-Icons/scalable/places/folder.svg"),
+        include_str!("../../../os-builder/overlay/usr/share/icons/UniCore-Icons/scalable/places/folder-documents.svg"),
+        include_str!("../../../os-builder/overlay/usr/share/icons/UniCore-Icons/scalable/apps/preferences-system.svg"),
+        include_str!("../../../os-builder/overlay/usr/share/icons/UniCore-Icons/scalable/apps/utilities-terminal.svg"),
         include_str!("../../../os-builder/overlay/usr/share/icons/hicolor/scalable/apps/unicore-os.svg"),
     ] {
         assert!(svg.contains("<svg") && svg.contains("linearGradient"));
     }
-    let os_svg = include_str!("../../../os-builder/overlay/usr/share/icons/Unicore-Icons/scalable/apps/unicore-os.svg");
+    let os_svg = include_str!("../../../os-builder/overlay/usr/share/icons/UniCore-Icons/scalable/apps/unicore-os.svg");
     assert!(os_svg.contains("ecGold") && os_svg.contains("circle"));
-    let pc_svg = include_str!("../../../os-builder/overlay/usr/share/icons/Unicore-Icons/scalable/devices/computer.svg");
+    let pc_svg = include_str!("../../../os-builder/overlay/usr/share/icons/UniCore-Icons/scalable/devices/computer.svg");
     assert!(pc_svg.contains("Solar Eclipse Corona"));
 
     // 7. Screen Idle / Screensaver Hang Prevention (wlopm + password-gated lock without blur freeze)
@@ -2482,4 +2482,98 @@ fn v400_unicore_imperial_leaf_icons_idle_safety_and_brand_safety_work() {
     assert!(lock_sh.contains("user-has-password"));
     assert!(lock_sh.contains("wlopm --on"));
     assert!(!lock_sh.contains("--screenshots") && !lock_sh.contains("--effect-blur"));
+}
+
+#[test]
+fn v420_unicore_casing_15_wallpapers_15_screensavers_and_update_center_work() {
+    use std::collections::HashSet;
+    use unicore_center::cli::{parse_args, LaunchMode};
+    use unicore_center::guide::bilingual_guide_chapters;
+    use unicore_center::i18n::{UiLabels, UiLang};
+    use unicore_center::settings::{
+        validate_screensaver_id, SCREENSAVER_PRESETS, WALLPAPER_PRESETS, WALLPAPER_PRESET_INFOS,
+    };
+    use unicore_center::updater::parse_update_progress_line;
+    use unicore_center::users_power::parse_power_status;
+
+    // 1. CLI flags for Studio sub-tabs & dedicated OS Update Center
+    assert_eq!(parse_args(&["--themes".to_string()]).unwrap().unwrap().mode, LaunchMode::ThemeStudio(0));
+    assert_eq!(parse_args(&["--theme-studio".to_string()]).unwrap().unwrap().mode, LaunchMode::ThemeStudio(0));
+    assert_eq!(parse_args(&["--wallpapers".to_string()]).unwrap().unwrap().mode, LaunchMode::ThemeStudio(1));
+    assert_eq!(parse_args(&["--screensavers".to_string()]).unwrap().unwrap().mode, LaunchMode::ThemeStudio(2));
+    assert_eq!(parse_args(&["--update".to_string()]).unwrap().unwrap().mode, LaunchMode::UpdateCenter);
+    assert_eq!(parse_args(&["--updates".to_string()]).unwrap().unwrap().mode, LaunchMode::UpdateCenter);
+
+    // 2. Strictly 15 unique wallpapers in both WALLPAPER_PRESETS & WALLPAPER_PRESET_INFOS
+    assert_eq!(WALLPAPER_PRESETS.len(), 15);
+    assert_eq!(WALLPAPER_PRESET_INFOS.len(), 15);
+    let mut wp_ids = HashSet::new();
+    let mut wp_paths = HashSet::new();
+    for wp in WALLPAPER_PRESET_INFOS {
+        assert!(!wp.id.is_empty() && !wp.name_en.is_empty() && !wp.name_ms.is_empty());
+        assert!(wp.path.starts_with("/usr/share/unicore/wallpaper") && wp.path.ends_with(".png"));
+        assert!(wp_ids.insert(wp.id), "Duplicate wallpaper id: {}", wp.id);
+        assert!(wp_paths.insert(wp.path), "Duplicate wallpaper path: {}", wp.path);
+    }
+
+    // 3. Strictly 15 unique screensavers + validator
+    assert_eq!(SCREENSAVER_PRESETS.len(), 15);
+    let mut ss_ids = HashSet::new();
+    for ss in SCREENSAVER_PRESETS {
+        assert!(!ss.id.is_empty() && !ss.name_en.is_empty() && !ss.name_ms.is_empty());
+        assert!(ss_ids.insert(ss.id), "Duplicate screensaver id: {}", ss.id);
+        assert_eq!(validate_screensaver_id(ss.id).unwrap(), ss.id);
+    }
+    assert_eq!(validate_screensaver_id("off").unwrap(), "off");
+    assert!(validate_screensaver_id("not-a-screensaver").is_err());
+
+    // 4. Power status screensaver fields & non-blocking swayidle spawn
+    let pwr = parse_power_status(
+        "profile=balanced\nscreen_min=10\nlock_min=0\nsuspend_bat_min=30\nbattery=82%\non_ac=1\nswayidle_running=1\nscreensaver_id=aurora-curtains\nscreensaver_min=3\nscreensaver_clock=0\n",
+    );
+    assert_eq!(pwr.screensaver_id, "aurora-curtains");
+    assert_eq!(pwr.screensaver_min, 3);
+    assert!(!pwr.screensaver_clock);
+    let pwr_sh = include_str!("../../../os-builder/overlay/usr/libexec/unicore-power");
+    assert!(pwr_sh.contains("/usr/libexec/unicore-screensaver"));
+    assert!(pwr_sh.contains(">/dev/null 2>&1 &"));
+
+    // 5. Streaming OTA / Local ISO progress parser
+    assert_eq!(
+        parse_update_progress_line("UNICORE_PROGRESS:55:download_rootfs:Downloading image"),
+        Some((55, "download_rootfs".to_string(), "Downloading image".to_string()))
+    );
+    assert_eq!(parse_update_progress_line("{\"updated\":true}"), None);
+
+    // 6. Bilingual Update Center labels & ZERO 'Unicore' lowercase-c spelling across titles/guides/manuals/os-release
+    for lang in [UiLang::En, UiLang::Ms] {
+        let lbl = UiLabels::for_lang(lang);
+        assert!(!lbl.title_update_center.is_empty());
+        assert!(!lbl.hdr_update_center.is_empty());
+        assert!(!lbl.sub_update_center.is_empty());
+        for text in [
+            lbl.title_center,
+            lbl.title_start_menu,
+            lbl.title_quick,
+            lbl.title_guide,
+            lbl.title_update_center,
+        ] {
+            assert!(!text.contains("Unicore"), "Found lowercase 'c' typo in '{text}'");
+        }
+        for ch in bilingual_guide_chapters(lang) {
+            assert!(!ch.title.contains("Unicore") && !ch.body.contains("Unicore"));
+        }
+    }
+    let os_rel = include_str!("../../../os-builder/overlay/etc/os-release");
+    assert!(!os_rel.contains("Unicore"));
+    assert!(!include_str!("../../../docs/USER_MANUAL_EN.md").contains("Unicore"));
+    assert!(!include_str!("../../../docs/USER_MANUAL_MS.md").contains("Unicore"));
+
+    // 7. Native C components: bootsplash update mode + all 15 screensaver IDs in C engine
+    let bs_c = include_str!("../../bootsplash/unicore-bootsplash.c");
+    assert!(bs_c.contains("\"UniCore OS\"") && bs_c.contains("--mode"));
+    let ss_c = include_str!("../../screensaver/unicore-screensaver.c");
+    for ss in SCREENSAVER_PRESETS {
+        assert!(ss_c.contains(ss.id), "Missing screensaver ID '{}' in C engine", ss.id);
+    }
 }

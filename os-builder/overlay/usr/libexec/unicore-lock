@@ -1,5 +1,5 @@
 #!/bin/sh
-# Unicore OS — GPU-Safe Wayland Screen Lock (v4.0.0)
+# UniCore OS — GPU-Safe Wayland Screen Lock (v4.2.0)
 # Gates lock activation strictly on accounts with an actual password, wakes outputs
 # cleanly via wlopm, and launches swaylock with a Sovereign Imperial Leaf palette
 # without GPU-blocking full-screen capture or real-time gaussian blur passes.
@@ -27,14 +27,15 @@ if [ "$HAS_PW" != "1" ]; then
         exit 0
     fi
     if command -v notify-send >/dev/null 2>&1; then
-        notify-send -u normal "Unicore Lock Screen" \
+        notify-send -u normal "UniCore Lock Screen" \
             "Set an account password in Settings -> Users before locking your screen." \
             >/dev/null 2>&1 || true
     fi
     exit 0
 fi
 
-# Ensure outputs are powered awake before presenting lock UI
+# Ensure outputs are powered awake & dismiss any active screensaver before presenting lock UI
+pkill -TERM -x unicore-screensaver >/dev/null 2>&1 || true
 if command -v wlopm >/dev/null 2>&1; then
     wlopm --on '*' >/dev/null 2>&1 || true
 fi

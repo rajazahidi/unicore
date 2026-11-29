@@ -1,5 +1,5 @@
 /*
- * Unicore OS Native Wayland Desktop Icons Surface (/usr/libexec/unicore-desktop-icons)
+ * UniCore OS Native Wayland Desktop Icons Surface (/usr/libexec/unicore-desktop-icons)
  * Developed by Raja Zahidi bin Raja Abdullah <rajazahidi@aol.com>
  *
  * Uses GTK3 + gtk-layer-shell strictly on GTK_LAYER_SHELL_LAYER_BOTTOM so desktop
@@ -159,10 +159,11 @@ static void show_desktop_context_menu(DesktopApp *app, GdkEventButton *ev, const
     add_menu_item(menu, "New Folder", G_CALLBACK(on_menu_cmd), (gpointer)"/usr/libexec/unicore-desktop-action new-folder", NULL);
     add_menu_item(menu, "New Text Document", G_CALLBACK(on_menu_cmd), (gpointer)"/usr/libexec/unicore-desktop-action new-file", NULL);
     add_separator(menu);
-    add_menu_item(menu, "Themes & Wallpaper", G_CALLBACK(on_menu_cmd), (gpointer)"/usr/bin/unicore-center --themes", NULL);
+    add_menu_item(menu, "Wallpapers & Screensavers", G_CALLBACK(on_menu_cmd), (gpointer)"/usr/bin/unicore-center --themes", NULL);
     add_menu_item(menu, "Display Settings", G_CALLBACK(on_menu_cmd), (gpointer)"/usr/bin/unicore-center --tab settings:display", NULL);
     add_menu_item(menu, "Control Panel", G_CALLBACK(on_menu_cmd), (gpointer)"/usr/bin/unicore-center --control-panel", NULL);
-    add_menu_item(menu, "About Unicore OS", G_CALLBACK(on_menu_cmd), (gpointer)"/usr/bin/unicore-center --about", NULL);
+    add_menu_item(menu, "UniCore OS Update", G_CALLBACK(on_menu_cmd), (gpointer)"/usr/bin/unicore-center --update", NULL);
+    add_menu_item(menu, "About UniCore OS", G_CALLBACK(on_menu_cmd), (gpointer)"/usr/bin/unicore-center --about", NULL);
     add_separator(menu);
     add_menu_item(menu, "Open Terminal", G_CALLBACK(on_menu_cmd), (gpointer)"foot", NULL);
     add_menu_item(menu, "Refresh Desktop", G_CALLBACK(on_menu_cmd), (gpointer)"/usr/libexec/unicore-personalize apply", NULL);
@@ -208,9 +209,9 @@ static gboolean on_bg_button_press(GtkWidget *widget, GdkEventButton *ev, gpoint
 static GdkPixbuf *try_load_unicore_svg(const char *icon_name) {
     if (!icon_name || !icon_name[0]) return NULL;
     static const char *const kRoots[] = {
-        "/usr/share/icons/Unicore-Icons/scalable/apps",
-        "/usr/share/icons/Unicore-Icons/scalable/places",
-        "/usr/share/icons/Unicore-Icons/scalable/devices",
+        "/usr/share/icons/UniCore-Icons/scalable/apps",
+        "/usr/share/icons/UniCore-Icons/scalable/places",
+        "/usr/share/icons/UniCore-Icons/scalable/devices",
         "/usr/share/icons/hicolor/scalable/apps",
     };
     for (size_t i = 0; i < sizeof(kRoots) / sizeof(kRoots[0]); ++i) {
@@ -459,7 +460,7 @@ static void enforce_single_instance(void) {
 int main(int argc, char **argv) {
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--check") == 0) {
-            printf("{\"desktop_icons\":\"ok\",\"os\":\"Unicore OS\",\"layer_shell\":\"%u.%u.%u\"}\n",
+            printf("{\"desktop_icons\":\"ok\",\"os\":\"UniCore OS\",\"layer_shell\":\"%u.%u.%u\"}\n",
                    gtk_layer_get_major_version(),
                    gtk_layer_get_minor_version(),
                    gtk_layer_get_micro_version());
@@ -484,7 +485,7 @@ int main(int argc, char **argv) {
     g_mkdir_with_parents(app.desktop_dir, 0755);
 
     app.window = gtk_window_new(GTK_WINDOW_TOPLEVEL);
-    gtk_window_set_title(GTK_WINDOW(app.window), "Unicore Desktop");
+    gtk_window_set_title(GTK_WINDOW(app.window), "UniCore Desktop");
     gtk_window_set_decorated(GTK_WINDOW(app.window), FALSE);
     gtk_window_set_accept_focus(GTK_WINDOW(app.window), FALSE);
     gtk_window_set_focus_on_map(GTK_WINDOW(app.window), FALSE);

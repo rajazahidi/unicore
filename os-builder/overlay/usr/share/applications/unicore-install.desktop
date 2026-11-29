@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=Install Unicore OS
-Name[ms]=Pasang Unicore OS
-Comment=Install Unicore OS permanently to internal SSD/HDD with optional encryption
+Name=Install UniCore OS
+Name[ms]=Pasang UniCore OS
+Comment=Install UniCore OS permanently to internal SSD/HDD with optional encryption
 Exec=/usr/bin/unicore-center --tab system
 Icon=system-installer
 Terminal=false

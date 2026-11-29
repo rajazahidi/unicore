@@ -52,7 +52,7 @@ jobs:
       - name: Run workspace unit & integration tests
         run: cargo test --workspace
 
-      - name: Build & test ResonanceFX DSP, Unicore Boot Splash & Desktop Icons
+      - name: Build & test ResonanceFX DSP, UniCore Boot Splash, Desktop Icons & Screensaver
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq libgtk-3-dev libgtk-layer-shell-dev pkg-config
@@ -62,6 +62,8 @@ jobs:
           make -C core/bootsplash clean
           make -C core/desktop-icons check
           make -C core/desktop-icons clean
+          make -C core/screensaver check
+          make -C core/screensaver clean
 
       - name: Verify cross-architecture musl checks (x86_64 & aarch64)
         run: |

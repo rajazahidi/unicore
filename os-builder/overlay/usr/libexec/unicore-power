@@ -1,5 +1,5 @@
 #!/bin/sh
-# Unicore OS — Power, Battery & Display Idle Helper (v4.0.0)
+# UniCore OS — Power, Battery, Screensaver & Display Idle Helper (v4.2.0)
 # Preserves full /data/unicore/power.conf & status schema compatibility while
 # using wlopm (DRM/DPMS power management) and strict password-gated idle locks
 # so sessions never freeze on passwordless idle or broken output toggles.
@@ -11,6 +11,18 @@ POWER_PROFILE="balanced"
 IDLE_SCREEN_MIN=10
 IDLE_LOCK_MIN=0
 IDLE_SUSPEND_BAT_MIN=30
+SCREENSAVER_ID="solar-eclipse"
+SCREENSAVER_MIN=5
+SCREENSAVER_CLOCK=1
+
+validate_ss_id() {
+    case "$1" in
+        off|solar-eclipse|starfield-warp|aurora-curtains|matrix-gold|sakura-drift|ocean-caustics|cosmic-nebula|firefly-forest|synthwave-drive|solar-orrery|geometric-prism|liquid-plasma|snowfall-pine|ember-phoenix|minimal-clock)
+            printf '%s\n' "$1"
+            ;;
+        *) printf 'solar-eclipse\n' ;;
+    esac
+}
 
 clamp_int() {
     val="$1"
@@ -27,6 +39,9 @@ load_conf() {
     IDLE_SCREEN_MIN=10
     IDLE_LOCK_MIN=0
     IDLE_SUSPEND_BAT_MIN=30
+    SCREENSAVER_ID="solar-eclipse"
+    SCREENSAVER_MIN=5
+    SCREENSAVER_CLOCK=1
     if [ -r "${CONF_PATH}" ]; then
         while IFS='=' read -r k v; do
             case "${k}" in
@@ -38,6 +53,9 @@ load_conf() {
                 IDLE_SCREEN_MIN) IDLE_SCREEN_MIN="$(clamp_int "${v}" 0 120)" ;;
                 IDLE_LOCK_MIN) IDLE_LOCK_MIN="$(clamp_int "${v}" 0 120)" ;;
                 IDLE_SUSPEND_BAT_MIN) IDLE_SUSPEND_BAT_MIN="$(clamp_int "${v}" 0 240)" ;;
+                SCREENSAVER_ID) SCREENSAVER_ID="$(validate_ss_id "${v}")" ;;
+                SCREENSAVER_MIN) SCREENSAVER_MIN="$(clamp_int "${v}" 0 120)" ;;
+                SCREENSAVER_CLOCK) SCREENSAVER_CLOCK="$(clamp_int "${v}" 0 1)" ;;
             esac
         done < "${CONF_PATH}"
     fi
@@ -50,6 +68,9 @@ POWER_PROFILE=${POWER_PROFILE}
 IDLE_SCREEN_MIN=${IDLE_SCREEN_MIN}
 IDLE_LOCK_MIN=${IDLE_LOCK_MIN}
 IDLE_SUSPEND_BAT_MIN=${IDLE_SUSPEND_BAT_MIN}
+SCREENSAVER_ID=${SCREENSAVER_ID}
+SCREENSAVER_MIN=${SCREENSAVER_MIN}
+SCREENSAVER_CLOCK=${SCREENSAVER_CLOCK}
 EOF
 }
 
@@ -136,9 +157,10 @@ case "${cmd}" in
         pgrep -x swayidle >/dev/null 2>&1 && idle_running=1 || true
         tlp_avail=0
         command -v tlp >/dev/null 2>&1 && tlp_avail=1 || true
-        printf 'profile=%s\nscreen_min=%s\nlock_min=%s\nsuspend_bat_min=%s\nbattery=%s\non_ac=%s\nswayidle_running=%s\ntlp_available=%s\n' \
+        printf 'profile=%s\nscreen_min=%s\nlock_min=%s\nsuspend_bat_min=%s\nbattery=%s\non_ac=%s\nswayidle_running=%s\ntlp_available=%s\nscreensaver_id=%s\nscreensaver_min=%s\nscreensaver_clock=%s\n' \
             "${POWER_PROFILE}" "${IDLE_SCREEN_MIN}" "${IDLE_LOCK_MIN}" "${IDLE_SUSPEND_BAT_MIN}" \
-            "${bat_pct}" "${on_ac}" "${idle_running}" "${tlp_avail}"
+            "${bat_pct}" "${on_ac}" "${idle_running}" "${tlp_avail}" \
+            "${SCREENSAVER_ID}" "${SCREENSAVER_MIN}" "${SCREENSAVER_CLOCK}"
         ;;
 
     set-profile)
@@ -163,7 +185,18 @@ case "${cmd}" in
         write_conf
         ;;
 
+    set-screensaver)
+        [ "$#" -eq 3 ] || { echo "Usage: unicore-power set-screensaver <id> <min> <clock_0_1>" >&2; exit 2; }
+        load_conf
+        SCREENSAVER_ID="$(validate_ss_id "$1")"
+        SCREENSAVER_MIN="$(clamp_int "$2" 0 120)"
+        SCREENSAVER_CLOCK="$(clamp_int "$3" 0 1)"
+        write_conf
+        echo "Screensaver set to ${SCREENSAVER_ID} (${SCREENSAVER_MIN} min)."
+        ;;
+
     dpms-off)
+        pkill -TERM -x unicore-screensaver >/dev/null 2>&1 || true
         if command -v wlopm >/dev/null 2>&1; then
             wlopm --off '*' >/dev/null 2>&1 || true
         fi
@@ -194,6 +227,12 @@ case "${cmd}" in
         fi
         args=""
         has_pw="$(user_has_password)"
+        if [ "${SCREENSAVER_MIN}" -gt 0 ] && [ "${SCREENSAVER_ID}" != "off" ] && [ -x /usr/libexec/unicore-screensaver ]; then
+            ss_sec=$((SCREENSAVER_MIN * 60))
+            ss_clock_flag=""
+            [ "${SCREENSAVER_CLOCK}" = "1" ] && ss_clock_flag=" --clock"
+            args="${args} timeout ${ss_sec} '/usr/libexec/unicore-screensaver --id ${SCREENSAVER_ID}${ss_clock_flag} --idle >/dev/null 2>&1 &' resume 'pkill -TERM -x unicore-screensaver >/dev/null 2>&1 || true'"
+        fi
         if [ "${IDLE_SCREEN_MIN}" -gt 0 ] && command -v wlopm >/dev/null 2>&1; then
             scr_sec=$((IDLE_SCREEN_MIN * 60))
             args="${args} timeout ${scr_sec} '/usr/libexec/unicore-power dpms-off' resume '/usr/libexec/unicore-power dpms-on'"
@@ -215,7 +254,7 @@ case "${cmd}" in
         ;;
 
     *)
-        echo "Usage: unicore-power <status|set-profile <mode>|set-idle <scr> <lck> <susp>|dpms-off|dpms-on|safe-suspend|apply-idle>" >&2
+        echo "Usage: unicore-power <status|set-profile <mode>|set-idle <scr> <lck> <susp>|set-screensaver <id> <min> <clk>|dpms-off|dpms-on|safe-suspend|apply-idle>" >&2
         exit 2
         ;;
 esac

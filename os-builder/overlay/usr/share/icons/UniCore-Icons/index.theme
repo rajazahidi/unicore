@@ -1,6 +1,6 @@
 [Icon Theme]
-Name=Unicore-Icons
-Comment=Unicore OS Sovereign Imperial Obsidian, Emerald & Gold Icon Theme
+Name=UniCore-Icons
+Comment=UniCore OS Sovereign Imperial Obsidian, Gold & Corona Icon Theme
 Inherits=Papirus-Dark,Papirus-Light,Adwaita,hicolor
 Directories=scalable/apps,scalable/places,scalable/devices
 

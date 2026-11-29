@@ -530,6 +530,9 @@ fi
 if [[ -n "${DESKTOP_ICONS_BIN_OVERRIDE:-}" && -f "${DESKTOP_ICONS_BIN_OVERRIDE}" ]]; then
     install -m 0755 "${DESKTOP_ICONS_BIN_OVERRIDE}" "${ROOTFS_DIR}/usr/libexec/unicore-desktop-icons"
 fi
+if [[ -n "${SCREENSAVER_BIN_OVERRIDE:-}" && -f "${SCREENSAVER_BIN_OVERRIDE}" ]]; then
+    install -m 0755 "${SCREENSAVER_BIN_OVERRIDE}" "${ROOTFS_DIR}/usr/libexec/unicore-screensaver"
+fi
 chmod 0755 \
     "${ROOTFS_DIR}/usr/bin/unicore-browser" \
     "${ROOTFS_DIR}/usr/bin/google-chrome" \
@@ -1000,7 +1003,7 @@ fi
 echo "==> Packing immutable SquashFS root image (comp=${SQUASH_COMP}): ${SQUASH_IMG}"
 mksquashfs "${ROOTFS_DIR}" "${SQUASH_IMG}" -comp "${SQUASH_COMP}" -noappend
 
-OS_VERSION="4.1.0"
+OS_VERSION="4.2.0"
 if [[ -r "${ROOTFS_DIR}/etc/os-release" ]]; then
     parsed_ver="$(awk -F= '$1=="VERSION_ID"{gsub(/["'\'']/, "", $2); print $2; exit}' "${ROOTFS_DIR}/etc/os-release" 2>/dev/null || true)"
     [[ -n "${parsed_ver}" ]] && OS_VERSION="${parsed_ver}"
@@ -1061,12 +1064,12 @@ set gfxpayload=keep
 set timeout=3
 set default=0
 
-menuentry "Unicore OS ${OS_VERSION} (Universal Desktop - ${ARCH})" {
+menuentry "UniCore OS ${OS_VERSION} (Universal Desktop - ${ARCH})" {
     linux /boot/vmlinuz-${ARCH} console=tty1 quiet loglevel=3 vt.global_cursor_default=0
     initrd /boot/initramfs-${ARCH}.img
 }
 
-menuentry "Unicore OS ${OS_VERSION} (Safe / Legacy VESA & Serial Debug Mode)" {
+menuentry "UniCore OS ${OS_VERSION} (Safe / Legacy VESA & Serial Debug Mode)" {
     linux /boot/vmlinuz-${ARCH} console=tty1 console=${SERIAL_DEV} nomodeset
     initrd /boot/initramfs-${ARCH}.img
 }

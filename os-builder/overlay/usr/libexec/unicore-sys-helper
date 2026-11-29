@@ -226,6 +226,19 @@ case "$1" in
         [ "$#" -eq 4 ] || exit 2
         exec /usr/libexec/unicore-power set-idle "$2" "$3" "$4"
         ;;
+    power-screensaver)
+        [ "$#" -eq 4 ] || exit 2
+        case "$2" in
+            off|solar-eclipse|starfield-warp|aurora-curtains|matrix-gold|sakura-drift|ocean-caustics|cosmic-nebula|firefly-forest|synthwave-drive|solar-orrery|geometric-prism|liquid-plasma|snowfall-pine|ember-phoenix|minimal-clock) ;;
+            *) echo "Denied invalid screensaver id: $2" >&2; exit 2 ;;
+        esac
+        printf '%s' "$3" | grep -Eq '^[0-9]{1,3}$' || { echo "Denied invalid screensaver delay: $3" >&2; exit 2; }
+        case "$4" in
+            0|1) ;;
+            *) echo "Denied invalid screensaver clock flag: $4" >&2; exit 2 ;;
+        esac
+        exec /usr/libexec/unicore-power set-screensaver "$2" "$3" "$4"
+        ;;
     smart-health)
         [ "$#" -le 2 ] || exit 2
         if [ "$#" -eq 2 ]; then
@@ -368,6 +381,27 @@ case "$1" in
     update-rollback)
         [ "$#" -eq 1 ] || exit 2
         exec /usr/sbin/unicore-update --rollback
+        ;;
+    update-set-channel)
+        [ "$#" -eq 2 ] || exit 2
+        case "$2" in
+            stable|beta) ;;
+            *) echo "Denied invalid update channel: $2" >&2; exit 2 ;;
+        esac
+        mkdir -p /data/unicore
+        tmp_uc="$(umask 022 && mktemp /data/unicore/.update.conf.XXXXXX)"
+        if [ -r /data/unicore/update.conf ]; then
+            grep -v '^UPDATE_CHANNEL=' /data/unicore/update.conf > "${tmp_uc}" 2>/dev/null || true
+        fi
+        printf 'UPDATE_CHANNEL=%s\n' "$2" >> "${tmp_uc}"
+        mv -f "${tmp_uc}" /data/unicore/update.conf
+        echo "channel=$2"
+        ;;
+    update-history)
+        [ "$#" -eq 1 ] || exit 2
+        if [ -r /data/unicore/update-history.log ]; then
+            tail -n 30 /data/unicore/update-history.log
+        fi
         ;;
     confirm-boot)
         [ "$#" -eq 1 ] || exit 2

@@ -1,8 +1,8 @@
-NAME="Unicore OS"
+NAME="UniCore OS"
 ID=unicore
 ID_LIKE=alpine
-VERSION_ID="4.1.0"
-PRETTY_NAME="Unicore OS 4.1.0"
+VERSION_ID="4.2.0"
+PRETTY_NAME="UniCore OS 4.2.0"
 VENDOR_NAME="Raja Zahidi bin Raja Abdullah"
 HOME_URL="https://github.com/rajazahidi/unicore"
 SUPPORT_URL="mailto:rajazahidi@aol.com"

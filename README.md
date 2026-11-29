@@ -1,16 +1,19 @@
-# Unicore OS (`4.1.0` — Solar Eclipse Corona Edition, Custom Icons & Idle-Safe Architecture)
+# UniCore OS (`4.2.0` — Solar Eclipse Corona Edition, 15 Wallpapers, 15 Animated Screensavers & Update Center)
 
 > **Developer & Architect:** Raja Zahidi bin Raja Abdullah (`rajazahidi@aol.com`)
 
-**Unicore OS** is an independent, lightweight, immutable, zero-trust universal desktop operating system (`Alpine 3.22` + `linux-edge 6.15` + `Mesa 25.1` + `PipeWire` + `Chromium Wayland` + invisible automatic multi-era execution) crafted for effortless everyday usability across **2005-era (`512 MB RAM`)** to **2026 modern Intel/AMD/NVIDIA `x86_64` & `ARM64` PCs and laptops**.
+**UniCore OS** is an independent, lightweight, immutable, zero-trust universal desktop operating system (`Alpine 3.22` + `linux-edge 6.15` + `Mesa 25.1` + `PipeWire` + `Chromium Wayland` + invisible automatic multi-era execution) crafted for effortless everyday usability across **2005-era (`512 MB RAM`)** to **2026 modern Intel/AMD/NVIDIA `x86_64` & `ARM64` PCs and laptops**.
 
-## What's New in `v4.1.0` (Unicore OS)
+## What's New in `v4.2.0` (UniCore OS)
 
-* **Solar Eclipse Corona Identity & 30 FPS Boot Splash (`core/bootsplash/unicore-bootsplash.c`):** Redesigned 30 FPS antialiased framebuffer splash featuring an obsidian eclipse disc sliding into totality over a breathing 24k golden corona ring, orbiting comet progress arc, etched gold **`U`** crest, blazing 1-o'clock diamond star flare, molten gold aurora bar (`UNICORE OS • BY RAJA ZAHIDI`), and deep obsidian canvas (`#05080b`).
-* **Bespoke Luxury OS Icon Theme (`Unicore-Icons` & `Unicore-Icons-Light`):** 21 custom `128x128` vector icons covering *Computer Explorer, Recycle Bin (Empty & Full), Hard Disk, Documents, Downloads, Pictures, Music, Videos, Home, Desktop, Control Panel, Terminal, Web Browser, App Store, Game Hub, AegisTunnel VPN, ResonanceFX Equalizer,* and the *Unicore Leaf Crest* — powered by `/usr/libexec/unicore-desktop-icons`.
+* **15 Procedural `1280×800` HD Wallpapers & 3×5 Personalization Gallery (`--wallpapers`):** Curated geometric, astronomical, botanical, atmospheric, and synthetic backdrops rendered natively without external cloud dependencies.
+* **15-Mode Live Wayland Animated Screensaver Engine (`/usr/libexec/unicore-screensaver`, `--screensavers`):** Smooth real-time Cairo particle, eclipse, aurora, nebula, and clock modes with zero-hang keyboard/pointer exit, live preview, and idle integration.
+* **Dedicated OS Update Environment (`--update`):** Dual-Slot A/B card dashboard, 5-stage live progress streaming (`UNICORE_PROGRESS`), `Stable`/`Beta` channels, offline ISO update picker, rollback, audit history, and native `unicore-bootsplash --mode update` progress overlay.
+* **Solar Eclipse Corona Identity & 30 FPS Boot Splash (`core/bootsplash/unicore-bootsplash.c`):** Redesigned 30 FPS antialiased framebuffer splash featuring an obsidian eclipse disc sliding into totality over a breathing 24k golden corona ring, orbiting comet progress arc, etched gold **`U`** crest, blazing 1-o'clock diamond star flare, molten gold aurora bar (`UniCore OS • BY RAJA ZAHIDI`), and deep obsidian canvas (`#05080b`).
+* **Bespoke Luxury OS Icon Theme (`UniCore-Icons` & `UniCore-Icons-Light`):** 21 custom `128x128` vector icons covering *Computer Explorer, Recycle Bin (Empty & Full), Hard Disk, Documents, Downloads, Pictures, Music, Videos, Home, Desktop, Control Panel, Terminal, Web Browser, App Store, Game Hub, AegisTunnel VPN, ResonanceFX Equalizer,* and the *UniCore Leaf Crest* — powered by `/usr/libexec/unicore-desktop-icons`.
 * **Zero Redundant Emulators (`uniload` Native Engine + `CDEmu` Retained):** Removed redundant external desktop emulators while preserving our built-in native compatibility engine (`uniload` + Wine/DXVK/D8VK/cnc-ddraw/dgVoodoo2/nGlide + `DOSBox-Staging` + `Box64` + `Waydroid`) and `0 MB`-idle **CDEmu (`vhba.ko`)** virtual optical CD-ROM drive.
 * **Permanent Screen Idle / Screensaver Hang Fix (`unicore-power`, `unicore-lock`, `wlopm`, `/etc/pam.d/swaylock`):** Replaced unstable output toggling with native Wayland `wlopm`, enforced password-gated `user-has-password` lock checks, and removed GPU-blocking blur passes so idle sessions never freeze.
-* **Official Developer Attribution & About Unicore OS (`--about`):** Dedicated **About Unicore OS** panel featuring developer **Raja Zahidi bin Raja Abdullah** (`rajazahidi@aol.com`), live hardware telemetry, and 1-click signed A/B updates.
+* **Official Developer Attribution & About UniCore OS (`--about`):** Dedicated **About UniCore OS** panel featuring developer **Raja Zahidi bin Raja Abdullah** (`rajazahidi@aol.com`), live hardware telemetry, and 1-click signed A/B updates.
 
 ## Industry-Standard Documentation Suite (`v2.0.0`)
 
@@ -94,7 +97,7 @@
 * **Daily-Driver Essentials, Boot Splash & Accessibility (`v0.5.0`)**:
   * **Branded Framebuffer Boot Splash** (`busybox fbsplash`, 0 MB bloat, auto-clears for LUKS2/Safe Mode), **Waybar System Tray** (Steam/Discord/Telegram/LocalSend), compact 1280px Floating Taskbar, **Noto Color Emoji**, and **Do Not Disturb (DND)** + Alert controls (`makoctl`).
   * **GUI Screenshot & MP4 Screen Recorder (`--capture`, `Print` / `Win+Shift+R`)**: Timed Full/Region screenshots (`grim` + `slurp`) & MP4 recording (`wf-recorder` + optional PipeWire audio) with a live red `REC` pill on Waybar.
-  * **Network Drives & Phone Sharing**: Rootless SMB (`smb://`), SFTP (`sshfs`), WebDAV/Nextcloud (`davs://`), Android MTP & USB mobile mounts, **Avahi mDNS** (`.local`), plus **LocalSend** LAN file sharing in the Unicore Store.
+  * **Network Drives & Phone Sharing**: Rootless SMB (`smb://`), SFTP (`sshfs`), WebDAV/Nextcloud (`davs://`), Android MTP & USB mobile mounts, **Avahi mDNS** (`.local`), plus **LocalSend** LAN file sharing in the UniCore Store.
   * **PipeWire Bluetooth Audio (`pipewire-spa-bluez` A2DP/HFP)** with audio card profile switcher, **100% Bilingual EN / Bahasa Melayu**, and a **0-MB-idle Accessibility Pack** (High-Contrast, Large Text, `wvkbd` touch keyboard, offline `espeak-ng` EN/BM speech).
 
 * **Tier-1 Desktop UX, Safe Dual-Boot & GRUB Recovery (`v0.4.0`)**:

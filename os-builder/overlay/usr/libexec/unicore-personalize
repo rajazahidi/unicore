@@ -378,12 +378,12 @@ write_waybar_config() {
   ],
   "custom/widgets": {
     "format": "\\uf013",
-    "tooltip-format": "Unicore Control Panel",
+    "tooltip-format": "UniCore Control Panel",
     "on-click": "/usr/bin/unicore-center --control-panel &"
   },
   "custom/start": {
     "format": "\\uf185",
-    "tooltip-format": "Unicore Start Menu (Super)",
+    "tooltip-format": "UniCore Start Menu (Super)",
     "on-click": "/usr/libexec/unicore-toggle --start-menu"
   },
   "custom/search": {
@@ -403,7 +403,7 @@ write_waybar_config() {
   },
   "custom/center": {
     "format": "\\uf290",
-    "tooltip-format": "Unicore App Store (Super+C)",
+    "tooltip-format": "UniCore App Store (Super+C)",
     "on-click": "/usr/libexec/unicore-toggle --tab store"
   },
   "custom/taskmgr": {
@@ -435,7 +435,7 @@ write_waybar_config() {
     "exec": "/usr/libexec/unicore-update-check --waybar",
     "return-type": "json",
     "interval": 300,
-    "on-click": "/usr/bin/unicore-center --tab system &"
+    "on-click": "/usr/bin/unicore-center --update &"
   },
   "network": {
     "format-wifi": "\\uf1eb",
@@ -495,8 +495,8 @@ apply_configs() {
         GTK_THEME="Adwaita"
         GTK_PREFER_DARK="0"
         OPENBOX_FALLBACK="UniCore-Daylight"
-        if [ -d /usr/share/icons/Unicore-Icons-Light ]; then
-            ICON_THEME="Unicore-Icons-Light"
+        if [ -d /usr/share/icons/UniCore-Icons-Light ]; then
+            ICON_THEME="UniCore-Icons-Light"
         elif [ -d /usr/share/icons/Papirus-Light ]; then
             ICON_THEME="Papirus-Light"
         else
@@ -506,8 +506,8 @@ apply_configs() {
         GTK_THEME="Adwaita-dark"
         GTK_PREFER_DARK="1"
         OPENBOX_FALLBACK="UniCore-Midnight"
-        if [ -d /usr/share/icons/Unicore-Icons ]; then
-            ICON_THEME="Unicore-Icons"
+        if [ -d /usr/share/icons/UniCore-Icons ]; then
+            ICON_THEME="UniCore-Icons"
         elif [ -d /usr/share/icons/Papirus-Dark ]; then
             ICON_THEME="Papirus-Dark"
         else
@@ -777,8 +777,8 @@ shift || true
 case "${cmd}" in
     list-presets)
         cat <<'EOF'
-midnight|Unicore Midnight|dark|win11|docked|blue|/usr/share/unicore/wallpaper.png
-daylight|Unicore Daylight|light|win11|docked|blue|/usr/share/unicore/wallpaper-light.png
+midnight|UniCore Midnight|dark|win11|docked|blue|/usr/share/unicore/wallpaper.png
+daylight|UniCore Daylight|light|win11|docked|blue|/usr/share/unicore/wallpaper-light.png
 aurora|Aurora Violet|dark|win11|docked|purple|/usr/share/unicore/wallpaper-aurora.png
 nordic|Nordic Frost|dark|macos|floating|blue|/usr/share/unicore/wallpaper-nordic.png
 dracula|Dracula Neon|dark|win11|docked|purple|/usr/share/unicore/wallpaper-dracula.png

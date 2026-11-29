@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=UniCore OS Update
+Name[ms]=Kemas Kini UniCore OS
+GenericName=System Update Center
+Comment=Check, verify, and apply signed UniCore OS A/B system updates or rollback
+Exec=/usr/bin/unicore-center --update
+Icon=unicore-os
+StartupWMClass=unicore_center
+Terminal=false
+Categories=System;Settings;
+StartupNotify=true

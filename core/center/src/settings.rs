@@ -12,10 +12,11 @@ use std::time::{Duration, Instant};
 pub(crate) const SYS_HELPER_BIN: &str = "/usr/libexec/unicore-sys-helper";
 pub const NIGHTLIGHT_HELPER_BIN: &str = "/usr/libexec/unicore-nightlight";
 pub const PERSONALIZE_HELPER_BIN: &str = "/usr/libexec/unicore-personalize";
+pub const SCREENSAVER_BIN: &str = "/usr/libexec/unicore-screensaver";
 pub const DEFAULT_WALLPAPER_PATH: &str = "/usr/share/unicore/wallpaper.png";
-pub const WALLPAPER_PRESETS: [(&str, &str); 10] = [
-    ("Midnight Blue (Default)", "/usr/share/unicore/wallpaper.png"),
-    ("Daylight Slate", "/usr/share/unicore/wallpaper-light.png"),
+pub const WALLPAPER_PRESETS: [(&str, &str); 15] = [
+    ("Solar Eclipse Corona (Default)", "/usr/share/unicore/wallpaper.png"),
+    ("Daylight Silk", "/usr/share/unicore/wallpaper-light.png"),
     ("Aurora Violet", "/usr/share/unicore/wallpaper-aurora.png"),
     ("Nordic Frost", "/usr/share/unicore/wallpaper-nordic.png"),
     ("Dracula Neon", "/usr/share/unicore/wallpaper-dracula.png"),
@@ -23,8 +24,101 @@ pub const WALLPAPER_PRESETS: [(&str, &str); 10] = [
     ("Amber Sunset", "/usr/share/unicore/wallpaper-sunset.png"),
     ("Sakura Blossom", "/usr/share/unicore/wallpaper-sakura.png"),
     ("Cyberpunk Synth", "/usr/share/unicore/wallpaper-cyberpunk.png"),
-    ("Retro Classic 98", "/usr/share/unicore/wallpaper-classic98.png"),
+    ("Retro Heritage 98", "/usr/share/unicore/wallpaper-classic98.png"),
+    ("Imperial Gold Dunes", "/usr/share/unicore/wallpaper-dunes.png"),
+    ("Bioluminescent Ocean", "/usr/share/unicore/wallpaper-ocean.png"),
+    ("Crimson Volcano Nebula", "/usr/share/unicore/wallpaper-crimson.png"),
+    ("Crystal Prism Cathedral", "/usr/share/unicore/wallpaper-prism.png"),
+    ("Alpine Milky Way", "/usr/share/unicore/wallpaper-alpine.png"),
 ];
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct WallpaperPresetInfo {
+    pub id: &'static str,
+    pub name_en: &'static str,
+    pub name_ms: &'static str,
+    pub path: &'static str,
+    pub top_hex: &'static str,
+    pub bottom_hex: &'static str,
+    pub accent_hex: &'static str,
+}
+
+pub const WALLPAPER_PRESET_INFOS: [WallpaperPresetInfo; 15] = [
+    WallpaperPresetInfo { id: "solar-eclipse", name_en: "Solar Eclipse Corona", name_ms: "Korona Gerhana Suria", path: "/usr/share/unicore/wallpaper.png", top_hex: "#05080f", bottom_hex: "#1c1206", accent_hex: "#fbbf24" },
+    WallpaperPresetInfo { id: "daylight-silk", name_en: "Daylight Silk", name_ms: "Sutera Siang Cerah", path: "/usr/share/unicore/wallpaper-light.png", top_hex: "#eef5ff", bottom_hex: "#c4d8ef", accent_hex: "#0284c7" },
+    WallpaperPresetInfo { id: "aurora", name_en: "Aurora Violet", name_ms: "Aurora Kutub Ungu", path: "/usr/share/unicore/wallpaper-aurora.png", top_hex: "#080b1d", bottom_hex: "#141c40", accent_hex: "#34d399" },
+    WallpaperPresetInfo { id: "nordic", name_en: "Nordic Frost", name_ms: "Salji Fjord Nordik", path: "/usr/share/unicore/wallpaper-nordic.png", top_hex: "#202634", bottom_hex: "#2e3440", accent_hex: "#88c0d0" },
+    WallpaperPresetInfo { id: "dracula", name_en: "Dracula Neon", name_ms: "Nebula Orkid Neon", path: "/usr/share/unicore/wallpaper-dracula.png", top_hex: "#181826", bottom_hex: "#2c2642", accent_hex: "#ff79c6" },
+    WallpaperPresetInfo { id: "emerald", name_en: "Emerald Forest", name_ms: "Rimba Hujan Zamrud", path: "/usr/share/unicore/wallpaper-emerald.png", top_hex: "#081a16", bottom_hex: "#103e30", accent_hex: "#34d399" },
+    WallpaperPresetInfo { id: "sunset", name_en: "Amber Sunset", name_ms: "Senja Ngarai Emas", path: "/usr/share/unicore/wallpaper-sunset.png", top_hex: "#241222", bottom_hex: "#e1692a", accent_hex: "#fbbf24" },
+    WallpaperPresetInfo { id: "sakura", name_en: "Sakura Blossom", name_ms: "Mekar Bunga Sakura", path: "/usr/share/unicore/wallpaper-sakura.png", top_hex: "#ffe8f0", bottom_hex: "#f9c0d4", accent_hex: "#e11d48" },
+    WallpaperPresetInfo { id: "cyberpunk", name_en: "Cyberpunk Synth", name_ms: "Horizon Siberpunk", path: "/usr/share/unicore/wallpaper-cyberpunk.png", top_hex: "#080716", bottom_hex: "#2e0e48", accent_hex: "#22d3ee" },
+    WallpaperPresetInfo { id: "classic98", name_en: "Retro Heritage 98", name_ms: "Warisan Retro 98", path: "/usr/share/unicore/wallpaper-classic98.png", top_hex: "#008080", bottom_hex: "#006064", accent_hex: "#fbbf24" },
+    WallpaperPresetInfo { id: "dunes", name_en: "Imperial Gold Dunes", name_ms: "Bukit Pasir Emas", path: "/usr/share/unicore/wallpaper-dunes.png", top_hex: "#0b0e24", bottom_hex: "#b47a2a", accent_hex: "#fbbf24" },
+    WallpaperPresetInfo { id: "ocean", name_en: "Bioluminescent Ocean", name_ms: "Lautan Bercahaya", path: "/usr/share/unicore/wallpaper-ocean.png", top_hex: "#062c4e", bottom_hex: "#030c1c", accent_hex: "#22d3ee" },
+    WallpaperPresetInfo { id: "crimson", name_en: "Crimson Volcano Nebula", name_ms: "Nebula Gunung Berapi", path: "/usr/share/unicore/wallpaper-crimson.png", top_hex: "#10060e", bottom_hex: "#4a101c", accent_hex: "#fb7185" },
+    WallpaperPresetInfo { id: "prism", name_en: "Crystal Prism Cathedral", name_ms: "Prisma Kristal Diraja", path: "/usr/share/unicore/wallpaper-prism.png", top_hex: "#0c101c", bottom_hex: "#1e2942", accent_hex: "#38bdf8" },
+    WallpaperPresetInfo { id: "alpine", name_en: "Alpine Milky Way", name_ms: "Bima Sakti Alp", path: "/usr/share/unicore/wallpaper-alpine.png", top_hex: "#070b18", bottom_hex: "#1c2d4a", accent_hex: "#93c5fd" },
+];
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ScreensaverPresetInfo {
+    pub id: &'static str,
+    pub name_en: &'static str,
+    pub name_ms: &'static str,
+    pub subtitle_en: &'static str,
+    pub subtitle_ms: &'static str,
+    pub bg_hex: &'static str,
+    pub accent_hex: &'static str,
+    pub accent2_hex: &'static str,
+}
+
+pub const SCREENSAVER_PRESETS: [ScreensaverPresetInfo; 15] = [
+    ScreensaverPresetInfo { id: "solar-eclipse", name_en: "Solar Eclipse Corona", name_ms: "Korona Gerhana Suria", subtitle_en: "24k Ring • Diamond Flare", subtitle_ms: "Cincin 24k • Kilau Berlian", bg_hex: "#05080b", accent_hex: "#fbbf24", accent2_hex: "#fef08a" },
+    ScreensaverPresetInfo { id: "starfield-warp", name_en: "Hyperspace Starfield", name_ms: "Medan Bintang Hiper", subtitle_en: "3D Light Speed Trails", subtitle_ms: "Jejak Bintang 3D", bg_hex: "#060b18", accent_hex: "#38bdf8", accent2_hex: "#fde047" },
+    ScreensaverPresetInfo { id: "aurora-curtains", name_en: "Aurora Borealis", name_ms: "Tirai Aurora Kutub", subtitle_en: "Silk Polar Waves", subtitle_ms: "Ombak Cahaya Kutub", bg_hex: "#050a18", accent_hex: "#34d399", accent2_hex: "#818cf8" },
+    ScreensaverPresetInfo { id: "matrix-gold", name_en: "Golden Cipher Rain", name_ms: "Hujan Sifer Emas", subtitle_en: "Amber Digital Rain", subtitle_ms: "Hujan Sifer Digital", bg_hex: "#050806", accent_hex: "#f59e0b", accent2_hex: "#fef08a" },
+    ScreensaverPresetInfo { id: "sakura-drift", name_en: "Moonlit Sakura Drift", name_ms: "Sakura Bulan Mengambang", subtitle_en: "Drifting Petals & Moon", subtitle_ms: "Kelopak Bunga & Bulan", bg_hex: "#180a1c", accent_hex: "#f472b6", accent2_hex: "#fce7f3" },
+    ScreensaverPresetInfo { id: "ocean-caustics", name_en: "Bioluminescent Abyss", name_ms: "Lautan Dalam Bercahaya", subtitle_en: "Cyan Rays & Bubbles", subtitle_ms: "Sinar Lautan & Buih", bg_hex: "#041c2c", accent_hex: "#22d3ee", accent2_hex: "#67e8f9" },
+    ScreensaverPresetInfo { id: "cosmic-nebula", name_en: "Orchid Cosmic Nebula", name_ms: "Nebula Kosmik Orkid", subtitle_en: "Deep Space Clouds", subtitle_ms: "Awan Kosmik Berpusar", bg_hex: "#0b0714", accent_hex: "#c084fc", accent2_hex: "#22d3ee" },
+    ScreensaverPresetInfo { id: "firefly-forest", name_en: "Emerald Firefly Glade", name_ms: "Rimba Kelip-Kelip", subtitle_en: "Glowing Forest Fireflies", subtitle_ms: "Kelip-Kelip Rimba", bg_hex: "#05140f", accent_hex: "#a3e635", accent2_hex: "#34d399" },
+    ScreensaverPresetInfo { id: "synthwave-drive", name_en: "Neon Synthwave Drive", name_ms: "Lebuhraya Synthwave", subtitle_en: "Retro Neon Horizon", subtitle_ms: "Grid Horizon Neon", bg_hex: "#09081a", accent_hex: "#ec4899", accent2_hex: "#22d3ee" },
+    ScreensaverPresetInfo { id: "solar-orrery", name_en: "Celestial Solar Orrery", name_ms: "Orbit Sistem Suria", subtitle_en: "Keplerian Planet Orbits", subtitle_ms: "Orbit Planet Berpusing", bg_hex: "#050812", accent_hex: "#fbbf24", accent2_hex: "#60a5fa" },
+    ScreensaverPresetInfo { id: "geometric-prism", name_en: "Sacred Prism Mandala", name_ms: "Mandala Prisma Kristal", subtitle_en: "Iridescent Geometry", subtitle_ms: "Geometri Kristal", bg_hex: "#080c14", accent_hex: "#fbbf24", accent2_hex: "#c084fc" },
+    ScreensaverPresetInfo { id: "liquid-plasma", name_en: "Molten Aurora Waves", name_ms: "Ombak Aurora Emas", subtitle_en: "Fluid Silk Ribbons", subtitle_ms: "Reben Sutera Cair", bg_hex: "#080814", accent_hex: "#f59e0b", accent2_hex: "#38bdf8" },
+    ScreensaverPresetInfo { id: "snowfall-pine", name_en: "Nordic Winter Snowfall", name_ms: "Salji Musim Sejuk", subtitle_en: "Arctic Pine Snow", subtitle_ms: "Salji Pohon Nordik", bg_hex: "#141f34", accent_hex: "#e2e8f0", accent2_hex: "#93c5fd" },
+    ScreensaverPresetInfo { id: "ember-phoenix", name_en: "Royal Ember Sparks", name_ms: "Percikan Bara Diraja", subtitle_en: "Rising Golden Embers", subtitle_ms: "Bara Emas Melayang", bg_hex: "#160705", accent_hex: "#fb923c", accent2_hex: "#ef4444" },
+    ScreensaverPresetInfo { id: "minimal-clock", name_en: "Obsidian Royal Clock", name_ms: "Jam Diraja Obsidian", subtitle_en: "Horological Gold Dial", subtitle_ms: "Jam Analog Emas", bg_hex: "#05080b", accent_hex: "#fbbf24", accent2_hex: "#f8fafc" },
+];
+
+pub fn validate_screensaver_id(raw: &str) -> Result<String, String> {
+    let lower = raw.trim().to_ascii_lowercase();
+    if lower == "off" || SCREENSAVER_PRESETS.iter().any(|p| p.id == lower) {
+        Ok(lower)
+    } else {
+        Err(format!("Unsupported screensaver '{raw}'. Choose one of the 15 UniCore screensavers or 'off'."))
+    }
+}
+
+pub fn launch_screensaver_preview(id: &str, clock: bool) -> Result<(), String> {
+    let clean = validate_screensaver_id(id)?;
+    let chosen = if clean == "off" { "solar-eclipse" } else { clean.as_str() };
+    if cfg!(target_os = "linux") && Path::new(SCREENSAVER_BIN).is_file() {
+        let mut cmd = Command::new(SCREENSAVER_BIN);
+        cmd.args(["--id", chosen, "--preview", "--duration", "12"]);
+        if clock {
+            cmd.arg("--clock");
+        }
+        cmd.stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .map_err(|e| format!("Failed to start screensaver preview: {e}"))?;
+        Ok(())
+    } else {
+        Ok(())
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ThemePresetInfo {
@@ -48,8 +142,8 @@ pub struct ThemePresetInfo {
 pub const THEME_PRESETS: [ThemePresetInfo; 10] = [
     ThemePresetInfo {
         id: "midnight",
-        name_en: "Unicore Midnight",
-        name_ms: "Unicore Tengah Malam",
+        name_en: "UniCore Midnight",
+        name_ms: "UniCore Tengah Malam",
         subtitle_en: "Dark • Modern Centered Bar",
         subtitle_ms: "Gelap • Bar Tengah Moden",
         base_theme: "dark",
@@ -65,8 +159,8 @@ pub const THEME_PRESETS: [ThemePresetInfo; 10] = [
     },
     ThemePresetInfo {
         id: "daylight",
-        name_en: "Unicore Daylight",
-        name_ms: "Unicore Siang Cerah",
+        name_en: "UniCore Daylight",
+        name_ms: "UniCore Siang Cerah",
         subtitle_en: "Light • Modern Centered Bar",
         subtitle_ms: "Cerah • Bar Tengah Moden",
         base_theme: "light",

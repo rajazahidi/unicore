@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate lightweight branded Unicore OS Solar Eclipse Corona framebuffer boot splash (P6 PPM + fbsplash.ini).
+"""Generate lightweight branded UniCore OS Solar Eclipse Corona framebuffer boot splash (P6 PPM + fbsplash.ini).
 
 Developed by Raja Zahidi bin Raja Abdullah <rajazahidi@aol.com>.
 Uses Python standard library only so it runs inside Alpine 3.22 containers with zero extra deps.
@@ -20,6 +20,11 @@ FONT = {
     "R": ["11110", "10001", "10001", "11110", "10100", "10010", "10001"],
     "S": ["01111", "10000", "10000", "01110", "00001", "00001", "11110"],
     "U": ["10001", "10001", "10001", "10001", "10001", "10001", "01110"],
+    "e": ["00000", "00000", "01110", "10001", "11111", "10000", "01110"],
+    "i": ["00100", "00000", "01100", "00100", "00100", "00100", "01110"],
+    "n": ["00000", "00000", "11110", "10001", "10001", "10001", "10001"],
+    "o": ["00000", "00000", "01110", "10001", "10001", "10001", "01110"],
+    "r": ["00000", "00000", "10110", "11001", "10000", "10000", "10000"],
     " ": ["00000", "00000", "00000", "00000", "00000", "00000", "00000"],
 }
 
@@ -103,7 +108,7 @@ def generate(out_ppm, out_ini):
             buf[off + 1] = min(255, int(g))
             buf[off + 2] = min(255, int(b))
 
-    draw_text(buf, "UNICORE OS", W // 2, 282, 4, (248, 250, 252))
+    draw_text(buf, "UniCore OS", W // 2, 282, 4, (248, 250, 252))
 
     bx0, by0, bw, bh = 180, 356, 280, 10
     for y in range(by0 - 2, by0 + bh + 2):

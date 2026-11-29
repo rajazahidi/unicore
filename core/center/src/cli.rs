@@ -27,7 +27,8 @@ pub enum LaunchMode {
     GameHub(i32),
     HelpGuide(i32),
     FamilyHub(i32),
-    ThemeStudio,
+    ThemeStudio(i32),
+    UpdateCenter,
     ControlPanel,
     DeviceManager,
     StorageManager,
@@ -78,14 +79,17 @@ OPTIONS:
   --help-guide           Open Built-In Offline Bilingual User Guide (EN/BM) & Live Security Audit
   --webapps              Open 1-Click Web Apps (PWA) Manager & Custom URLs
   --parental             Open Family Safety & Parental Controls (Safe DNS 1.1.1.3, Screen Time & App Block)
-  --themes               Open 10-Theme Desktop Studio (Midnight, Daylight, Aurora, Nordic, Dracula, Emerald, Sunset, Sakura, Cyberpunk, Classic Retro)
+  --themes               Open Themes, 15 HD Wallpapers & 15 Animated Screensavers Studio
+  --wallpapers           Open 15 HD Wallpapers Gallery directly
+  --screensavers         Open 15 Animated Screensavers Gallery directly
+  --update               Open Dedicated UniCore OS A/B System Update Center
   --control-panel        Open Unified UniCore Control Panel (Category Grid)
   --devmgr               Open Structured Device Manager (CPU, GPU, Network, Audio, Storage, USB, Input)
   --storage              Open Storage Manager (Disks, Partitions, S.M.A.R.T, Safe USB Eject & Cache Cleaner)
   --region               Open International Languages (12), Global Keyboards (21) & World Regions (32)
   --vpn                  Open Native AegisTunnel VPN Studio (WireGuard + AmneziaWG Anti-DPI + REALITY TCP/443 + PQ ML-KEM-768)
   --equalizer            Open Native ResonanceFX Audio Equalizer & Spatial Studio
-  --about                Open About Unicore OS (Version, Developer, Hardware & Updates)
+  --about                Open About UniCore OS (Version, Developer, Hardware & Updates)
   --tab <NAME>           Open initial tab: apps | store[:retro] | dev | ai | install | system | settings[:wifi|bluetooth|audio|display|appearance|printers|security|power|users|ecosystem]
   --state-dir <DIR>      Override sandbox registry root (default: /data/uniload or .uniload_state)
   --apps-dir <DIR>       Override .desktop applications folder (default: ~/.local/share/applications)
@@ -201,7 +205,16 @@ pub fn parse_args(args: &[String]) -> Result<Option<ParsedCli>, String> {
                 mode = LaunchMode::FamilyHub(1);
             }
             "--themes" | "--theme-studio" => {
-                mode = LaunchMode::ThemeStudio;
+                mode = LaunchMode::ThemeStudio(0);
+            }
+            "--wallpapers" | "--wallpaper" => {
+                mode = LaunchMode::ThemeStudio(1);
+            }
+            "--screensaver" | "--screensavers" => {
+                mode = LaunchMode::ThemeStudio(2);
+            }
+            "--update" | "--updates" | "--system-update" => {
+                mode = LaunchMode::UpdateCenter;
             }
             "--control-panel" | "--panel" => {
                 mode = LaunchMode::ControlPanel;

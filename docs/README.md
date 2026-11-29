@@ -1,8 +1,8 @@
-# Unicore OS Documentation Portal (`v4.1.0`)
+# UniCore OS Documentation Portal (`v4.2.0`)
 
 > **Developer & Architect:** Raja Zahidi bin Raja Abdullah (`rajazahidi@aol.com`)
 
-Welcome to the official engineering, operational, security, and end-user documentation suite for **Unicore OS `v4.1.0`** — an original, lightweight, immutable, zero-trust desktop operating system engineered on **Alpine Linux 3.22 (`musl`)**, **Linux Kernel 6.15 (`linux-edge`)**, **Mesa 25.1**, **Wayland (`labwc` + `waybar` + `unicore-desktop-icons`)**, **PipeWire**, and **Rust + Slint** for `x86_64` (2005 512 MB legacy PCs through 2026 Intel/AMD/NVIDIA systems) and `aarch64` (ARM64 UEFI).
+Welcome to the official engineering, operational, security, and end-user documentation suite for **UniCore OS `v4.2.0`** — an original, lightweight, immutable, zero-trust desktop operating system engineered on **Alpine Linux 3.22 (`musl`)**, **Linux Kernel 6.15 (`linux-edge`)**, **Mesa 25.1**, **Wayland (`labwc` + `waybar` + `unicore-desktop-icons`)**, **PipeWire**, and **Rust + Slint** for `x86_64` (2005 512 MB legacy PCs through 2026 Intel/AMD/NVIDIA systems) and `aarch64` (ARM64 UEFI).
 
 ---
 

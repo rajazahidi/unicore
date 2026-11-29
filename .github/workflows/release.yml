@@ -88,7 +88,7 @@ jobs:
           echo "==> Building static Rust uniload & unicore-aegis-vpn (${TARGET_ARCH}-unknown-linux-musl)"
           cargo build --release --target "${TARGET_ARCH}-unknown-linux-musl" -p uniload -p unicore-aegis-vpn
 
-          echo "==> Extracting Alpine 3.22 musl dynamic sysroot & compiling ResonanceFX DSP, Unicore Boot Splash & Desktop Icons (${TARGET_ARCH})"
+          echo "==> Extracting Alpine 3.22 musl dynamic sysroot & compiling ResonanceFX DSP, UniCore Boot Splash, Desktop Icons & Screensaver (${TARGET_ARCH})"
           MUSL_SYSROOT="/tmp/alpine-musl-sysroot-${TARGET_ARCH}"
           mkdir -p "${MUSL_SYSROOT}" os-builder/out/ci-bins
           docker run --rm \
@@ -96,6 +96,7 @@ jobs:
             -v "${PWD}/core/resonance-fx:/rfx:ro" \
             -v "${PWD}/core/bootsplash:/bs:ro" \
             -v "${PWD}/core/desktop-icons:/di:ro" \
+            -v "${PWD}/core/screensaver:/ss:ro" \
             -v "${PWD}/os-builder/out/ci-bins:/bins" \
             alpine:3.22 /bin/sh -c "
               set -eu
@@ -118,7 +119,10 @@ jobs:
               cp -a /di /tmp/di-build
               make -C /tmp/di-build check
               cp /tmp/di-build/unicore-desktop-icons /bins/unicore-desktop-icons
-              chmod 0755 /bins/libunicore_resonance_fx.so /bins/unicore-resonance-test /bins/unicore-bootsplash /bins/unicore-desktop-icons
+              cp -a /ss /tmp/ss-build
+              make -C /tmp/ss-build check
+              cp /tmp/ss-build/unicore-screensaver /bins/unicore-screensaver
+              chmod 0755 /bins/libunicore_resonance_fx.so /bins/unicore-resonance-test /bins/unicore-bootsplash /bins/unicore-desktop-icons /bins/unicore-screensaver
             "
 
           echo "==> Building unicore-center (dynamic musl for Alpine 3.22 ${TARGET_ARCH})"
@@ -143,6 +147,7 @@ jobs:
               /bins/unicore-aegis-vpn self-test
               /bins/unicore-resonance-test /bins/libunicore_resonance_fx.so
               /bins/unicore-desktop-icons --check
+              /bins/unicore-screensaver --check
             "
 
       - name: Fetch offline Win32/Win16 gaming runtimes (x86_64)
@@ -407,6 +412,7 @@ jobs:
             -e "RESONANCE_TEST_OVERRIDE=/work/os-builder/out/ci-bins/unicore-resonance-test" \
             -e "BOOTSPLASH_BIN_OVERRIDE=/work/os-builder/out/ci-bins/unicore-bootsplash" \
             -e "DESKTOP_ICONS_BIN_OVERRIDE=/work/os-builder/out/ci-bins/unicore-desktop-icons" \
+            -e "SCREENSAVER_BIN_OVERRIDE=/work/os-builder/out/ci-bins/unicore-screensaver" \
             -e "WINETRICKS_SCRIPT_OVERRIDE=/work/win32-assets/winetricks" \
             -e "CDEMU_PREBUILT_TARBALL_OVERRIDE=/work/retro-assets/cdemu-prebuilt-${TARGET_ARCH}.tar.gz" \
             -e "SHIM_DIR_OVERRIDE=/work/shim" \
