@@ -48,10 +48,10 @@ pub struct ThemePresetInfo {
 pub const THEME_PRESETS: [ThemePresetInfo; 10] = [
     ThemePresetInfo {
         id: "midnight",
-        name_en: "UniCore Midnight",
-        name_ms: "UniCore Tengah Malam",
-        subtitle_en: "Dark • Windows 11 Bar",
-        subtitle_ms: "Gelap • Bar Windows 11",
+        name_en: "Fragaria Midnight",
+        name_ms: "Fragaria Tengah Malam",
+        subtitle_en: "Dark • Modern Centered Bar",
+        subtitle_ms: "Gelap • Bar Tengah Moden",
         base_theme: "dark",
         layout: "win11",
         taskbar_style: "docked",
@@ -61,14 +61,14 @@ pub const THEME_PRESETS: [ThemePresetInfo; 10] = [
         preview_win_hex: "#1e293b",
         preview_title_hex: "#0f172a",
         preview_bar_hex: "#0f172a",
-        preview_accent_hex: "#38bdf8",
+        preview_accent_hex: "#f43f5e",
     },
     ThemePresetInfo {
         id: "daylight",
-        name_en: "UniCore Daylight",
-        name_ms: "UniCore Siang Cerah",
-        subtitle_en: "Light • Windows 11 Bar",
-        subtitle_ms: "Cerah • Bar Windows 11",
+        name_en: "Fragaria Daylight",
+        name_ms: "Fragaria Siang Cerah",
+        subtitle_en: "Light • Modern Centered Bar",
+        subtitle_ms: "Cerah • Bar Tengah Moden",
         base_theme: "light",
         layout: "win11",
         taskbar_style: "docked",
@@ -241,7 +241,7 @@ pub const KB_LAYOUTS: [(&str, &str); 21] = [
     ("colemak", "English Colemak (colemak)"),
 ];
 pub const DESKTOP_LAYOUTS: [(&str, &str); 3] = [
-    ("win11", "Modern Centered Bar (Windows 11)"),
+    ("win11", "Modern Centered Bar"),
     ("win10", "Classic Bottom Bar (Left Start)"),
     ("macos", "Top Bar Dock (Full Width)"),
 ];

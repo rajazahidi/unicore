@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <openbox_menu>
-  <menu id="root-menu" label="UniCore Desktop">
+  <menu id="root-menu" label="Fragaria Desktop">
     <item label="Refresh Desktop">
       <action name="Execute" command="/usr/libexec/unicore-personalize apply" />
     </item>
@@ -13,20 +13,20 @@
       </item>
     </menu>
     <separator />
+    <item label="Themes &amp; Wallpaper">
+      <action name="Execute" command="/usr/bin/unicore-center --themes" />
+    </item>
     <item label="Display Settings">
       <action name="Execute" command="/usr/bin/unicore-center --tab settings:display" />
     </item>
-    <item label="Personalize (10 Themes)">
-      <action name="Execute" command="/usr/bin/unicore-center --themes" />
-    </item>
     <separator />
-    <item label="Open in Terminal">
-      <action name="Execute" command="foot" />
-    </item>
-    <item label="Computer Explorer">
+    <item label="This PC (Files)">
       <action name="Execute" command="pcmanfm /home/unicore" />
     </item>
-    <menu id="system-menu" label="System &amp; Tools">
+    <item label="Open Terminal">
+      <action name="Execute" command="foot" />
+    </item>
+    <menu id="system-menu" label="System &amp; Settings">
       <item label="Control Panel">
         <action name="Execute" command="/usr/bin/unicore-center --control-panel" />
       </item>
@@ -36,14 +36,14 @@
       <item label="Storage Manager">
         <action name="Execute" command="/usr/bin/unicore-center --storage" />
       </item>
-      <item label="Region &amp; Keyboard">
+      <item label="Language &amp; Keyboard">
         <action name="Execute" command="/usr/bin/unicore-center --region" />
       </item>
       <separator />
       <item label="AegisTunnel VPN">
         <action name="Execute" command="/usr/bin/unicore-center --vpn" />
       </item>
-      <item label="ResonanceFX Equalizer">
+      <item label="Audio Equalizer">
         <action name="Execute" command="/usr/bin/unicore-center --equalizer" />
       </item>
       <separator />
@@ -52,6 +52,10 @@
       </item>
       <item label="Task Manager">
         <action name="Execute" command="/usr/libexec/unicore-toggle --taskmgr" />
+      </item>
+      <separator />
+      <item label="About Fragaria OS">
+        <action name="Execute" command="/usr/bin/unicore-center --about" />
       </item>
     </menu>
     <separator />

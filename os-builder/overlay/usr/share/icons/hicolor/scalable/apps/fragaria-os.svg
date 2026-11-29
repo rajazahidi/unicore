@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="fgBg" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#2a1122"/>
+      <stop offset="100%" stop-color="#0b0812"/>
+    </radialGradient>
+    <linearGradient id="fgRuby" x1="25%" y1="15%" x2="80%" y2="95%">
+      <stop offset="0%" stop-color="#ff4d79"/>
+      <stop offset="50%" stop-color="#e11d48"/>
+      <stop offset="100%" stop-color="#881337"/>
+    </linearGradient>
+    <linearGradient id="fgFacet" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.38"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.18"/>
+    </linearGradient>
+    <linearGradient id="fgLeaf" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#fgBg)" stroke="#fb7185" stroke-opacity="0.35" stroke-width="2"/>
+  <!-- Stem -->
+  <path d="M64 33 C64 24 69 19 73 16" fill="none" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
+  <!-- Crystal Strawberry Body -->
+  <path d="M64 38 C44 33 27 46 31 69 C35 90 52 108 64 112 C76 108 93 90 97 69 C101 46 84 33 64 38 Z" fill="url(#fgRuby)"/>
+  <!-- Geometric crystal facet overlay -->
+  <polygon points="64,38 38,54 64,74 90,54" fill="url(#fgFacet)"/>
+  <polygon points="38,54 64,74 64,112 42,88" fill="#ffffff" fill-opacity="0.06"/>
+  <!-- Golden Dewdrop Seeds -->
+  <g fill="#fde68a">
+    <ellipse cx="47" cy="60" rx="2.3" ry="3.4"/>
+    <ellipse cx="64" cy="62" rx="2.3" ry="3.4"/>
+    <ellipse cx="81" cy="60" rx="2.3" ry="3.4"/>
+    <ellipse cx="52" cy="78" rx="2.2" ry="3.2"/>
+    <ellipse cx="76" cy="78" rx="2.2" ry="3.2"/>
+    <ellipse cx="64" cy="94" rx="2.1" ry="3.1"/>
+  </g>
+  <!-- 5-Leaf Emerald Botanical Crown -->
+  <path d="M64 36 C51 27 39 27 33 34 C44 38 54 40 64 42 Z" fill="url(#fgLeaf)"/>
+  <path d="M64 36 C77 27 89 27 95 34 C84 38 74 40 64 42 Z" fill="url(#fgLeaf)"/>
+  <path d="M64 35 C55 24 47 21 43 26 C50 32 57 37 64 41 Z" fill="#34d399"/>
+  <path d="M64 35 C73 24 81 21 85 26 C78 32 71 37 64 41 Z" fill="#34d399"/>
+  <path d="M64 35 C58 42 58 49 64 53 C70 49 70 42 64 35 Z" fill="#10b981"/>
+</svg>

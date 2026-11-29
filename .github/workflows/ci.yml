@@ -52,12 +52,16 @@ jobs:
       - name: Run workspace unit & integration tests
         run: cargo test --workspace
 
-      - name: Build & test ResonanceFX C++17 PipeWire LADSPA plugin & Animated Boot Splash
+      - name: Build & test ResonanceFX DSP, Fragaria Boot Splash & Desktop Icons
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libgtk-3-dev libgtk-layer-shell-dev pkg-config
           make -C core/resonance-fx test
           make -C core/resonance-fx clean
           make -C core/bootsplash test
           make -C core/bootsplash clean
+          make -C core/desktop-icons check
+          make -C core/desktop-icons clean
 
       - name: Verify cross-architecture musl checks (x86_64 & aarch64)
         run: |

@@ -378,12 +378,12 @@ write_waybar_config() {
   ],
   "custom/widgets": {
     "format": "\\uf013",
-    "tooltip-format": "UniCore Control Panel",
+    "tooltip-format": "Fragaria Control Panel",
     "on-click": "/usr/bin/unicore-center --control-panel &"
   },
   "custom/start": {
-    "format": "\\uf00a",
-    "tooltip-format": "Start (Super)",
+    "format": "\\uf3a5",
+    "tooltip-format": "Fragaria Start Menu (Super)",
     "on-click": "/usr/libexec/unicore-toggle --start-menu"
   },
   "custom/search": {
@@ -393,17 +393,17 @@ write_waybar_config() {
   },
   "custom/files": {
     "format": "\\uf07b",
-    "tooltip-format": "Computer Explorer (Super+E)",
+    "tooltip-format": "This PC & Files (Super+E)",
     "on-click": "pcmanfm /home/unicore &"
   },
   "custom/browser": {
     "format": "\\uf0ac",
-    "tooltip-format": "Web Browser (Super+W)",
+    "tooltip-format": "Google Chrome (Super+W)",
     "on-click": "/usr/bin/unicore-browser &"
   },
   "custom/center": {
     "format": "\\uf290",
-    "tooltip-format": "UniCore App Store & Center (Super+C)",
+    "tooltip-format": "Fragaria App Store (Super+C)",
     "on-click": "/usr/libexec/unicore-toggle --tab store"
   },
   "custom/taskmgr": {
@@ -620,7 +620,7 @@ EOF
         else
             cat <<'EOF' >> "${CFG_ROOT}/waybar/style.css"
 
-/* Edge-to-Edge Docked Windows 11 Taskbar */
+/* Edge-to-Edge Docked Modern Taskbar */
 window#waybar {
     margin: 0;
     border-radius: 0;
@@ -737,13 +737,10 @@ EOF
                 pkill -x swaybg >/dev/null 2>&1 || true
                 swaybg -i "${UNICORE_WALLPAPER}" -m fill </dev/null >/dev/null 2>&1 &
             fi
-            if command -v pcmanfm >/dev/null 2>&1; then
+            if [ -x /usr/libexec/fragaria-desktop-icons ]; then
+                pkill -x fragaria-desktop-icons >/dev/null 2>&1 || true
                 if [ "${UNICORE_DESKTOP_ICONS}" = "yes" ]; then
-                    if ! pgrep -f "[p]cmanfm --desktop" >/dev/null 2>&1; then
-                        pcmanfm --desktop </dev/null >/dev/null 2>&1 &
-                    fi
-                else
-                    pkill -f "[p]cmanfm --desktop" >/dev/null 2>&1 || true
+                    /usr/libexec/fragaria-desktop-icons </dev/null >/tmp/fragaria-desktop-icons.log 2>&1 &
                 fi
             fi
             if command -v waybar >/dev/null 2>&1 && pgrep -x waybar >/dev/null 2>&1; then
@@ -761,8 +758,8 @@ shift || true
 case "${cmd}" in
     list-presets)
         cat <<'EOF'
-midnight|UniCore Midnight|dark|win11|docked|blue|/usr/share/unicore/wallpaper.png
-daylight|UniCore Daylight|light|win11|docked|blue|/usr/share/unicore/wallpaper-light.png
+midnight|Fragaria Midnight|dark|win11|docked|rose|/usr/share/unicore/wallpaper.png
+daylight|Fragaria Daylight|light|win11|docked|rose|/usr/share/unicore/wallpaper-light.png
 aurora|Aurora Violet|dark|win11|docked|purple|/usr/share/unicore/wallpaper-aurora.png
 nordic|Nordic Frost|dark|macos|floating|blue|/usr/share/unicore/wallpaper-nordic.png
 dracula|Dracula Neon|dark|win11|docked|purple|/usr/share/unicore/wallpaper-dracula.png

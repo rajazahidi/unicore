@@ -443,7 +443,7 @@ EOF
         sync_shortcuts || true
         rm -rf "${work_dir}"
         trap - EXIT
-        echo "Aurora Store installed! Open it from Start Menu or Android UI to download Play Store apps."
+        echo "Aurora Store installed! Open it from Start Menu or Mobile Subsystem to browse & install mobile apps."
         ;;
 
     *)

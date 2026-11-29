@@ -1,15 +1,18 @@
-# UniCore OS `v2.0.0` — Official User Manual (English)
+# Fragaria OS `v3.0.0` — Official User Manual (English)
 
-Welcome to **UniCore OS `v2.0.0` (Sovereign Desktop Edition)** — a fast, modern, zero-bloat desktop operating system designed to feel immediately familiar while giving you bank-grade privacy, native Post-Quantum VPN, studio-grade audio DSP, and effortless compatibility with Linux, Desktop PC (`.exe`/`.msi`/DOS), Web Apps, and Mobile (`.apk`) applications.
+> **Developer & Architect:** Raja Zahidi bin Raja Abdullah (`rajazahidi@aol.com`)
+
+Welcome to **Fragaria OS `v3.0.0`** — an original, fast, zero-bloat universal desktop operating system crafted for effortless everyday usability with real clickable Desktop Icons, bank-grade privacy, native Post-Quantum VPN, studio-grade audio Equalizer, and invisible automatic execution for desktop apps (`.exe`/`.msi`/`.com`/`.bat`), optical game discs (`.iso`/`.cue`/`.bin`/`.mds`/`.nrg`), Web Apps, and Mobile (`.apk`) applications.
 
 ---
 
 ## 1. Getting Around Your Desktop
 
-### 1.1 Start Menu, Taskbar & Right-Click Menus
-- **Start Menu (`Super` / Meta key or bottom-left grid icon):** Instant search across all installed apps, 8 pinned quick-launch apps, category tabs (*All, Internet, Office, Media, Games, System*), personal folder shortcuts (*Docs, Downloads, Pictures*), Emoji Picker, and Power menu.
-- **Taskbar:** Displays pinned shortcuts, open windows, System Tray (background apps & USB Safe Eject), Audio/Volume indicator, AI Copilot pill (`AI`), Quick Settings drawer, Clock (24h or 12h), and Power button.
-- **Desktop Right-Click Menu:** Right-click any empty space on the desktop to **Create New Folder**, **Create New Text Document**, open **Control Panel**, **Device Manager**, **Storage Manager**, **Display Settings**, **10 Desktop Themes**, **AegisTunnel VPN**, **ResonanceFX Equalizer**, or **Terminal**.
+### 1.1 Desktop Icons, Start Menu, Taskbar & Right-Click Menus
+- **Clickable Desktop Icons (`~/Desktop`):** Real desktop shortcuts (*This PC, Google Chrome, App Store, Game Hub, Fragaria Center, Trash*) plus any folder, document, or app shortcut you create — double-click to open, right-click for quick actions (*Open, Copy Path, Move to Trash*).
+- **Start Menu (`Super` / Meta key or bottom ruby crystal icon):** Instant search across all apps, 12 pinned everyday apps, 6 recommended quick tools, *All apps >* alphabetical list, personal folder shortcuts, Emoji Picker, and Power menu.
+- **Taskbar:** Displays Control Panel icon, centered Start + Search + Files + Google Chrome + App Store + open window icons, Quick Settings cluster, Clock (24h or 12h), and Show Desktop sliver.
+- **Desktop Right-Click Menu:** Right-click any empty desktop space for **New Folder**, **New Text Document**, **Themes & Wallpaper**, **Display Settings**, **Control Panel**, **About Fragaria OS**, **Refresh Desktop**, or **Open Terminal**.
 - **Computer Explorer (`Super + E`):** Browse local folders, internal drives, USB sticks (auto-mounted plug-and-play), and `~/Cloud` drives. Right-click any file or folder to **Open Terminal Here**, **Copy Path**, **Print File**, **Extract Here / Compress to ZIP**, or **Run in Sandbox**.
 
 ### 1.2 Essential Keyboard Shortcuts

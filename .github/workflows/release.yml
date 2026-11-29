@@ -88,17 +88,19 @@ jobs:
           echo "==> Building static Rust uniload & unicore-aegis-vpn (${TARGET_ARCH}-unknown-linux-musl)"
           cargo build --release --target "${TARGET_ARCH}-unknown-linux-musl" -p uniload -p unicore-aegis-vpn
 
-          echo "==> Extracting Alpine 3.22 musl dynamic sysroot & compiling ResonanceFX DSP + Animated Boot Splash (${TARGET_ARCH})"
+          echo "==> Extracting Alpine 3.22 musl dynamic sysroot & compiling ResonanceFX DSP, Fragaria Boot Splash & Desktop Icons (${TARGET_ARCH})"
           MUSL_SYSROOT="/tmp/alpine-musl-sysroot-${TARGET_ARCH}"
           mkdir -p "${MUSL_SYSROOT}" os-builder/out/ci-bins
           docker run --rm \
             -v "${MUSL_SYSROOT}:/out" \
             -v "${PWD}/core/resonance-fx:/rfx:ro" \
             -v "${PWD}/core/bootsplash:/bs:ro" \
+            -v "${PWD}/core/desktop-icons:/di:ro" \
             -v "${PWD}/os-builder/out/ci-bins:/bins" \
             alpine:3.22 /bin/sh -c "
               set -eu
-              apk add --no-cache musl-dev linux-headers libgcc gcc g++ make
+              echo 'http://dl-cdn.alpinelinux.org/alpine/v3.22/community' >> /etc/apk/repositories
+              apk add --no-cache musl-dev linux-headers libgcc gcc g++ make pkgconf gtk+3.0-dev gtk-layer-shell-dev
               cp -L /lib/ld-musl-${TARGET_ARCH}.so.1 /out/ld-musl-${TARGET_ARCH}.so.1
               cp -L /lib/ld-musl-${TARGET_ARCH}.so.1 /out/libc.so
               cp -L /usr/lib/Scrt1.o /usr/lib/crti.o /usr/lib/crtn.o /usr/lib/libdl.a /out/
@@ -113,7 +115,10 @@ jobs:
               /tmp/bs-build/unicore-bootsplash --render-ppm /tmp/bs_test.ppm --frame 18 --width 1280 --height 800
               test -s /tmp/bs_test.ppm
               cp /tmp/bs-build/unicore-bootsplash /bins/unicore-bootsplash
-              chmod 0755 /bins/libunicore_resonance_fx.so /bins/unicore-resonance-test /bins/unicore-bootsplash
+              cp -a /di /tmp/di-build
+              make -C /tmp/di-build check
+              cp /tmp/di-build/fragaria-desktop-icons /bins/fragaria-desktop-icons
+              chmod 0755 /bins/libunicore_resonance_fx.so /bins/unicore-resonance-test /bins/unicore-bootsplash /bins/fragaria-desktop-icons
             "
 
           echo "==> Building unicore-center (dynamic musl for Alpine 3.22 ${TARGET_ARCH})"
@@ -131,11 +136,13 @@ jobs:
             -v "${PWD}/os-builder/out/ci-bins:/bins:ro" \
             alpine:3.22 /bin/sh -c "
               set -eu
-              apk add --no-cache libgcc libstdc++ fontconfig freetype libxkbcommon wayland-libs-client
+              echo 'http://dl-cdn.alpinelinux.org/alpine/v3.22/community' >> /etc/apk/repositories
+              apk add --no-cache libgcc libstdc++ fontconfig freetype libxkbcommon wayland-libs-client gtk+3.0 gtk-layer-shell
               ldd /bins/unicore-center
               /bins/unicore-center --check
               /bins/unicore-aegis-vpn self-test
               /bins/unicore-resonance-test /bins/libunicore_resonance_fx.so
+              /bins/fragaria-desktop-icons --check
             "
 
       - name: Fetch offline Win32/Win16 gaming runtimes (x86_64)
@@ -401,6 +408,7 @@ jobs:
             -e "RESONANCE_SO_OVERRIDE=/work/os-builder/out/ci-bins/libunicore_resonance_fx.so" \
             -e "RESONANCE_TEST_OVERRIDE=/work/os-builder/out/ci-bins/unicore-resonance-test" \
             -e "BOOTSPLASH_BIN_OVERRIDE=/work/os-builder/out/ci-bins/unicore-bootsplash" \
+            -e "DESKTOP_ICONS_BIN_OVERRIDE=/work/os-builder/out/ci-bins/fragaria-desktop-icons" \
             -e "WINETRICKS_SCRIPT_OVERRIDE=/work/win32-assets/winetricks" \
             -e "CDEMU_PREBUILT_TARBALL_OVERRIDE=/work/retro-assets/cdemu-prebuilt-${TARGET_ARCH}.tar.gz" \
             -e "BOX86_ROMS_TARBALL_OVERRIDE=/work/retro-assets/86box-roms-v6.0.tar.gz" \

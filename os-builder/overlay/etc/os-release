@@ -1,6 +1,9 @@
-NAME="UniCore OS"
-ID=unicore
+NAME="Fragaria OS"
+ID=fragaria
 ID_LIKE=alpine
-VERSION_ID="2.2.0"
-PRETTY_NAME="UniCore OS 2.2.0 (Chrome & Retro PC Gaming Suite Edition)"
+VERSION_ID="3.0.0"
+PRETTY_NAME="Fragaria OS 3.0.0"
+VENDOR_NAME="Raja Zahidi bin Raja Abdullah"
 HOME_URL="https://github.com/rajazahidi/unicore"
+SUPPORT_URL="mailto:rajazahidi@aol.com"
+BUG_REPORT_URL="mailto:rajazahidi@aol.com"

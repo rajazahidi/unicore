@@ -1,8 +1,8 @@
-//! Windows 11 / Zorin OS familiarity modules for `unicore-center`:
+//! Modern everyday desktop shell modules for Fragaria OS (`unicore-center`):
 //! - Native Graphical Start Menu (`--start-menu`) app discovery, search & launch
-//! - Windows 11 Emoji Picker (`--emoji` / `Win+.`)
+//! - Emoji Picker (`--emoji` / `Super+.`)
 //! - Friendly non-technical hardware header summary
-//! - OOBE 1-click Starter App Bundles
+//! - First-run 1-click Starter App Bundles
 
 use std::collections::HashSet;
 use std::fs;
@@ -146,7 +146,7 @@ pub fn insert_emoji(symbol: &str) -> Result<String, String> {
     Ok(format!("Copied & ready: {clean}"))
 }
 
-/// Curated 8 core apps pinned at the top of the Windows 11 / Zorin-style Start Menu.
+/// Curated 8 core apps pinned at the top of the Fragaria Start Menu.
 pub fn builtin_pinned_apps(lang: UiLang) -> Vec<DesktopAppItem> {
     let ms = matches!(lang, UiLang::Ms);
     vec![
@@ -233,7 +233,7 @@ pub fn builtin_pinned_apps(lang: UiLang) -> Vec<DesktopAppItem> {
     ]
 }
 
-/// Curated 12 core apps for the Windows 11-style 6x2 Pinned grid in Start Menu.
+/// Curated 12 core apps for the 6x2 Pinned grid in Fragaria Start Menu.
 pub fn builtin_win11_pinned_apps(lang: UiLang) -> Vec<DesktopAppItem> {
     let ms = matches!(lang, UiLang::Ms);
     vec![
@@ -360,7 +360,7 @@ pub fn builtin_win11_pinned_apps(lang: UiLang) -> Vec<DesktopAppItem> {
     ]
 }
 
-/// Curated 6 Recommended quick-access tools shown in the lower half of the Windows 11 Start Menu.
+/// Curated 6 Recommended quick-access tools shown in the lower half of the Fragaria Start Menu.
 pub fn builtin_win11_recommended_apps(lang: UiLang) -> Vec<DesktopAppItem> {
     let ms = matches!(lang, UiLang::Ms);
     vec![
@@ -621,22 +621,12 @@ pub fn builtin_gamehub_apps(lang: UiLang) -> Vec<DesktopAppItem> {
     vec![
         DesktopAppItem {
             id: "unicore-gamehub".to_string(),
-            name: if ms { "Hab Permainan (Game Hub)" } else { "Unified Game Hub" }.to_string(),
-            comment: if ms { "Semua game 98/XP, DOS, Steam, Lutris, Bottles, Android + Gamepad & Cloud Save" } else { "All 98/XP, DOS, Steam, Lutris, Bottles, Android games + Gamepad & Cloud Saves" }.to_string(),
+            name: if ms { "Hab Permainan" } else { "Game Hub" }.to_string(),
+            comment: if ms { "Semua permainan klasik & moden dalam satu tempat, alat kawalan & sandaran awan" } else { "All classic & modern games in one place, controllers & cloud save backups" }.to_string(),
             category: "gaming".to_string(),
             exec_cmd: "/usr/bin/unicore-center --games".to_string(),
             badge: "GH".to_string(),
             accent_hex: "#7c3aed".to_string(),
-            pinned: false,
-        },
-        DesktopAppItem {
-            id: "unicore-retro-suite".to_string(),
-            name: if ms { "Retro PC & CD Maya (CDEmu)" } else { "Retro PC & Virtual CD (CDEmu)" }.to_string(),
-            comment: if ms { "86Box + pek ROM v6.0, DOSBox-X 3dfx, Lutris, Bottles & pemacu CD maya (.bin/.cue/.mdf/.nrg)" } else { "86Box + v6.0 ROMs, DOSBox-X 3dfx, Lutris, Bottles & CDEmu virtual CD (.bin/.cue/.mdf/.nrg)" }.to_string(),
-            category: "gaming".to_string(),
-            exec_cmd: "/usr/bin/unicore-center --retro-suite".to_string(),
-            badge: "CD".to_string(),
-            accent_hex: "#ea580c".to_string(),
             pinned: false,
         },
     ]

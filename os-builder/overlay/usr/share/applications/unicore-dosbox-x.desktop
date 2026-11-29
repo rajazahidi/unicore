@@ -7,5 +7,6 @@ Comment=3dfx Voodoo Glide DOS/Win95 emulator tuned for EF2000, Archimedean Dynas
 Exec=/usr/bin/unicore-dosbox-x
 Icon=applications-games
 Terminal=false
+NoDisplay=true
 Categories=Game;Emulator;
 StartupNotify=true

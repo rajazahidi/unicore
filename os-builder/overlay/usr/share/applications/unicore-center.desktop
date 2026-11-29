@@ -1,11 +1,12 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=UniCore App Center
-GenericName=App & Security Center
-Comment=Run Windows, Android & Native apps and manage compatibility and permissions
+Name=Fragaria Center
+Name[ms]=Pusat Fragaria
+GenericName=Fragaria OS Center
+Comment=Manage apps, games, themes, devices, and Fragaria OS settings
 Exec=/usr/bin/unicore-center
-Icon=preferences-system
+Icon=fragaria-os
 StartupWMClass=unicore_center
 Terminal=false
 Categories=System;Settings;

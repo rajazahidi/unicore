@@ -1,16 +1,18 @@
 /*
- * UniCore OS Native 30 FPS Animated Framebuffer Boot Splash (/sbin/unicore-bootsplash)
+ * Fragaria OS Native 30 FPS Animated Framebuffer Boot Splash (/sbin/unicore-bootsplash)
+ * Developed by Raja Zahidi bin Raja Abdullah <rajazahidi@aol.com>
  *
- * Pure C11, zero external libraries beyond -lm (compiles to ~35 KB static musl binary).
+ * Pure C11, zero external libraries beyond -lm (compiles to ~38 KB static musl binary).
  * Works across Legacy BIOS (vesafb), UEFI (efifb/simpledrm), and KMS DRM fbdev emulation
  * at any resolution (640x480 .. 3840x2160) and 16/24/32-bpp pixel format.
  *
- * Visual design:
- *   - Pure sleek obsidian-black (#000000) background
- *   - Anti-aliased luminous 4-pane crystalline UniCore OS emblem centered on screen
- *   - Subtle crisp "UNICORE OS" wordmark
- *   - Smooth 30 FPS accelerating/decelerating 6-dot orbiting spinner ring
- *   - Consumes 0 MB RAM after exit (clean SIGTERM handoff right before Wayland starts)
+ * Original visual design (100% bespoke Fragaria OS identity):
+ *   - Deep midnight-obsidian (#06040a) canvas with soft breathing crimson-rose halo
+ *   - Anti-aliased faceted Crystal Strawberry emblem (ruby heart + 5-leaf emerald crown
+ *     + subtle stem + 9 warm golden dewdrop seeds + top-left specular glass sheen)
+ *   - Crisp "FRAGARIA OS" wordmark and subtle "BY RAJA ZAHIDI" attribution
+ *   - Silky 30 FPS luminous ruby-to-emerald comet ribbon progress bar
+ *   - Consumes 0 MB RAM after exit (clean SIGTERM handoff right before compositor starts)
  */
 
 #define _POSIX_C_SOURCE 200809L
@@ -52,7 +54,6 @@ static inline uint8_t to_u8(float v) {
     return (uint8_t)(iv < 0 ? 0 : (iv > 255 ? 255 : iv));
 }
 
-/* Signed distance to an axis-aligned rounded box centered at (cx, cy) with half-extents (hx, hy) and corner radius r */
 static inline float sdf_round_box(float x, float y, float cx, float cy, float hx, float hy, float r) {
     float qx = fabsf(x - cx) - (hx - r);
     float qy = fabsf(y - cy) - (hy - r);
@@ -63,21 +64,59 @@ static inline float sdf_round_box(float x, float y, float cx, float cy, float hx
     return outside + inside - r;
 }
 
-/* Minimal 5x7 crisp bitmap font for "UNICORE OS" */
+/* Distance to a pointed leaf petal oriented along angle theta from (ox, oy) */
+static float sdf_leaf(float x, float y, float ox, float oy, float angle, float len, float wid) {
+    float dx = x - ox;
+    float dy = y - oy;
+    float ca = cosf(angle);
+    float sa = sinf(angle);
+    /* Local coordinates: lx along leaf axis (0..len), ly perpendicular */
+    float lx = dx * ca + dy * sa;
+    float ly = -dx * sa + dy * ca;
+    if (lx < -3.0f || lx > len + 3.0f) {
+        float clx = clampf(lx, 0.0f, len);
+        return sqrtf((lx - clx) * (lx - clx) + ly * ly);
+    }
+    float t = clampf(lx / len, 0.0f, 1.0f);
+    /* Pointed botanical leaf profile: widest around t = 0.38, tapered tip at t = 1 */
+    float half_w = wid * sinf(powf(t, 0.78f) * (float)M_PI);
+    float dy_edge = fabsf(ly) - half_w;
+    if (lx < 0.0f) return sqrtf(lx * lx + ly * ly);
+    if (lx > len) return sqrtf((lx - len) * (lx - len) + ly * ly);
+    return dy_edge;
+}
+
+/* Distance to a line segment (for the curved emerald stem) */
+static float sdf_segment(float x, float y, float ax, float ay, float bx, float by, float rad) {
+    float pax = x - ax, pay = y - ay;
+    float bax = bx - ax, bay = by - ay;
+    float denom = bax * bax + bay * bay;
+    float h = denom > 1e-6f ? clampf((pax * bax + pay * bay) / denom, 0.0f, 1.0f) : 0.0f;
+    float dx = pax - bax * h;
+    float dy = pay - bay * h;
+    return sqrtf(dx * dx + dy * dy) - rad;
+}
+
+/* Crisp 5x7 bitmap font for "FRAGARIA OS" and "BY RAJA ZAHIDI" */
 typedef struct {
     char ch;
     const char *rows[7];
 } Glyph5x7;
 
 static const Glyph5x7 kFont[] = {
-    {'U', {"10001", "10001", "10001", "10001", "10001", "10001", "01110"}},
-    {'N', {"10001", "11001", "10101", "10011", "10001", "10001", "10001"}},
+    {'A', {"01110", "10001", "10001", "11111", "10001", "10001", "10001"}},
+    {'B', {"11110", "10001", "10001", "11110", "10001", "10001", "11110"}},
+    {'D', {"11110", "10001", "10001", "10001", "10001", "10001", "11110"}},
+    {'F', {"11111", "10000", "10000", "11110", "10000", "10000", "10000"}},
+    {'G', {"01110", "10001", "10000", "10111", "10001", "10001", "01110"}},
+    {'H', {"10001", "10001", "10001", "11111", "10001", "10001", "10001"}},
     {'I', {"01110", "00100", "00100", "00100", "00100", "00100", "01110"}},
-    {'C', {"01110", "10001", "10000", "10000", "10000", "10001", "01110"}},
+    {'J', {"00111", "00010", "00010", "00010", "10010", "10010", "01100"}},
     {'O', {"01110", "10001", "10001", "10001", "10001", "10001", "01110"}},
     {'R', {"11110", "10001", "10001", "11110", "10100", "10010", "10001"}},
-    {'E', {"11111", "10000", "10000", "11110", "10000", "10000", "11111"}},
     {'S', {"01111", "10000", "10000", "01110", "00001", "00001", "11110"}},
+    {'Y', {"10001", "10001", "01010", "00100", "00100", "00100", "00100"}},
+    {'Z', {"11111", "00001", "00010", "00100", "01000", "10000", "11111"}},
     {' ', {"00000", "00000", "00000", "00000", "00000", "00000", "00000"}},
 };
 
@@ -91,7 +130,7 @@ static const Glyph5x7 *find_glyph(char c) {
 typedef struct {
     int w;
     int h;
-    uint8_t *rgb; /* w * h * 3 packed RGB888 backbuffer */
+    uint8_t *rgb;
 } Canvas;
 
 static void canvas_blend_px(Canvas *c, int x, int y, uint8_t r, uint8_t g, uint8_t b, float a) {
@@ -107,38 +146,65 @@ static void canvas_blend_px(Canvas *c, int x, int y, uint8_t r, uint8_t g, uint8
     }
 }
 
-/* Draw centered 4-pane luminous UniCore crystalline emblem (Windows 11-inspired modern geometry) */
-static void draw_emblem(Canvas *c, float cx, float cy, float scale, float pulse) {
-    float pane = 36.0f * scale;
-    float gap = 5.0f * scale;
-    float half = pane * 0.5f;
-    float rad = 6.5f * scale;
-    float glow_rad = 150.0f * scale;
+/* Approximate signed distance to the Fragaria OS Crystal Strawberry body */
+static float sdf_strawberry_body(float x, float y, float cx, float cy, float S) {
+    float u = (x - cx) / S;
+    float v = (y - cy) / S;
+    /* Vertical span v in [-0.74, +0.94] */
+    if (v < -0.74f) {
+        float du = fmaxf(fabsf(u) - 0.16f, 0.0f);
+        float dv = -0.74f - v;
+        return sqrtf(du * du + dv * dv) * S;
+    }
+    if (v > 0.94f) {
+        float dv = v - 0.94f;
+        return sqrtf(u * u + dv * dv) * S;
+    }
+    float t = (v + 0.74f) / 1.68f; /* 0 at top shoulders, 1 at bottom jewel tip */
+    /* Plump symmetric strawberry profile: lush upper shoulders tapering to a graceful rounded tip */
+    float half_w = 0.86f * powf(sinf(t * (float)M_PI), 0.68f) * (1.26f - 0.50f * t);
+    /* Gentle crown dimple right at the very top center */
+    if (t < 0.16f) {
+        float dimple = (0.16f - t) * 0.45f * expf(-u * u * 18.0f);
+        if (fabsf(u) < 0.25f && t < dimple) {
+            return (dimple - t) * S;
+        }
+    }
+    return (fabsf(u) - half_w) * S;
+}
+
+/* Draw the 100% original Fragaria OS faceted Crystal Strawberry emblem */
+static void draw_fragaria_emblem(Canvas *c, float cx, float cy, float scale, float pulse) {
+    float S = 64.0f * scale;
+    float body_cy = cy + 12.0f * scale;
+    float crown_y = body_cy - 0.66f * S;
+    float glow_rad = 175.0f * scale;
 
     int x0 = (int)(cx - glow_rad); if (x0 < 0) x0 = 0;
     int x1 = (int)(cx + glow_rad); if (x1 >= c->w) x1 = c->w - 1;
     int y0 = (int)(cy - glow_rad); if (y0 < 0) y0 = 0;
     int y1 = (int)(cy + glow_rad); if (y1 >= c->h) y1 = c->h - 1;
 
-    /* 4 pane centers */
-    const float pcx[4] = {
-        cx - gap * 0.5f - half,
-        cx + gap * 0.5f + half,
-        cx - gap * 0.5f - half,
-        cx + gap * 0.5f + half
+    /* 9 symmetrical golden dewdrop seeds (u, v in strawberry body units) */
+    static const float kSeeds[9][2] = {
+        {-0.42f, -0.22f}, { 0.00f, -0.18f}, { 0.42f, -0.22f},
+        {-0.30f,  0.14f}, { 0.00f,  0.18f}, { 0.30f,  0.14f},
+        {-0.16f,  0.48f}, { 0.16f,  0.48f},
+        { 0.00f,  0.70f}
     };
-    const float pcy[4] = {
-        cy - gap * 0.5f - half,
-        cy - gap * 0.5f - half,
-        cy + gap * 0.5f + half,
-        cy + gap * 0.5f + half
-    };
-    /* Subtle multi-tone sapphire-cyan Windows 11 Bloom palette across the 4 panes */
-    const float pr[4] = {  56.0f,  96.0f,  14.0f,  38.0f };
-    const float pg[4] = { 189.0f, 165.0f, 165.0f, 132.0f };
-    const float pb[4] = { 248.0f, 250.0f, 233.0f, 245.0f };
 
-    float glow_boost = 0.85f + 0.15f * pulse;
+    /* 5 emerald crown leaves fanning outward from crown_y */
+    static const float kLeafAngles[5] = {
+        (float)(-M_PI * 0.88), /* far left */
+        (float)(-M_PI * 0.68), /* mid left */
+        (float)( M_PI * 0.50), /* center front drooping slightly */
+        (float)(-M_PI * 0.32), /* mid right */
+        (float)(-M_PI * 0.12)  /* far right */
+    };
+    static const float kLeafLens[5] = { 0.56f, 0.46f, 0.40f, 0.46f, 0.56f };
+    static const float kLeafWids[5] = { 0.16f, 0.15f, 0.17f, 0.15f, 0.16f };
+
+    float glow_boost = 0.84f + 0.16f * pulse;
 
     for (int y = y0; y <= y1; ++y) {
         float fy = (float)y;
@@ -148,28 +214,93 @@ static void draw_emblem(Canvas *c, float cx, float cy, float scale, float pulse)
             float dx = fx - cx;
             float dy = fy - cy;
             float dist = sqrtf(dx * dx + dy * dy);
-            float r = 0.0f, g = 0.0f, b = 0.0f;
 
-            /* Soft ambient sapphire halo on pure black */
+            /* Deep midnight-obsidian base + breathing crimson/emerald ambient aura */
+            float r = 6.0f, g = 4.0f, b = 10.0f;
             if (dist < glow_rad) {
                 float t = 1.0f - dist / glow_rad;
-                float g2 = t * t * t * glow_boost;
-                r += 10.0f * g2;
-                g += 46.0f * g2;
-                b += 86.0f * g2;
+                float g3 = t * t * t * glow_boost;
+                float top_mix = clampf((crown_y - fy) / (95.0f * scale) + 0.3f, 0.0f, 1.0f);
+                /* Warm ruby aura around berry, hint of mint-emerald aura above crown */
+                r += (88.0f * (1.0f - 0.65f * top_mix) + 12.0f * top_mix) * g3;
+                g += (14.0f * (1.0f - top_mix) + 64.0f * top_mix) * g3;
+                b += (38.0f * (1.0f - top_mix) + 48.0f * top_mix) * g3;
             }
 
-            /* 4 rounded panes with smooth 1.2px edge anti-aliasing + subtle specular top-left sheen */
-            for (int k = 0; k < 4; ++k) {
-                float d = sdf_round_box(fx, fy, pcx[k], pcy[k], half, half, rad);
-                if (d < 1.2f) {
-                    float a = clampf(0.5f - d * 0.85f, 0.0f, 1.0f);
-                    float lx = clampf((fx - (pcx[k] - half)) / pane, 0.0f, 1.0f);
-                    float ly = clampf((fy - (pcy[k] - half)) / pane, 0.0f, 1.0f);
-                    float sheen = (1.0f - 0.55f * (lx * 0.5f + ly * 0.7f)) * (0.94f + 0.06f * pulse);
-                    float cr = clampf(pr[k] * sheen + 28.0f * (1.0f - ly) * (1.0f - lx), 0.0f, 255.0f);
-                    float cg = clampf(pg[k] * sheen + 32.0f * (1.0f - ly) * (1.0f - lx), 0.0f, 255.0f);
-                    float cb = clampf(pb[k] * sheen + 20.0f * (1.0f - ly) * (1.0f - lx), 0.0f, 255.0f);
+            /* 1. Curved emerald stem behind crown */
+            float d_stem = sdf_segment(fx, fy,
+                cx, crown_y + 2.0f * scale,
+                cx + 7.0f * scale, crown_y - 24.0f * scale,
+                3.2f * scale);
+            if (d_stem < 1.3f) {
+                float a = clampf(0.5f - d_stem * 0.85f, 0.0f, 1.0f);
+                float cr = 18.0f, cg = 165.0f, cb = 110.0f;
+                r = r * (1.0f - a) + cr * a;
+                g = g * (1.0f - a) + cg * a;
+                b = b * (1.0f - a) + cb * a;
+            }
+
+            /* 2. Faceted Crystal Strawberry Body */
+            float d_body = sdf_strawberry_body(fx, fy, cx, body_cy, S);
+            if (d_body < 1.3f) {
+                float a = clampf(0.5f - d_body * 0.85f, 0.0f, 1.0f);
+                float u = (fx - cx) / S;
+                float v = (fy - body_cy) / S;
+
+                /* Spherical ruby shading + crisp geometric crystal facet modulation */
+                float light = clampf(0.88f - 0.38f * u - 0.34f * v, 0.28f, 1.18f);
+                float facet = 1.0f + 0.09f * sinf(u * 5.2f + v * 3.1f) * cosf(v * 4.4f - u * 2.2f);
+                float br = (0.94f + 0.06f * pulse) * light * facet;
+
+                float cr = clampf(238.0f * br, 0.0f, 255.0f);
+                float cg = clampf(32.0f * br + 16.0f * clampf(-v, 0.0f, 1.0f), 0.0f, 255.0f);
+                float cb = clampf(82.0f * br + 12.0f * clampf(u, 0.0f, 1.0f), 0.0f, 255.0f);
+
+                /* Curved specular glass highlight along upper-left crystal shoulder */
+                float hx = (u + 0.34f) * 1.45f;
+                float hy = (v + 0.32f) * 1.10f;
+                float spec = expf(-(hx * hx + hy * hy) * 5.2f) * 0.52f;
+                cr = clampf(cr + 255.0f * spec, 0.0f, 255.0f);
+                cg = clampf(cg + 210.0f * spec, 0.0f, 255.0f);
+                cb = clampf(cb + 225.0f * spec, 0.0f, 255.0f);
+
+                /* Subtle luminous ruby rim light along inner edge */
+                if (d_body > -4.5f * scale && d_body < 0.0f) {
+                    float rim = (1.0f - fabsf(d_body) / (4.5f * scale)) * 0.25f;
+                    cr = clampf(cr + 255.0f * rim, 0.0f, 255.0f);
+                    cg = clampf(cg + 120.0f * rim, 0.0f, 255.0f);
+                    cb = clampf(cb + 150.0f * rim, 0.0f, 255.0f);
+                }
+
+                /* Golden dewdrop seeds embedded inside the berry */
+                for (int s = 0; s < 9; ++s) {
+                    float su = (u - kSeeds[s][0]) * 1.45f;
+                    float sv = (v - kSeeds[s][1]) * 0.92f;
+                    float sd = sqrtf(su * su + sv * sv);
+                    if (sd < 0.075f) {
+                        float sa = clampf((0.068f - sd) / 0.022f, 0.0f, 1.0f);
+                        float glint = 0.85f + 0.15f * sinf(pulse * (float)M_PI + (float)s * 0.7f);
+                        cr = cr * (1.0f - sa) + (254.0f * glint) * sa;
+                        cg = cg * (1.0f - sa) + (218.0f * glint) * sa;
+                        cb = cb * (1.0f - sa) + (112.0f * glint) * sa;
+                    }
+                }
+
+                r = r * (1.0f - a) + cr * a;
+                g = g * (1.0f - a) + cg * a;
+                b = b * (1.0f - a) + cb * a;
+            }
+
+            /* 3. 5-Leaf Emerald Botanical Crown overlaid crisply at top of berry */
+            for (int k = 0; k < 5; ++k) {
+                float d_leaf = sdf_leaf(fx, fy, cx, crown_y, kLeafAngles[k],
+                                        kLeafLens[k] * S, kLeafWids[k] * S);
+                if (d_leaf < 1.2f) {
+                    float a = clampf(0.5f - d_leaf * 0.85f, 0.0f, 1.0f);
+                    float grad = clampf(1.0f - (fy - (crown_y - 26.0f * scale)) / (52.0f * scale), 0.15f, 1.0f);
+                    float cr = 16.0f + 38.0f * grad;
+                    float cg = 148.0f + 82.0f * grad;
+                    float cb = 96.0f + 56.0f * grad;
                     r = r * (1.0f - a) + cr * a;
                     g = g * (1.0f - a) + cg * a;
                     b = b * (1.0f - a) + cb * a;
@@ -208,78 +339,97 @@ static void draw_wordmark(Canvas *c, const char *text, int cx, int y0, int px_sc
     }
 }
 
-/* Windows 11-style accelerating/decelerating 6-dot orbiting boot spinner */
-static void draw_spinner_ring(Canvas *c, float cx, float cy, float radius, float dot_rad, float t_sec) {
-    int pad = (int)(radius + dot_rad + 6.0f);
-    int x0 = (int)(cx - pad); if (x0 < 0) x0 = 0;
-    int x1 = (int)(cx + pad); if (x1 >= c->w) x1 = c->w - 1;
-    int y0 = (int)(cy - pad); if (y0 < 0) y0 = 0;
-    int y1 = (int)(cy + pad); if (y1 >= c->h) y1 = c->h - 1;
+/* Original Fragaria OS luminous ruby-to-emerald comet wave progress bar */
+static void draw_progress_wave(Canvas *c, float cx, float cy, float bar_w, float bar_h, float t_sec) {
+    float hx = bar_w * 0.5f;
+    float hy = bar_h * 0.5f;
+    float rad = hy;
+    int pad = 10;
+    int x0 = (int)(cx - hx - (float)pad); if (x0 < 0) x0 = 0;
+    int x1 = (int)(cx + hx + (float)pad); if (x1 >= c->w) x1 = c->w - 1;
+    int y0 = (int)(cy - hy - (float)pad); if (y0 < 0) y0 = 0;
+    int y1 = (int)(cy + hy + (float)pad); if (y1 >= c->h) y1 = c->h - 1;
 
-    /* Clear spinner region to pure black cleanly each frame */
+    /* Smooth sinusoidal ping-pong comet sweep across track */
+    float sweep = 0.5f + 0.42f * sinf(t_sec * 2.2f);
+    float comet_x = (cx - hx) + sweep * bar_w;
+    float comet_sigma = bar_w * 0.22f;
+
     for (int y = y0; y <= y1; ++y) {
-        uint8_t *row = c->rgb + ((size_t)y * (size_t)c->w + (size_t)x0) * 3u;
-        memset(row, 0, (size_t)(x1 - x0 + 1) * 3u);
-    }
+        float fy = (float)y;
+        uint8_t *row = c->rgb + (size_t)y * (size_t)c->w * 3u;
+        for (int x = x0; x <= x1; ++x) {
+            float fx = (float)x;
+            float r = 6.0f, g = 4.0f, b = 10.0f;
 
-    const int kDots = 6;
-    const float kCycle = 2.4f; /* seconds per full orbit */
-    for (int i = 0; i < kDots; ++i) {
-        float phase = fmodf(t_sec - (float)i * 0.165f, kCycle);
-        if (phase < 0.0f) phase += kCycle;
-        float u = phase / kCycle; /* 0..1 */
+            /* Subtle ruby-rose underglow beneath the moving comet */
+            float gdx = (fx - comet_x) / (comet_sigma * 1.25f);
+            float gdy = (fy - cy) / (hy + 7.0f);
+            float halo = expf(-(gdx * gdx + gdy * gdy) * 1.8f);
+            r += 72.0f * halo;
+            g += 18.0f * halo;
+            b += 36.0f * halo;
 
-        /* Classic Win11 cubic-eased double-revolution bunching & spreading */
-        float ease = u < 0.5f
-            ? 2.0f * u * u
-            : 1.0f - 2.0f * (1.0f - u) * (1.0f - u);
-        float angle = (float)(-M_PI * 0.5) + ease * (float)(2.0 * M_PI);
-
-        /* Soft fade-in / fade-out at the top seam */
-        float vis = 1.0f;
-        if (u < 0.06f) vis = u / 0.06f;
-        else if (u > 0.92f) vis = (1.0f - u) / 0.08f;
-
-        float dx_pos = cx + cosf(angle) * radius;
-        float dy_pos = cy + sinf(angle) * radius;
-        int bx0 = (int)(dx_pos - dot_rad - 2.0f);
-        int bx1 = (int)(dx_pos + dot_rad + 2.0f);
-        int by0 = (int)(dy_pos - dot_rad - 2.0f);
-        int by1 = (int)(dy_pos + dot_rad + 2.0f);
-
-        for (int y = by0; y <= by1; ++y) {
-            for (int x = bx0; x <= bx1; ++x) {
-                float d = sqrtf(((float)x - dx_pos) * ((float)x - dx_pos) +
-                                ((float)y - dy_pos) * ((float)y - dy_pos));
-                if (d < dot_rad + 1.2f) {
-                    float a = clampf(dot_rad + 0.5f - d, 0.0f, 1.0f) * vis;
-                    canvas_blend_px(c, x, y, 240, 248, 255, a);
-                }
+            float d = sdf_round_box(fx, fy, cx, cy, hx, hy, rad);
+            if (d < 1.2f) {
+                float a = clampf(0.5f - d * 0.85f, 0.0f, 1.0f);
+                /* Frosted dark-plum track */
+                float tr = 34.0f, tg = 24.0f, tb = 44.0f;
+                /* Luminous comet ribbon: coral-ruby -> rose -> mint-emerald tip */
+                float cd = (fx - comet_x) / comet_sigma;
+                float inten = expf(-cd * cd * 2.2f);
+                float mint_tip = clampf((fx - (cx - hx)) / bar_w, 0.0f, 1.0f);
+                float cr = 244.0f * (1.0f - 0.35f * mint_tip) + 52.0f * (0.35f * mint_tip);
+                float cg = 63.0f * (1.0f - 0.55f * mint_tip) + 211.0f * (0.55f * mint_tip);
+                float cb = 94.0f * (1.0f - 0.45f * mint_tip) + 153.0f * (0.45f * mint_tip);
+                float fr = tr * (1.0f - inten) + cr * inten;
+                float fg = tg * (1.0f - inten) + cg * inten;
+                float fb = tb * (1.0f - inten) + cb * inten;
+                r = r * (1.0f - a) + fr * a;
+                g = g * (1.0f - a) + fg * a;
+                b = b * (1.0f - a) + fb * a;
             }
+
+            uint8_t *px = row + (size_t)x * 3u;
+            px[0] = to_u8(r);
+            px[1] = to_u8(g);
+            px[2] = to_u8(b);
         }
     }
 }
 
 static void render_full_frame(Canvas *c, float t_sec) {
-    memset(c->rgb, 0, (size_t)c->w * (size_t)c->h * 3u);
+    /* Fill deep midnight-obsidian background (#06040a) */
+    size_t total = (size_t)c->w * (size_t)c->h;
+    for (size_t i = 0; i < total; ++i) {
+        c->rgb[i * 3 + 0] = 6;
+        c->rgb[i * 3 + 1] = 4;
+        c->rgb[i * 3 + 2] = 10;
+    }
+
     float min_dim = (float)(c->w < c->h ? c->w : c->h);
     float scale = clampf(min_dim / 680.0f, 0.65f, 2.2f);
     float cx = (float)c->w * 0.5f;
-    float emblem_cy = (float)c->h * 0.40f;
+    float emblem_cy = (float)c->h * 0.39f;
     float pulse = 0.5f + 0.5f * sinf(t_sec * 2.1f);
 
-    draw_emblem(c, cx, emblem_cy, scale, pulse);
+    draw_fragaria_emblem(c, cx, emblem_cy, scale, pulse);
 
-    int text_scale = (int)(2.6f * scale + 0.5f);
+    int text_scale = (int)(2.8f * scale + 0.5f);
     if (text_scale < 2) text_scale = 2;
-    int text_y = (int)(emblem_cy + 62.0f * scale);
-    draw_wordmark(c, "UNICORE OS", (int)cx, text_y, text_scale, 226, 232, 240);
+    int text_y = (int)(emblem_cy + 88.0f * scale);
+    draw_wordmark(c, "FRAGARIA OS", (int)cx, text_y, text_scale, 248, 250, 252);
 
-    float spin_cy = (float)c->h * 0.72f;
-    float spin_r = 24.0f * scale;
-    float dot_r = 3.4f * scale;
-    if (dot_r < 2.6f) dot_r = 2.6f;
-    draw_spinner_ring(c, cx, spin_cy, spin_r, dot_r, t_sec);
+    float bar_cy = (float)c->h * 0.72f;
+    float bar_w = 224.0f * scale;
+    float bar_h = 6.5f * scale;
+    if (bar_h < 5.0f) bar_h = 5.0f;
+    draw_progress_wave(c, cx, bar_cy, bar_w, bar_h, t_sec);
+
+    int sub_scale = (int)(1.4f * scale + 0.5f);
+    if (sub_scale < 1) sub_scale = 1;
+    int sub_y = (int)((float)c->h * 0.88f);
+    draw_wordmark(c, "BY RAJA ZAHIDI", (int)cx, sub_y, sub_scale, 138, 124, 152);
 }
 
 static int write_ppm(const Canvas *c, const char *path) {
@@ -317,7 +467,6 @@ static void blit_to_fb(
                          + (size_t)vinfo->xoffset * bytes_pp;
         const uint8_t *src_row = c->rgb + (size_t)y * (size_t)c->w * 3u;
         if (bpp == 32u && r_off == 16u && g_off == 8u && b_off == 0u) {
-            /* Fast path: standard XRGB8888 / BGRA */
             uint32_t *d32 = (uint32_t *)dst_row;
             for (int x = 0; x < c->w; ++x) {
                 uint32_t r = src_row[x * 3 + 0];
@@ -404,7 +553,6 @@ int main(int argc, char **argv) {
         }
     }
 
-    /* Headless self-test / CI verification mode */
     if (render_ppm) {
         if (render_w < 320 || render_w > 4096) render_w = 1280;
         if (render_h < 240 || render_h > 2160) render_h = 800;
@@ -417,7 +565,7 @@ int main(int argc, char **argv) {
             fprintf(stderr, "Failed writing splash PPM: %s\n", render_ppm);
             return 1;
         }
-        printf("{\"bootsplash\":\"ok\",\"width\":%d,\"height\":%d,\"frame\":%d,\"path\":\"%s\"}\n",
+        printf("{\"bootsplash\":\"ok\",\"os\":\"Fragaria OS\",\"width\":%d,\"height\":%d,\"frame\":%d,\"path\":\"%s\"}\n",
                render_w, render_h, render_frame, render_ppm);
         return 0;
     }
@@ -441,12 +589,11 @@ int main(int argc, char **argv) {
     signal(SIGINT, handle_sig);
     signal(SIGHUP, handle_sig);
 
-    /* Wait briefly for /dev/fb0 (simpledrm / efifb / vesafb) */
     int fb_fd = -1;
     for (int tries = 0; tries < 25 && !g_stop; ++tries) {
         fb_fd = open("/dev/fb0", O_RDWR);
         if (fb_fd >= 0) break;
-        struct timespec ts = {0, 100000000L}; /* 100ms */
+        struct timespec ts = {0, 100000000L};
         nanosleep(&ts, NULL);
     }
     if (fb_fd < 0) return 0;
@@ -484,27 +631,26 @@ int main(int argc, char **argv) {
     struct timespec start_ts;
     clock_gettime(CLOCK_MONOTONIC, &start_ts);
 
-    /* Initial full-screen draw */
     render_full_frame(&c, 0.0f);
     blit_to_fb(fb_mem, &finfo, &vinfo, &c, 0, c.h - 1);
 
     float min_dim = (float)(c.w < c.h ? c.w : c.h);
     float scale = clampf(min_dim / 680.0f, 0.65f, 2.2f);
     float cx = (float)c.w * 0.5f;
-    float emblem_cy = (float)c.h * 0.40f;
-    float spin_cy = (float)c.h * 0.72f;
-    float spin_r = 24.0f * scale;
-    float dot_r = 3.4f * scale;
-    if (dot_r < 2.6f) dot_r = 2.6f;
+    float emblem_cy = (float)c.h * 0.39f;
+    float bar_cy = (float)c.h * 0.72f;
+    float bar_w = 224.0f * scale;
+    float bar_h = 6.5f * scale;
+    if (bar_h < 5.0f) bar_h = 5.0f;
 
-    int text_scale = (int)(2.6f * scale + 0.5f);
+    int text_scale = (int)(2.8f * scale + 0.5f);
     if (text_scale < 2) text_scale = 2;
-    int text_y = (int)(emblem_cy + 62.0f * scale);
+    int text_y = (int)(emblem_cy + 88.0f * scale);
 
-    int emblem_y0 = (int)(emblem_cy - 150.0f * scale);
-    int emblem_y1 = (int)(emblem_cy + 150.0f * scale);
-    int spin_y0 = (int)(spin_cy - spin_r - dot_r - 6.0f);
-    int spin_y1 = (int)(spin_cy + spin_r + dot_r + 6.0f);
+    int emblem_y0 = (int)(emblem_cy - 175.0f * scale);
+    int emblem_y1 = (int)(emblem_cy + 175.0f * scale);
+    int bar_y0 = (int)(bar_cy - bar_h * 0.5f - 12.0f);
+    int bar_y1 = (int)(bar_cy + bar_h * 0.5f + 12.0f);
 
     int frame = 0;
     while (!g_stop) {
@@ -514,14 +660,13 @@ int main(int argc, char **argv) {
                       + (float)(now_ts.tv_nsec - start_ts.tv_nsec) * 1e-9f;
         if (max_secs > 0 && elapsed >= (float)max_secs) break;
 
-        /* Update 30 FPS orbiting ring every frame + gentle emblem pulse every 3rd frame */
-        draw_spinner_ring(&c, cx, spin_cy, spin_r, dot_r, elapsed);
-        blit_to_fb(fb_mem, &finfo, &vinfo, &c, spin_y0, spin_y1);
+        draw_progress_wave(&c, cx, bar_cy, bar_w, bar_h, elapsed);
+        blit_to_fb(fb_mem, &finfo, &vinfo, &c, bar_y0, bar_y1);
 
         if ((frame % 3) == 0) {
             float pulse = 0.5f + 0.5f * sinf(elapsed * 2.1f);
-            draw_emblem(&c, cx, emblem_cy, scale, pulse);
-            draw_wordmark(&c, "UNICORE OS", (int)cx, text_y, text_scale, 226, 232, 240);
+            draw_fragaria_emblem(&c, cx, emblem_cy, scale, pulse);
+            draw_wordmark(&c, "FRAGARIA OS", (int)cx, text_y, text_scale, 248, 250, 252);
             blit_to_fb(fb_mem, &finfo, &vinfo, &c, emblem_y0, emblem_y1);
         }
 

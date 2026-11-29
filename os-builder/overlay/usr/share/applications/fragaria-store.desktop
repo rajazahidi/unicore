@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=App Store
+Name[ms]=Kedai Aplikasi
+Comment=Discover and install verified desktop, office, creative, and gaming apps
+Exec=/usr/bin/unicore-center --tab store
+Icon=system-software-install
+Terminal=false
+Categories=System;
+StartupNotify=true

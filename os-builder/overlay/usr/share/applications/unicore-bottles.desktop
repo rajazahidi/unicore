@@ -7,5 +7,6 @@ Comment=Isolated Wine/DXVK/cnc-ddraw runner for XP games & 2D RTS classics like 
 Exec=/usr/bin/unicore-bottles
 Icon=applications-games
 Terminal=false
+NoDisplay=true
 Categories=Game;
 StartupNotify=true

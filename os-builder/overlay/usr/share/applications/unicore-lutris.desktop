@@ -7,5 +7,6 @@ Comment=Game manager for XP-era & 2D RTS games like 7th Legion with CDEmu CD-ROM
 Exec=/usr/bin/unicore-lutris
 Icon=applications-games
 Terminal=false
+NoDisplay=true
 Categories=Game;
 StartupNotify=true

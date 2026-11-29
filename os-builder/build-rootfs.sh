@@ -82,6 +82,7 @@ MIRROR_COMM="http://dl-cdn.alpinelinux.org/alpine/v${ALPINE_VERSION}/community"
 DESKTOP_PKGS=(
     fuzzel
     pcmanfm
+    gtk-layer-shell
     grim
     shared-mime-info
     desktop-file-utils
@@ -524,6 +525,9 @@ if [[ -n "${RESONANCE_TEST_OVERRIDE:-}" && -f "${RESONANCE_TEST_OVERRIDE}" ]]; t
 fi
 if [[ -n "${BOOTSPLASH_BIN_OVERRIDE:-}" && -f "${BOOTSPLASH_BIN_OVERRIDE}" ]]; then
     install -m 0755 "${BOOTSPLASH_BIN_OVERRIDE}" "${ROOTFS_DIR}/usr/sbin/unicore-bootsplash"
+fi
+if [[ -n "${DESKTOP_ICONS_BIN_OVERRIDE:-}" && -f "${DESKTOP_ICONS_BIN_OVERRIDE}" ]]; then
+    install -m 0755 "${DESKTOP_ICONS_BIN_OVERRIDE}" "${ROOTFS_DIR}/usr/libexec/fragaria-desktop-icons"
 fi
 chmod 0755 \
     "${ROOTFS_DIR}/usr/bin/unicore-browser" \
@@ -1007,7 +1011,7 @@ fi
 echo "==> Packing immutable SquashFS root image (comp=${SQUASH_COMP}): ${SQUASH_IMG}"
 mksquashfs "${ROOTFS_DIR}" "${SQUASH_IMG}" -comp "${SQUASH_COMP}" -noappend
 
-OS_VERSION="2.2.0"
+OS_VERSION="3.0.0"
 if [[ -r "${ROOTFS_DIR}/etc/os-release" ]]; then
     parsed_ver="$(awk -F= '$1=="VERSION_ID"{gsub(/["'\'']/, "", $2); print $2; exit}' "${ROOTFS_DIR}/etc/os-release" 2>/dev/null || true)"
     [[ -n "${parsed_ver}" ]] && OS_VERSION="${parsed_ver}"
@@ -1068,12 +1072,12 @@ set gfxpayload=keep
 set timeout=3
 set default=0
 
-menuentry "UniCore OS ${OS_VERSION} (Universal Desktop - ${ARCH})" {
+menuentry "Fragaria OS ${OS_VERSION} (Universal Desktop - ${ARCH})" {
     linux /boot/vmlinuz-${ARCH} console=tty1 quiet loglevel=3 vt.global_cursor_default=0
     initrd /boot/initramfs-${ARCH}.img
 }
 
-menuentry "UniCore OS ${OS_VERSION} (Safe / Legacy VESA & Serial Debug Mode)" {
+menuentry "Fragaria OS ${OS_VERSION} (Safe / Legacy VESA & Serial Debug Mode)" {
     linux /boot/vmlinuz-${ARCH} console=tty1 console=${SERIAL_DEV} nomodeset
     initrd /boot/initramfs-${ARCH}.img
 }

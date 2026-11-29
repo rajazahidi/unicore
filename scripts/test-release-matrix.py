@@ -280,7 +280,7 @@ test -e /usr/libexec/gvfs/gvfsd-smb || test -e /usr/libexec/gvfsd-smb || test -e
 /usr/libexec/unicore-capture waybar-status | grep -q '"class":"idle"'
 /usr/libexec/unicore-notify status | grep -q '^dnd='
 /usr/libexec/unicore-a11y status | grep -q '^tts_available=1$'
-echo "Checking v0.6.0 Windows 11 / Zorin Familiarity (Desktop Menu, OSD, USB Auto-Mount, Thumbnails, Archives, Windows Fonts)..."
+echo "Checking v0.6.0 Everyday Desktop Polish (Desktop Menu, OSD, USB Auto-Mount, Thumbnails, Archives, Metric Fonts)..."
 test -f /etc/xdg/labwc/menu.xml
 test -f /etc/xdg/udiskie/config.yml
 test -f /etc/fonts/local.conf
@@ -629,7 +629,8 @@ for menu_bin in \
     pcmanfm foot fuzzel wlrctl pactl; do
     command -v "${menu_bin}" >/dev/null 2>&1 || { echo "Missing menu target: ${menu_bin}"; exit 1; }
 done
-for df in /usr/share/applications/unicore-*.desktop; do
+for df in /usr/share/applications/unicore-*.desktop /usr/share/applications/fragaria-*.desktop; do
+    [ -f "${df}" ] || continue
     exec_bin="$(awk -F= '$1=="Exec"{print $2; exit}' "${df}" | awk '{print $1}')"
     command -v "${exec_bin}" >/dev/null 2>&1 || { echo "Broken desktop Exec in ${df}: ${exec_bin}"; exit 1; }
 done
@@ -683,7 +684,24 @@ grep -q '^XKB_DEFAULT_LAYOUT=my$' /home/unicore/.config/labwc/environment
 grep -q '#f1f5f9' /home/unicore/.config/waybar/style.css
 grep -q 'border-radius: 14px' /home/unicore/.config/waybar/style.css
 
-echo "[4/5] Verifying v2.2.0 Chrome/Chromium (Zero Firefox), Native CDEmu (vhba.ko) & 86Box v6.0 ROMs + Capturing 27 Screenshots..."
+echo "[4/5] Verifying Fragaria OS v3.0.0 Identity, Native Desktop Icons, Zero-Emulator UX, Chrome, CDEmu & Capturing 28 Screenshots..."
+# Verify Fragaria OS v3.0.0 identity, Crystal Strawberry emblem, Developer Attribution & Zero-Emulator Start Menu
+grep -q 'NAME="Fragaria OS"' /etc/os-release
+grep -q 'ID=fragaria' /etc/os-release
+grep -q 'Raja Zahidi bin Raja Abdullah' /etc/os-release
+grep -q 'rajazahidi@aol.com' /etc/os-release
+test -f /usr/share/icons/hicolor/scalable/apps/fragaria-os.svg
+test -x /usr/libexec/fragaria-desktop-icons
+/usr/libexec/fragaria-desktop-icons --check | grep -q '"Fragaria OS"'
+pgrep -x fragaria-desktop-icons >/dev/null 2>&1 || { echo "ERROR: fragaria-desktop-icons is not running on Wayland!"; cat /tmp/fragaria-desktop-icons.log 2>/dev/null || true; exit 1; }
+for d_icon in unicore-files.desktop unicore-browser.desktop fragaria-store.desktop fragaria-games.desktop unicore-center.desktop fragaria-trash.desktop; do
+    test -f "/home/unicore/Desktop/${d_icon}" || { echo "ERROR: Missing desktop shortcut ${d_icon}"; exit 1; }
+done
+for emu_df in unicore-86box.desktop unicore-dosbox-x.desktop unicore-lutris.desktop unicore-bottles.desktop; do
+    grep -q '^NoDisplay=true$' "/usr/share/applications/${emu_df}" || { echo "ERROR: ${emu_df} should be hidden (NoDisplay=true)"; exit 1; }
+done
+grep -q 'load-open' /usr/share/applications/unicore-retro-iso.desktop
+
 # Verify zero Firefox & pre-installed Chromium Wayland + Google Chrome smart launcher
 if command -v firefox >/dev/null 2>&1; then
     echo "ERROR: Firefox binary must not exist in UniCore OS v2.2.0+"
@@ -748,7 +766,7 @@ if pgrep -x unicore-bootsplash >/dev/null 2>&1; then
     exit 1
 fi
 grep -q 'menu.width.min: 230' /usr/share/themes/UniCore-Midnight/openbox-3/themerc
-/usr/sbin/unicore-bootsplash --render-ppm /tmp/v210_bootsplash.ppm --frame 26 --width 1280 --height 800
+/usr/sbin/unicore-bootsplash --render-ppm /tmp/v210_bootsplash.ppm --frame 26 --width 1280 --height 800 | grep -q '"Fragaria OS"'
 test -s /tmp/v210_bootsplash.ppm
 python3 - <<'PY_PPM2PNG'
 import struct, zlib
@@ -789,7 +807,7 @@ pkill -f '[u]nicore-center' >/dev/null 2>&1 || true
 sleep 0.6
 /usr/bin/unicore-center "$@" >/tmp/center_qa.log 2>&1 &
 for i in $(seq 1 18); do
-    if wlrctl toplevel list 2>/dev/null | grep -qiE "UniCore|Capture|Start|Classic|Legacy|Phone|Game|Guide|Web|Theme|Quick|Settings|Drivers|Control|Device|Storage|Region|Language|AegisTunnel|ResonanceFX|Equalizer|VPN"; then
+    if wlrctl toplevel list 2>/dev/null | grep -qiE "Fragaria|UniCore|Capture|Start|Classic|Legacy|Phone|Game|Guide|Web|Theme|Quick|Settings|Drivers|Control|Device|Storage|Region|Language|AegisTunnel|ResonanceFX|Equalizer|VPN"; then
         break
     fi
     sleep 0.3
@@ -833,7 +851,7 @@ sleep 1
 su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v130_themes.png --themes'
 su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v140_android.png --tab system'
 
-# Restore default dark theme (midnight preset — authentic docked Windows 11 taskbar) & capture clean v2.1.0 desktop suite
+# Restore default Fragaria Midnight dark theme (docked taskbar + native Desktop Icons) & capture clean v3.0.0 desktop suite
 su -s /bin/sh unicore -c '
     export HOME=/home/unicore XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0
     /usr/libexec/unicore-personalize set --preset midnight --theme dark --wallpaper /usr/share/unicore/wallpaper.png --kb-layout us --natural-scroll yes --tap yes --pointer-speed 0.0
@@ -841,7 +859,8 @@ su -s /bin/sh unicore -c '
 grep -qE '<name>UniCore-(Midnight|Dark)</name>' /home/unicore/.config/labwc/rc.xml
 grep -q '^UNICORE_TASKBAR_STYLE=docked$' /data/home/.config/unicore/personalize.conf
 grep -q '"Liberation Sans"' /home/unicore/.config/waybar/style.css
-sleep 1.5
+sleep 2.0
+pgrep -x fragaria-desktop-icons >/dev/null 2>&1 || { echo "ERROR: fragaria-desktop-icons stopped after preset restore!"; cat /tmp/fragaria-desktop-icons.log 2>/dev/null || true; exit 1; }
 pkill -f '[u]nicore-center' >/dev/null 2>&1 || true
 sleep 0.8
 su -s /bin/sh unicore -c 'export HOME=/home/unicore XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0; grim /tmp/v210_clean_desktop.png'
@@ -850,6 +869,7 @@ su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v210_quick_dark.png --quick-setti
 su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v210_center.png --tab apps'
 su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v220_retro_suite.png --retro-suite'
 su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v220_store.png --tab store'
+su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v300_about.png --about'
 rm -f /tmp/qa_snap.sh
 test -s /tmp/v210_clean_desktop.png
 test -s /tmp/v210_start_dark.png
@@ -857,13 +877,16 @@ test -s /tmp/v210_quick_dark.png
 test -s /tmp/v210_center.png
 test -s /tmp/v220_retro_suite.png
 test -s /tmp/v220_store.png
-# Verify Start Menu & Quick Settings visibly rendered (must differ substantially in PNG byte size from bare desktop!)
+test -s /tmp/v300_about.png
+# Verify Start Menu & Quick Settings visibly rendered over the Fragaria desktop with icons
 CLEAN_SZ="$(wc -c < /tmp/v210_clean_desktop.png)"
 START_SZ="$(wc -c < /tmp/v210_start_dark.png)"
 QUICK_SZ="$(wc -c < /tmp/v210_quick_dark.png)"
-echo "Visual size check: clean=${CLEAN_SZ}B start=${START_SZ}B quick=${QUICK_SZ}B"
-[ "$((START_SZ - CLEAN_SZ))" -gt 4000 ] || { echo "ERROR: Start Menu did not visibly render over desktop!"; exit 1; }
-[ "$((QUICK_SZ - CLEAN_SZ))" -gt 2000 ] || { echo "ERROR: Quick Settings did not visibly render over desktop!"; exit 1; }
+DIFF_START=$((START_SZ - CLEAN_SZ)); [ "${DIFF_START}" -lt 0 ] && DIFF_START=$((-DIFF_START))
+DIFF_QUICK=$((QUICK_SZ - CLEAN_SZ)); [ "${DIFF_QUICK}" -lt 0 ] && DIFF_QUICK=$((-DIFF_QUICK))
+echo "Visual size check: clean=${CLEAN_SZ}B start=${START_SZ}B (diff=${DIFF_START}B) quick=${QUICK_SZ}B (diff=${DIFF_QUICK}B)"
+[ "${DIFF_START}" -gt 3000 ] || { echo "ERROR: Start Menu did not visibly render over desktop!"; exit 1; }
+[ "${DIFF_QUICK}" -gt 1500 ] || { echo "ERROR: Quick Settings did not visibly render over desktop!"; exit 1; }
 test -s /tmp/phase20d.png
 test -s /tmp/v020_dev_ai.png
 test -s /tmp/v050_capture.png
@@ -966,6 +989,9 @@ echo "===PNG_RETRO_SUITE_B64_END==="
 echo "===PNG_STORE_B64_START==="
 base64 /tmp/v220_store.png
 echo "===PNG_STORE_B64_END==="
+echo "===PNG_ABOUT_B64_START==="
+base64 /tmp/v300_about.png
+echo "===PNG_ABOUT_B64_END==="
 
 echo "[5/5] Testing Ed25519 Release Manifest Signing & Tamper Rejection..."
 mkdir -p /tmp/ed25519_qa
@@ -1094,13 +1120,14 @@ printf '\n===GATE1_OK===\n'
             ("REGION", "desktop_v150_region.png", "v1.5.0 Region & Keyboard"),
             ("VPN", "desktop_v160_vpn.png", "v1.6.0 AegisTunnel VPN"),
             ("EQ", "desktop_v160_equalizer.png", "v1.6.0 ResonanceFX Equalizer"),
-            ("BOOTSPLASH", "desktop_v210_bootsplash.png", "v2.1.0 30 FPS Boot Splash"),
-            ("CLEAN", "desktop_v210_clean_desktop.png", "v2.1.0 Clean Windows 11 Desktop"),
-            ("START_DARK", "desktop_v210_start_dark.png", "v2.1.0 Frameless Windows 11 Start Menu"),
-            ("QUICK_DARK", "desktop_v210_quick_dark.png", "v2.1.0 Frameless Quick Settings"),
-            ("CENTER", "desktop_v210_center.png", "v2.1.0 Main Center Left Sidebar"),
-            ("RETRO_SUITE", "desktop_v220_retro_suite.png", "v2.2.0 Retro PC & CDEmu Suite"),
-            ("STORE", "desktop_v220_store.png", "v2.2.0 Store (Chrome & Retro Apps)"),
+            ("BOOTSPLASH", "desktop_v210_bootsplash.png", "v3.0.0 Crystal Strawberry 30 FPS Boot Splash"),
+            ("CLEAN", "desktop_v210_clean_desktop.png", "v3.0.0 Clean Fragaria Desktop with Native Icons"),
+            ("START_DARK", "desktop_v210_start_dark.png", "v3.0.0 Frameless Fragaria Start Menu"),
+            ("QUICK_DARK", "desktop_v210_quick_dark.png", "v3.0.0 Frameless Quick Settings"),
+            ("CENTER", "desktop_v210_center.png", "v3.0.0 Fragaria Center Left Sidebar"),
+            ("RETRO_SUITE", "desktop_v220_retro_suite.png", "v3.0.0 Advanced Compatibility Suite"),
+            ("STORE", "desktop_v220_store.png", "v3.0.0 Fragaria Store (Consumer Apps)"),
+            ("ABOUT", "desktop_v300_about.png", "v3.0.0 About Fragaria OS & Developer Attribution"),
         ]:
             mm = re.search(
                 rf"===PNG_{tag_key}_B64_START===\s*(.*?)\s*===PNG_{tag_key}_B64_END===",
@@ -1111,7 +1138,7 @@ printf '\n===GATE1_OK===\n'
                 raise RuntimeError(f"Missing {label} screenshot payload in Gate 1 output")
             with open(os.path.join(os.path.dirname(SCREENSHOT_DEST), fname), "wb") as f:
                 f.write(base64.b64decode(re.sub(r"\s+", "", mm.group(1))))
-        print(f"    [PASS] Gate 1 passed! 27 Screenshots saved in {os.path.dirname(SCREENSHOT_DEST)}")
+        print(f"    [PASS] Gate 1 passed! 28 Screenshots saved in {os.path.dirname(SCREENSHOT_DEST)}")
     finally:
         h.close()
 

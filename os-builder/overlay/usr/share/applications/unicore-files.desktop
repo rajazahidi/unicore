@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=Files
-Name[ms]=Fail
-Comment=Browse files and launch .exe / .apk applications
+Name=This PC
+Name[ms]=Komputer Saya
+Comment=Browse folders, USB drives, documents, and installed applications
 Exec=pcmanfm /home/unicore
-Icon=system-file-manager
+Icon=computer
 Terminal=false
 Categories=System;FileManager;

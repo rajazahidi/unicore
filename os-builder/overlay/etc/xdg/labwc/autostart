@@ -15,9 +15,12 @@ file://${USER_HOME}/Cloud Cloud Drives
 EOF_BM
 fi
 for desk_src in \
-    /usr/share/applications/unicore-center.desktop \
     /usr/share/applications/unicore-files.desktop \
-    /usr/share/applications/unicore-browser.desktop; do
+    /usr/share/applications/unicore-browser.desktop \
+    /usr/share/applications/fragaria-store.desktop \
+    /usr/share/applications/fragaria-games.desktop \
+    /usr/share/applications/unicore-center.desktop \
+    /usr/share/applications/fragaria-trash.desktop; do
     base_name="$(basename "${desk_src}")"
     if [ -f "${desk_src}" ] && [ ! -f "${USER_HOME}/Desktop/${base_name}" ]; then
         cp "${desk_src}" "${USER_HOME}/Desktop/${base_name}"
@@ -67,8 +70,8 @@ if [ "${UNICORE_LIGHTWEIGHT_SHELL:-0}" != "1" ]; then
     if [ -f "${WALLPAPER_PATH}" ] && command -v swaybg >/dev/null 2>&1; then
         swaybg -i "${WALLPAPER_PATH}" -m fill >/dev/null 2>&1 &
     fi
-    if [ "${SHOW_DESKTOP_ICONS}" = "yes" ] && command -v pcmanfm >/dev/null 2>&1; then
-        pcmanfm --desktop >/dev/null 2>&1 &
+    if [ "${SHOW_DESKTOP_ICONS}" = "yes" ] && [ -x /usr/libexec/fragaria-desktop-icons ]; then
+        /usr/libexec/fragaria-desktop-icons >/tmp/fragaria-desktop-icons.log 2>&1 &
     fi
     if command -v mako >/dev/null 2>&1; then
         mako >/dev/null 2>&1 &
@@ -99,7 +102,7 @@ if [ "${UNICORE_LIGHTWEIGHT_SHELL:-0}" != "1" ]; then
     fi
 fi
 
-# Launch First-Boot OOBE Wizard on initial boot; once configured, boot straight to a clean Windows 11-style desktop
+# Launch First-Boot OOBE Wizard on initial boot; once configured, boot straight to a clean Fragaria desktop
 if [ -x /usr/bin/unicore-center ] && [ ! -f /data/unicore/oobe.done ]; then
     /usr/bin/unicore-center --oobe >/tmp/unicore-center.log 2>&1 &
 fi

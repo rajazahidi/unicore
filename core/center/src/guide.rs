@@ -61,14 +61,15 @@ pub fn bilingual_guide_chapters(lang: UiLang) -> Vec<GuideChapter> {
         UiLang::En => vec![
             GuideChapter {
                 id: "getting-started",
-                title: "1. Quick Start & Shortcuts".to_string(),
-                subtitle: "UniCore Modern Wayland desktop essentials".to_string(),
+                title: "1. About Fragaria OS & Quick Start".to_string(),
+                subtitle: "Designed & developed by Raja Zahidi bin Raja Abdullah (rajazahidi@aol.com)".to_string(),
                 body: "\
-• Press the Super (Meta) key to open the Graphical Start Menu and search apps.\n\
-• Press Super + . for Emoji Picker, Super + A for AI Copilot, Super + E for Computer Explorer, and PrintScreen for Screenshots & MP4 Recording.\n\
-• Press Ctrl + Shift + Esc anytime to open Task Manager, or Super + L to lock your screen.\n\
-• Customize your taskbar (Floating Dock, Classic Bottom Bar, or Top Bar), 10 Desktop Themes, 12 International Languages, and 21 Keyboard Layouts in Control Panel.".to_string(),
-                tip: "Tip: Right-click any desktop area for New Folder, Control Panel, Device Manager, Storage Manager, or Display Settings.".to_string(),
+• Welcome to Fragaria OS v3.0.0 — a clean, fast, sovereign universal desktop crafted for everyday simplicity.\n\
+• Developer & Architect: Raja Zahidi bin Raja Abdullah  |  Contact: rajazahidi@aol.com\n\
+• Double-click Desktop icons (This PC, Google Chrome, App Store, Game Hub, Fragaria Center, Trash) or press Super to open the Start Menu.\n\
+• Press Super + . for Emoji Picker, Super + A for AI Assistant, Super + E for Files, PrintScreen for Capture, Ctrl + Shift + Esc for Task Manager, or Super + L to lock.\n\
+• Customize 10 Desktop Themes, 12 International Languages, and 21 Keyboard Layouts anytime inside Control Panel.".to_string(),
+                tip: "Tip: Right-click any empty desktop area for New Folder, New Document, Themes, Display Settings, or About Fragaria OS.".to_string(),
             },
             GuideChapter {
                 id: "install-dualboot",
@@ -83,17 +84,15 @@ pub fn bilingual_guide_chapters(lang: UiLang) -> Vec<GuideChapter> {
             },
             GuideChapter {
                 id: "apps-gaming",
-                title: "3. Apps, Store & Classic PC Gaming".to_string(),
-                subtitle: "Unified Game Hub, Simplified Legacy Auto-Tune, Gamepad & Cloud Saves".to_string(),
+                title: "3. Effortless Apps & Classic Games".to_string(),
+                subtitle: "Zero-Emulator Automatic Execution, Game Hub, Controllers & Cloud Saves".to_string(),
                 body: "\
-• Double-click any desktop .exe/.msi, MS-DOS .exe, CD .iso, .zip, or mobile .apk package to run it cleanly inside an isolated UniCore sandbox.\n\
-• Open Unified Game Hub (--games) or Retro PC & Virtual CD Suite (--retro-suite) to launch 86Box (with pre-embedded official v6.0 hardware ROM pack & Win98 SE 3dfx VM profile), DOSBox-X (3dfx Voodoo Glide for EF2000 / Archimedean Dynasty / MechWarrior 2), Lutris & Bottles (WinXP & 2D RTS such as 7th Legion), Steam, RetroArch, and mobile games from one place.\n\
-• Mount vintage optical CD images (.bin/.cue, .mdf/.mds, .nrg, .ccd, .iso) with full Red Book CD-DA background music and SCSI /dev/sr0 presence using built-in Native CDEmu (right-click any CD image in Computer Explorer or use Game Hub -> Retro PC & CD-ROM; 0 MB idle RAM when ejected).\n\
-• Browse the web with pre-installed Chromium Wayland or 1-click Official Google Chrome (com.google.Chrome).\n\
-• For vintage 1995–2008 titles, simply choose one plain-language Auto-Tune preset (Smart Auto, 90s 2D Classic, 2000s 3D Classic, Retro DOS, or Ultra-Safe Legacy) — UniCore configures 60 FPS cap, 1-Core CPU lock, sharp 4:3 scaling, and CD mounting automatically.\n\
-• Plug in standard USB/Bluetooth gamepads in Gamepad Hub (--gamepad) and enable the Pure-Rust uinput Keyboard/Mouse Mapper for older games.\n\
-• Enable Auto-Backup Game Saves (--saves) to keep 5 local snapshots per game and sync them to your Cloud Drive.".to_string(),
-                tip: "Tip: Game Mode & MangoHud FPS overlay can be toggled right inside Unified Game Hub.".to_string(),
+• Just double-click any application (.exe, .msi, .apk, .com, .bat) or game disc image (.iso, .cue, .bin, .mds, .nrg) — Fragaria OS automatically mounts the virtual disc, detects the era and graphics requirements invisibly behind the scenes, and launches cleanly in its own window.\n\
+• Open Game Hub (--games) to organize and launch all your classic and modern games from one simple place without touching technical settings.\n\
+• Browse the web seamlessly with pre-installed Chromium or 1-click Official Google Chrome.\n\
+• Plug in USB/Bluetooth controllers and enable Auto-Backup Game Saves (--saves) to protect your progress locally and in your Cloud Drive.\n\
+• Need manual power-user overrides? Click 'Advanced Compatibility...' inside Game Hub anytime.".to_string(),
+                tip: "Tip: All compatibility engines and virtual optical drives automatically exit to 0 MB idle RAM when closed.".to_string(),
             },
             GuideChapter {
                 id: "ecosystem-migrate",
@@ -132,14 +131,15 @@ pub fn bilingual_guide_chapters(lang: UiLang) -> Vec<GuideChapter> {
         UiLang::Ms => vec![
             GuideChapter {
                 id: "getting-started",
-                title: "1. Mula Pantas & Pintasan".to_string(),
-                subtitle: "Asas desktop Wayland moden UniCore OS".to_string(),
+                title: "1. Perihal Fragaria OS & Mula Pantas".to_string(),
+                subtitle: "Direka & dibangunkan oleh Raja Zahidi bin Raja Abdullah (rajazahidi@aol.com)".to_string(),
                 body: "\
-• Tekan kekunci Super (Meta) untuk membuka Menu Mula Bergrafik dan mencari aplikasi.\n\
-• Tekan Super + . untuk Pemilih Emoji, Super + A untuk Pembantu AI, Super + E untuk Penjelajah Komputer, dan PrintScreen untuk Tangkap Skrin & Rakam Video MP4.\n\
-• Tekan Ctrl + Shift + Esc bila-bila masa untuk Pengurus Tugas, atau Super + L untuk mengunci skrin.\n\
-• Sesuaikan bar tugas (Dok Terapung, Bar Bawah Klasik, atau Bar Atas), 10 Tema Desktop, 12 Bahasa Antarabangsa & 21 Papan Kekunci di Pusat Kawalan.".to_string(),
-                tip: "Tip: Klik kanan di mana-mana ruang desktop untuk Folder Baharu, Pusat Kawalan, Pengurus Peranti, Pengurus Storan atau Tetapan Paparan.".to_string(),
+• Selamat datang ke Fragaria OS v3.0.0 — sistem pengendalian desktop universal yang bersih, pantas, dan direka mesra pengguna biasa.\n\
+• Pembangun & Arkitek: Raja Zahidi bin Raja Abdullah  |  E-mel: rajazahidi@aol.com\n\
+• Klik dua kali ikon Desktop (Komputer Saya, Google Chrome, Kedai Aplikasi, Hab Permainan, Pusat Fragaria, Tong Kitar Semula) atau tekan Super untuk Menu Mula.\n\
+• Tekan Super + . untuk Emoji, Super + A untuk Pembantu AI, Super + E untuk Fail, PrintScreen untuk Tangkap Skrin, Ctrl + Shift + Esc untuk Pengurus Tugas, atau Super + L untuk kunci skrin.\n\
+• Tukar 10 Tema Desktop, 12 Bahasa Antarabangsa & 21 Papan Kekunci bila-bila masa melalui Panel Kawalan.".to_string(),
+                tip: "Tip: Klik kanan di ruang kosong desktop untuk Folder Baharu, Dokumen Baharu, Tema, Tetapan Paparan, atau Perihal Fragaria OS.".to_string(),
             },
             GuideChapter {
                 id: "install-dualboot",
@@ -154,17 +154,15 @@ pub fn bilingual_guide_chapters(lang: UiLang) -> Vec<GuideChapter> {
             },
             GuideChapter {
                 id: "apps-gaming",
-                title: "3. Aplikasi, Kedai & Game PC Klasik".to_string(),
-                subtitle: "Hab Game Bersepadu, Auto-Talaan Game Lama 1-Klik, Gamepad & Cloud Save".to_string(),
+                title: "3. Aplikasi & Permainan Tanpa Kerumitan".to_string(),
+                subtitle: "Pelancaran Automatik Halimunan, Hab Permainan, Pengawal & Sandaran Awan".to_string(),
                 body: "\
-• Klik dua kali mana-mana fail desktop .exe/.msi, MS-DOS, CD .iso, .zip atau pakej mudah alih .apk untuk menjalankannya dalam sandbox terasing.\n\
-• Buka Hab Permainan (--games) atau Suite Retro PC & CD Maya (--retro-suite) untuk melancarkan 86Box (bersama pek ROM perkakasan rasmi v6.0 terbenam & templat Win98 SE 3dfx), DOSBox-X (3dfx Voodoo Glide untuk EF2000 / Archimedean Dynasty / MechWarrior 2), Lutris & Bottles (game zaman XP & RTS 2D seperti 7th Legion), Steam, RetroArch dan mudah alih di satu tempat.\n\
-• Lekap imej CD lama (.bin/.cue, .mdf/.mds, .nrg, .ccd, .iso) lengkap dengan muzik latar CD-DA Red Book dan pemacu SCSI /dev/sr0 melalui CDEmu Natif terbenam (klik kanan fail CD dalam Penjelajah Komputer atau melalui Hab Permainan -> Retro PC & CD-ROM; 0 MB RAM terbiar selepas dikeluarkan).\n\
-• Layari web dengan Chromium Wayland terbenam atau Google Chrome Rasmi 1-klik (com.google.Chrome).\n\
-• Untuk game klasik 1995–2008, pilih satu profil Auto-Talaan mudah (Auto Pintar, Klasik 2D 90-an, Klasik 3D 2000-an, Retro DOS, atau Mod Selamat) — had 60 FPS, kunci 1 teras CPU, nisbah 4:3 & lekap CD dilaras secara automatik.\n\
-• Sambungkan pengawal USB/Bluetooth di Panel Gamepad (--gamepad) dan hidupkan Pemeta Kekunci/Tetikus Rust (uinput) bagi game lama.\n\
-• Aktifkan Auto-Sandar Save (--saves) untuk menyimpan 5 salinan tempatan setiap game serta sync terus ke Pemacu Awan anda.".to_string(),
-                tip: "Tip: Mod Permainan & paparan FPS MangoHud boleh dihidupkan terus di dalam Hab Permainan.".to_string(),
+• Hanya klik dua kali mana-mana aplikasi (.exe, .msi, .apk, .com, .bat) atau imej CD permainan (.iso, .cue, .bin, .mds, .nrg) — Fragaria OS melekap cakera maya secara senyap, mengesan era & keperluan grafik di belakang tabir, dan menjalankannya terus dalam tetingkap sendiri.\n\
+• Buka Hab Permainan (--games) untuk mengurus dan melancarkan semua permainan klasik & moden anda di satu tempat tanpa perlu menyentuh tetapan teknikal.\n\
+• Layari web dengan Chromium terbenam atau Google Chrome Rasmi 1-klik.\n\
+• Sambungkan pengawal USB/Bluetooth dan hidupkan Auto-Sandar Save (--saves) untuk melindungi kemajuan permainan anda.\n\
+• Perlukan kawalan manual pengguna mahir? Klik 'Advanced Compatibility...' di bahagian bawah Hab Permainan bila-bila masa.".to_string(),
+                tip: "Tip: Semua enjin keserasian dan pemacu CD maya berhenti secara automatik (0 MB RAM melahu) apabila ditutup.".to_string(),
             },
             GuideChapter {
                 id: "ecosystem-migrate",

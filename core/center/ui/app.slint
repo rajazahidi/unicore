@@ -539,7 +539,7 @@ component ThemeStudioTile inherits Rectangle {
                 opacity: 0.22;
             }
 
-            // Optional macOS Top Bar
+            // Optional Top Bar Dock
             if item.is-top-bar : Rectangle {
                 x: 6px;
                 y: 4px;
@@ -586,7 +586,7 @@ component ThemeStudioTile inherits Rectangle {
                 Rectangle { x: 6px; y: 36px; width: 24px; height: 6px; border-radius: item.is-classic ? 0px : 2px; background: item.accent-color; }
             }
 
-            // Bottom Taskbar (Win11 floating pill or Win10 docked)
+            // Bottom Taskbar (Modern centered or Classic left-aligned)
             if !item.is-top-bar : Rectangle {
                 x: item.is-classic ? 0px : 6px;
                 y: parent.height - (item.is-classic ? 12px : 14px);
@@ -1366,8 +1366,8 @@ export component MainWindow inherits Window {
     in-out property <string> set-share-user-input: "";
     in-out property <string> set-share-pass-input: "";
 
-    // v0.6.1 Windows 11 & Zorin Familiarity (Start Menu, Emoji Picker, Layouts, Accents, OOBE Packs)
-    in-out property <int> set-desktop-layout-idx: 0; // 0:win11, 1:win10, 2:macos
+    // Desktop Shell Personalization (Start Menu, Emoji Picker, Layouts, Accents, Starter Packs)
+    in-out property <int> set-desktop-layout-idx: 0; // 0:centered, 1:classic, 2:topbar
     in-out property <int> set-accent-idx: 0;         // 0:blue, 1:purple, 2:green, 3:amber, 4:rose
     in-out property <string> start-search-query: "";
     in-out property <string> start-category: "all";
@@ -1720,7 +1720,7 @@ export component MainWindow inherits Window {
         padding: (root.start-menu-only || root.quick-settings-only) ? 0px : 12px;
         spacing: (root.start-menu-only || root.quick-settings-only) ? 0px : 10px;
 
-        // Top Header Bar (standalone utility dialogs only; main Center uses Windows 11 left sidebar)
+        // Top Header Bar (standalone utility dialogs only; main Center uses left navigation rail)
         if (root.power-dialog-only || root.taskmgr-dialog-only || root.oobe-dialog-only || root.open-dialog-only) && !root.picker-open : Card {
             height: 52px;
             HorizontalLayout {
@@ -1755,7 +1755,7 @@ export component MainWindow inherits Window {
             }
         }
 
-        // Authentic Windows 11 Frameless Quick Settings Flyout (--quick-settings)
+        // Fragaria Frameless Quick Settings Flyout (--quick-settings)
         if root.quick-settings-only : Rectangle {
             vertical-stretch: 1;
             border-radius: 12px;
@@ -1772,7 +1772,7 @@ export component MainWindow inherits Window {
                     spacing: 12px;
                     vertical-stretch: 1;
 
-                    // 3x2 Windows 11 Fluent Quick-Toggle Grid
+                    // 3x2 Fragaria Quick-Toggle Grid
                     HorizontalLayout {
                         spacing: 8px;
                         Rectangle {
@@ -1948,7 +1948,7 @@ export component MainWindow inherits Window {
                     Rectangle { vertical-stretch: 1; }
                 }
 
-                // Windows 11 Quick Settings Footer Bar
+                // Fragaria Quick Settings Footer Bar
                 Rectangle {
                     height: 46px;
                     background: UiTheme.surface-subtle;
@@ -2385,7 +2385,7 @@ export component MainWindow inherits Window {
             }
         }
 
-        // Authentic Windows 11 Frameless Start Menu (--start-menu / Super key)
+        // Fragaria Frameless Start Menu (--start-menu / Super key)
         if root.start-menu-only : Rectangle {
             vertical-stretch: 1;
             border-radius: 12px;
@@ -2426,7 +2426,7 @@ export component MainWindow inherits Window {
                     }
                 }
 
-                // Default Windows 11 View: Pinned (6x2 borderless) + Recommended (2x3 borderless)
+                // Default Start View: Pinned (6x2 borderless) + Recommended (2x3 borderless)
                 if !root.start-show-all-apps && root.start-search-query == "" : VerticalLayout {
                     padding-left: 20px;
                     padding-right: 20px;
@@ -2454,7 +2454,7 @@ export component MainWindow inherits Window {
                         }
                     }
 
-                    // 6x2 Windows 11 Borderless Pinned Icon Grid
+                    // 6x2 Borderless Pinned Icon Grid
                     VerticalLayout {
                         spacing: 6px;
                         for prow in root.start-pinned-rows : HorizontalLayout {
@@ -2588,7 +2588,7 @@ export component MainWindow inherits Window {
                     }
                 }
 
-                // Windows 11 All Apps & Search Results View (Clean Single-Column Alphabetical List)
+                // All Apps & Search Results View (Clean Single-Column Alphabetical List)
                 if root.start-show-all-apps || root.start-search-query != "" : VerticalLayout {
                     padding-left: 20px;
                     padding-right: 20px;
@@ -2652,7 +2652,7 @@ export component MainWindow inherits Window {
                     }
                 }
 
-                // Windows 11 Bottom User Profile & Power Footer Strip
+                // Bottom User Profile & Power Footer Strip
                 Rectangle {
                     height: 52px;
                     background: UiTheme.surface-subtle;
@@ -2726,7 +2726,7 @@ export component MainWindow inherits Window {
             }
         }
 
-        // Windows 11-Style Emoji Picker (--emoji / Win+.)
+        // Fragaria Emoji Picker (--emoji / Super+.)
         if root.emoji-dialog-only : VerticalLayout {
             spacing: 10px;
             vertical-stretch: 1;
@@ -3842,7 +3842,7 @@ export component MainWindow inherits Window {
                             overflow: elide;
                         }
                         Text {
-                            text: "86Box + ROMs • DOSBox-X 3dfx • Lutris & Bottles • CDEmu Virtual CD • Steam • Gamepad • Cloud Saves";
+                            text: "All Classic & Modern Games • Automatic Era Compatibility • Controllers • Cloud Saves";
                             color: #fae8ff;
                             font-size: 11px;
                             overflow: elide;
@@ -3862,11 +3862,6 @@ export component MainWindow inherits Window {
                     label: root.tr.gh-tab-library;
                     active: root.gh-subtab == 0;
                     clicked => { root.gh-subtab = 0; root.gh-refresh(); }
-                }
-                TabPill {
-                    label: "Retro PC & CD-ROM";
-                    active: root.gh-subtab == 3;
-                    clicked => { root.gh-subtab = 3; root.gh-refresh(); }
                 }
                 TabPill {
                     label: root.tr.gh-tab-gamepad;
@@ -3962,14 +3957,7 @@ export component MainWindow inherits Window {
                                         }
                                     }
                                     Button {
-                                        text: "Retro PC & CDEmu";
-                                        clicked => {
-                                            root.gh-subtab = 3;
-                                            root.gh-refresh();
-                                        }
-                                    }
-                                    Button {
-                                        text: "Open Gaming Store";
+                                        text: "Open App Store";
                                         clicked => {
                                             root.gamehub-dialog-only = false;
                                             root.active-tab = 4;
@@ -4525,6 +4513,13 @@ export component MainWindow inherits Window {
                     clicked => {
                         root.gamehub-dialog-only = false;
                         root.switch-to-full-center();
+                    }
+                }
+                Button {
+                    text: root.gh-subtab == 3 ? "← Back to Library" : "Advanced Compatibility...";
+                    clicked => {
+                        root.gh-subtab = root.gh-subtab == 3 ? 0 : 3;
+                        root.gh-refresh();
                     }
                 }
                 Rectangle { horizontal-stretch: 1; }
@@ -6669,7 +6664,7 @@ export component MainWindow inherits Window {
             }
         }
 
-        // Windows 11 Settings-Style Main UniCore Center Shell (Left Navigation Rail + Content Workspace)
+        // Main Fragaria OS Center Shell (Left Navigation Rail + Content Workspace)
         if root.show-tabs : HorizontalLayout {
             spacing: 10px;
             vertical-stretch: 1;
@@ -6680,7 +6675,7 @@ export component MainWindow inherits Window {
                     padding: 8px;
                     spacing: 4px;
 
-                    // Sidebar Brand Header
+                    // Sidebar Brand Header (Fragaria OS Ruby Emblem)
                     HorizontalLayout {
                         padding-left: 4px;
                         padding-right: 2px;
@@ -6688,15 +6683,16 @@ export component MainWindow inherits Window {
                         padding-bottom: 8px;
                         spacing: 8px;
                         Rectangle {
-                            width: 28px; height: 28px; y: 2px; border-radius: 7px; background: UiTheme.accent;
-                            Text { text: "UC"; color: #ffffff; font-size: 11px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+                            width: 28px; height: 28px; y: 2px; border-radius: 7px;
+                            background: @linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+                            Text { text: "FR"; color: #ffffff; font-size: 11px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
                         }
                         VerticalLayout {
                             alignment: center;
                             horizontal-stretch: 1;
                             spacing: 0px;
-                            Text { text: "UniCore"; color: UiTheme.text-primary; font-size: 13px; font-weight: 800; }
-                            Text { text: "v2.2.0"; color: UiTheme.text-muted; font-size: 10px; }
+                            Text { text: "Fragaria"; color: UiTheme.text-primary; font-size: 13px; font-weight: 800; }
+                            Text { text: "v3.0.0"; color: UiTheme.text-muted; font-size: 10px; }
                         }
                         Rectangle {
                             width: 30px; height: 24px; y: 4px; border-radius: 5px;
@@ -7311,12 +7307,65 @@ export component MainWindow inherits Window {
             }
         }
 
-        // Tab 2: Hardware Profile & Built-in Android Subsystem
+        // Tab 2: About Fragaria OS, Hardware Profile & Mobile Subsystem
         if root.show-tabs && root.active-tab == 2 : ScrollView {
             vertical-stretch: 1;
             VerticalLayout {
                 spacing: 12px;
                 alignment: start;
+
+                // Official About Fragaria OS & Developer Card
+                Rectangle {
+                    border-radius: 12px;
+                    background: @linear-gradient(135deg, #3b0d24 0%, #6d1035 55%, #0f3d32 100%);
+                    border-width: 1px;
+                    border-color: #fb7185;
+                    HorizontalLayout {
+                        padding: 14px;
+                        spacing: 14px;
+                        Rectangle {
+                            width: 56px;
+                            height: 56px;
+                            y: 4px;
+                            border-radius: 14px;
+                            background: @linear-gradient(135deg, #fb7185 0%, #e11d48 55%, #881337 100%);
+                            border-width: 2px;
+                            border-color: #34d399;
+                            Text {
+                                text: "FR";
+                                color: #ffffff;
+                                font-size: 20px;
+                                font-weight: 800;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            horizontal-stretch: 1;
+                            spacing: 3px;
+                            Text {
+                                text: "Fragaria OS  v3.0.0";
+                                color: #ffffff;
+                                font-size: 17px;
+                                font-weight: 800;
+                            }
+                            Text {
+                                text: "Developer: Raja Zahidi bin Raja Abdullah  •  rajazahidi@aol.com";
+                                color: #ffe4e6;
+                                font-size: 12px;
+                                font-weight: 600;
+                                overflow: elide;
+                            }
+                            Text {
+                                text: "Sovereign Universal Desktop • Invisible Auto-Compatibility • 0 MB Idle Architecture";
+                                color: #a7f3d0;
+                                font-size: 11px;
+                                overflow: elide;
+                            }
+                        }
+                    }
+                }
 
                 Card {
                     VerticalLayout {
@@ -7350,7 +7399,7 @@ export component MainWindow inherits Window {
                         padding: 14px;
                         spacing: 8px;
                         Text {
-                            text: "Install UniCore OS to Disk (A/B Hybrid BIOS + UEFI / Safe Dual-Boot)";
+                            text: "Install Fragaria OS to Disk (Hybrid BIOS + UEFI / Safe Dual-Boot)";
                             color: UiTheme.text-primary;
                             font-size: 15px;
                             font-weight: 700;
@@ -9563,7 +9612,7 @@ export component MainWindow inherits Window {
             }
         }
 
-        // Tab 4: UniCore App Store (Microsoft Store / Play Store Storefront Layout)
+        // Tab 4: Fragaria App Store (Curated Storefront)
         if root.show-tabs && root.active-tab == 4 : HorizontalLayout {
             spacing: 12px;
             vertical-stretch: 1;
@@ -9576,7 +9625,7 @@ export component MainWindow inherits Window {
                     spacing: 6px;
 
                     Text {
-                        text: root.tr.tab-store + " UniCore";
+                        text: "Fragaria " + root.tr.tab-store;
                         color: UiTheme.text-primary;
                         font-size: 14px;
                         font-weight: 800;
@@ -9751,7 +9800,7 @@ export component MainWindow inherits Window {
                                 padding: 10px;
                                 spacing: 8px;
                                 Text {
-                                    text: "Web Browsers (Wayland):";
+                                    text: "Web Browsers:";
                                     color: UiTheme.text-primary;
                                     font-size: 12px;
                                     font-weight: 700;
@@ -10024,7 +10073,7 @@ export component MainWindow inherits Window {
                     }
                 }
 
-                // PLAY STORE / MICROSOFT STORE APP DETAIL VIEW
+                // FRAGARIA STORE APP DETAIL VIEW
                 if root.store-detail-open : ScrollView {
                     vertical-stretch: 1;
                     VerticalLayout {
@@ -10114,7 +10163,7 @@ export component MainWindow inherits Window {
 
                                 Rectangle { height: 1px; background: UiTheme.card-border; }
 
-                                // 3-Column Play Store Info Strip
+                                // 3-Column App Info Strip
                                 HorizontalLayout {
                                     spacing: 12px;
                                     VerticalLayout {

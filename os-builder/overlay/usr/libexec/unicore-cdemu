@@ -140,6 +140,18 @@ EOF
         echo "Mounted $(basename "${img_abs}") in virtual CD drive ${sr_dev:-slot ${slot}}$([ "${mounted_ok}" -eq 1 ] && printf ' -> %s' "${mnt_dir}" || printf ' (CD-DA / raw optical ready)')"
         ;;
 
+    load-open)
+        img="${1:-}"
+        msg="$("$0" load "${img}" 0)"
+        if command -v notify-send >/dev/null 2>&1; then
+            notify-send -a "Fragaria OS" "Virtual Disc Ready" "${msg}" >/dev/null 2>&1 || true
+        fi
+        if [ -d "${MNT_BASE}/cd0" ] && mountpoint -q "${MNT_BASE}/cd0" 2>/dev/null && command -v pcmanfm >/dev/null 2>&1; then
+            pcmanfm "${MNT_BASE}/cd0" >/dev/null 2>&1 &
+        fi
+        printf '%s\n' "${msg}"
+        ;;
+
     unload)
         slot="${1:-all}"
         if [ "${slot}" = "all" ]; then

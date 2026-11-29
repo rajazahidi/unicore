@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Trash
+Name[ms]=Tong Kitar Semula
+Comment=View or restore deleted files
+Exec=pcmanfm trash:///
+Icon=user-trash
+Terminal=false
+Categories=System;FileManager;
+NoDisplay=true

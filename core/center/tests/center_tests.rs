@@ -1690,10 +1690,10 @@ fn v090_unified_gamehub_gamepad_and_cloud_saves_work() {
     assert_eq!(sv.backups.len(), 1);
     assert_eq!(sv.backups[0].size_kb, 512);
 
-    // 5. Start Menu Game Hub entry + bilingual labels
+    // 5. Start Menu Game Hub entry + bilingual labels (zero raw emulator clutter)
     let gh_en = builtin_gamehub_apps(UiLang::En);
     let gh_ms = builtin_gamehub_apps(UiLang::Ms);
-    assert_eq!(gh_en.len(), 2);
+    assert_eq!(gh_en.len(), 1);
     assert_ne!(gh_en[0].name, gh_ms[0].name);
 
     let en = UiLabels::for_lang(UiLang::En);
@@ -2165,8 +2165,8 @@ USB\tLogitech Receiver\tusbcore\tUSB\tConnected\n";
     assert_ne!(en.title_devmgr, ms.title_devmgr);
     assert_ne!(en.title_storage, ms.title_storage);
     assert_ne!(en.title_region, ms.title_region);
-    assert!(en.title_guide.contains("2.2.0"));
-    assert!(ms.title_guide.contains("2.2.0"));
+    assert!(en.title_guide.contains("3.0.0"));
+    assert!(ms.title_guide.contains("3.0.0"));
 }
 
 #[test]
@@ -2321,12 +2321,12 @@ fn v220_chrome_cdemu_and_retro_suite_work() {
     assert!(rs.box86_installed && rs.dosbox_x_installed && rs.lutris_installed && rs.bottles_installed && rs.chrome_installed);
     assert!(rs.win98_iso_path.ends_with("win98se.iso"));
 
-    // 4. Start Menu Retro Suite entry in EN & BM
+    // 4. Start Menu Game Hub entry in EN & BM (raw emulator entries remain invisibly managed behind the scenes)
     let gh_en = builtin_gamehub_apps(UiLang::En);
     let gh_ms = builtin_gamehub_apps(UiLang::Ms);
-    assert_eq!(gh_en.len(), 2);
-    assert_eq!(gh_en[1].exec_cmd, "/usr/bin/unicore-center --retro-suite");
-    assert_ne!(gh_en[1].name, gh_ms[1].name);
+    assert_eq!(gh_en.len(), 1);
+    assert_eq!(gh_en[0].exec_cmd, "/usr/bin/unicore-center --games");
+    assert_ne!(gh_en[0].name, gh_ms[0].name);
 
     // 5. Curated catalog.json contains Google Chrome, 86Box, DOSBox-X, Lutris & Bottles and zero Firefox
     let raw_cat = include_str!("../../../os-builder/overlay/usr/share/unicore/catalog.json");
@@ -2340,4 +2340,108 @@ fn v220_chrome_cdemu_and_retro_suite_work() {
         let (badge, rgb) = store_icon_meta(required_id, required_id, "retro");
         assert!(!badge.is_empty() && (rgb.0 > 0 || rgb.1 > 0 || rgb.2 > 0));
     }
+}
+
+#[test]
+fn v300_fragaria_identity_about_zero_emulator_and_brand_safety_work() {
+    use unicore_center::cli::{parse_args, LaunchMode};
+    use unicore_center::guide::bilingual_guide_chapters;
+    use unicore_center::i18n::{UiLabels, UiLang};
+    use unicore_center::settings::{DESKTOP_LAYOUTS, THEME_PRESETS};
+    use uniload::catalog::parse_catalog_json;
+
+    // 1. CLI --about launches System / About Fragaria OS tab (tab index 2)
+    let about_opts = parse_args(&["--about".to_string()]).unwrap().unwrap();
+    assert_eq!(about_opts.mode, LaunchMode::FullCenter);
+    assert_eq!(about_opts.initial_tab, 2);
+
+    // 2. Fragaria OS v3.0.0 branding & zero third-party brand mentions in EN/BM UI labels
+    let forbidden_brands = [
+        "windows 11",
+        "zorin",
+        "play store",
+        "microsoft store",
+        "macos",
+        "airdrop",
+    ];
+    for lang in [UiLang::En, UiLang::Ms] {
+        let lbl = UiLabels::for_lang(lang);
+        assert!(lbl.title_center.contains("Fragaria"), "title_center={}", lbl.title_center);
+        assert!(lbl.title_start_menu.contains("Fragaria"), "title_start_menu={}", lbl.title_start_menu);
+        assert!(lbl.title_quick.contains("Fragaria"), "title_quick={}", lbl.title_quick);
+        assert!(lbl.title_guide.contains("Fragaria") && lbl.title_guide.contains("3.0.0"));
+        for field in [
+            &lbl.title_center,
+            &lbl.title_start_menu,
+            &lbl.title_quick,
+            &lbl.title_guide,
+            &lbl.title_gamehub,
+            &lbl.title_control_panel,
+            &lbl.tab_store,
+        ] {
+            let low = field.to_ascii_lowercase();
+            for bad in forbidden_brands {
+                assert!(!low.contains(bad), "Forbidden third-party brand '{bad}' found in '{field}'");
+            }
+        }
+    }
+
+    // 3. Theme presets & layout descriptions use original Fragaria identity (zero third-party OS names)
+    assert_eq!(THEME_PRESETS[0].name_en, "Fragaria Midnight");
+    assert_eq!(THEME_PRESETS[1].name_en, "Fragaria Daylight");
+    for p in THEME_PRESETS {
+        let joined = format!("{} {} {} {}", p.name_en, p.name_ms, p.subtitle_en, p.subtitle_ms).to_ascii_lowercase();
+        for bad in ["windows 11", "windows 10", "zorin", "macos", "apple"] {
+            assert!(!joined.contains(bad), "Forbidden brand '{bad}' in theme preset '{}'", p.id);
+        }
+    }
+    for (lid, label) in DESKTOP_LAYOUTS {
+        let low = label.to_ascii_lowercase();
+        for bad in ["windows 11", "windows 10", "zorin", "macos", "apple"] {
+            assert!(!low.contains(bad), "Forbidden brand '{bad}' in layout '{lid}': '{label}'");
+        }
+    }
+
+    // 4. Official developer attribution in EN/BM guides & /etc/os-release
+    for lang in [UiLang::En, UiLang::Ms] {
+        let all_text: String = bilingual_guide_chapters(lang)
+            .iter()
+            .map(|c| format!("{} {} {}", c.title, c.body, c.tip))
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert!(all_text.contains("Fragaria OS"));
+        assert!(all_text.contains("Raja Zahidi bin Raja Abdullah"));
+        assert!(all_text.contains("rajazahidi@aol.com"));
+    }
+    let os_rel = include_str!("../../../os-builder/overlay/etc/os-release");
+    assert!(os_rel.contains("NAME=\"Fragaria OS\""));
+    assert!(os_rel.contains("ID=fragaria"));
+    assert!(os_rel.contains("VERSION_ID=\"3.0.0\""));
+    assert!(os_rel.contains("Raja Zahidi bin Raja Abdullah"));
+    assert!(os_rel.contains("rajazahidi@aol.com"));
+
+    // 5. Consumer-first App Store Discover order & zero third-party mentions
+    let raw_cat = include_str!("../../../os-builder/overlay/usr/share/unicore/catalog.json");
+    let low_cat = raw_cat.to_ascii_lowercase();
+    for bad in ["firefox", "airdrop", "macos", "windows 11", "zorin"] {
+        assert!(!low_cat.contains(bad), "Unexpected brand '{bad}' in catalog.json");
+    }
+    let cat = parse_catalog_json(raw_cat).expect("catalog.json must parse cleanly");
+    let top6: Vec<&str> = cat.apps.iter().take(6).map(|a| a.id.as_str()).collect();
+    assert_eq!(
+        top6,
+        vec!["google-chrome", "libreoffice-native", "vlc", "gimp", "steam", "obs-studio"]
+    );
+
+    // 6. Zero-emulator everyday UX: raw emulator launchers stay NoDisplay=true & Crystal Strawberry SVG exists
+    for emu_entry in [
+        include_str!("../../../os-builder/overlay/usr/share/applications/unicore-86box.desktop"),
+        include_str!("../../../os-builder/overlay/usr/share/applications/unicore-dosbox-x.desktop"),
+        include_str!("../../../os-builder/overlay/usr/share/applications/unicore-lutris.desktop"),
+        include_str!("../../../os-builder/overlay/usr/share/applications/unicore-bottles.desktop"),
+    ] {
+        assert!(emu_entry.contains("NoDisplay=true"));
+    }
+    let svg = include_str!("../../../os-builder/overlay/usr/share/icons/hicolor/scalable/apps/fragaria-os.svg");
+    assert!(svg.contains("<svg") && svg.contains("linearGradient"));
 }

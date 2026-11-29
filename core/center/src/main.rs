@@ -771,7 +771,7 @@ fn refresh_start_menu(
     }
     ui.set_start_pinned_rows(ModelRc::new(VecModel::from(pinned_rows)));
 
-    // 2x3 Windows 11 Recommended grid
+    // 2x3 Recommended quick-access grid
     let recommended = builtin_win11_recommended_apps(lang);
     let mut rec_rows = Vec::new();
     for chunk in recommended.chunks(2) {
@@ -2738,7 +2738,7 @@ fn main() {
                 set_status(&ui, err, true);
                 return;
             }
-            // Apply Zorin-style Layout, Theme & Accent chosen in OOBE Step 2
+            // Apply desktop Layout, Theme & Accent chosen in OOBE Step 2
             let cfg_dir = persistent_display_config_dir();
             let mut pers = load_personalize_config(&cfg_dir);
             let layout = desktop_layout_from_index(ui.get_set_desktop_layout_idx());

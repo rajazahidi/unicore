@@ -4,6 +4,29 @@ All notable changes to **UniCore OS** are documented in this file following [Kee
 
 ---
 
+## [3.0.0] — Fragaria OS: Original Crystal Strawberry Identity, Native Desktop Icons & Zero-Emulator Everyday Edition
+
+*Developed by Raja Zahidi bin Raja Abdullah (`rajazahidi@aol.com`)*
+
+### Added
+- **100% Original Fragaria OS Crystal Strawberry Identity & 30 FPS Animated Boot Splash:**
+  - Bespoke faceted ruby strawberry emblem with 5-leaf emerald crown, golden dewdrop seeds, and luminous ruby-to-emerald comet wave progress bar (`FRAGARIA OS` / `BY RAJA ZAHIDI`), replacing all earlier generic shapes.
+  - Added official vector emblem `/usr/share/icons/hicolor/scalable/apps/fragaria-os.svg` and ruby-rose `FR` Center identity.
+- **Native Wayland Desktop Icons Surface (`core/desktop-icons/fragaria-desktop-icons.c` → `/usr/libexec/fragaria-desktop-icons`):**
+  - Compiled C `gtk-layer-shell` bottom-layer desktop icon grid anchored below all windows over `swaybg` wallpaper, with live `GFileMonitor` updates on `~/Desktop`.
+  - Ships 6 curated consumer shortcuts (*This PC, Google Chrome, App Store, Game Hub, Fragaria Center, Trash*), double-click file/disc/app launching, and clean right-click context menus (*New Folder, New Text Document, Themes & Wallpaper, Display Settings, Control Panel, About Fragaria OS*).
+- **Official About Fragaria OS & Developer Credits (`--about`, `/etc/os-release`, System Tab, User Guide):**
+  - Embeds official developer attribution (**Raja Zahidi bin Raja Abdullah**, `rajazahidi@aol.com`) across system identity, GUI, and bilingual documentation.
+
+### Changed
+- **100% Invisible Zero-Emulator Everyday UX:**
+  - Hid raw emulator icons (`86Box`, `DOSBox-X`, `Lutris`, `Bottles`) from Start Menu (`NoDisplay=true`), streamlined Game Hub tabs to `Game Library | Controllers | Save Backups` with power-user tools tucked cleanly behind `Advanced Compatibility...`, and wired silent double-click optical disc auto-mount & open (`unicore-cdemu load-open`).
+  - Reordered Fragaria App Store Discover view to feature everyday consumer apps first (*Google Chrome, LibreOffice, VLC, GIMP, Steam, OBS Studio*).
+- **100% Trademark-Clean Sovereign Terminology:**
+  - Scrubbed all third-party OS and app store trademark references across UI labels, comments, menus, and handbooks.
+
+---
+
 ## [2.2.0] — Google Chrome & Ultimate Retro PC Gaming Suite Edition
 
 ### Added

@@ -7,5 +7,6 @@ Comment=Cycle-accurate x86 PC emulator with built-in 86Box v6.0 ROMs & Win98 SE 
 Exec=/usr/bin/unicore-86box
 Icon=applications-games
 Terminal=false
+NoDisplay=true
 Categories=Game;Emulator;
 StartupNotify=true

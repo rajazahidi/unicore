@@ -84,7 +84,8 @@ OPTIONS:
   --storage              Open Storage Manager (Disks, Partitions, S.M.A.R.T, Safe USB Eject & Cache Cleaner)
   --region               Open International Languages (12), Global Keyboards (21) & World Regions (32)
   --vpn                  Open Native AegisTunnel VPN Studio (WireGuard + AmneziaWG Anti-DPI + REALITY TCP/443 + PQ ML-KEM-768)
-  --equalizer            Open Native ResonanceFX PipeWire 10-Band Equalizer & Spatial DSP Studio
+  --equalizer            Open Native ResonanceFX Audio Equalizer & Spatial Studio
+  --about                Open About Fragaria OS (Version, Developer, Hardware & Updates)
   --tab <NAME>           Open initial tab: apps | store[:retro] | dev | ai | install | system | settings[:wifi|bluetooth|audio|display|appearance|printers|security|power|users|ecosystem]
   --state-dir <DIR>      Override sandbox registry root (default: /data/uniload or .uniload_state)
   --apps-dir <DIR>       Override .desktop applications folder (default: ~/.local/share/applications)
@@ -219,6 +220,10 @@ pub fn parse_args(args: &[String]) -> Result<Option<ParsedCli>, String> {
             }
             "--equalizer" | "--eq" | "--resonance-fx" => {
                 mode = LaunchMode::ResonanceFx;
+            }
+            "--about" => {
+                mode = LaunchMode::FullCenter;
+                initial_tab = 2;
             }
             "--tab" => {
                 let raw = next_value(args, &mut idx, "--tab")?;

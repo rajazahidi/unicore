@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Game Hub
+Name[ms]=Hab Permainan
+Comment=Play classic and modern PC games with automatic compatibility and controllers
+Exec=/usr/bin/unicore-center --games
+Icon=applications-games
+Terminal=false
+Categories=Game;
+StartupNotify=true

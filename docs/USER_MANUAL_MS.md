@@ -1,15 +1,18 @@
-# UniCore OS `v2.0.0` — Manual Pengguna Rasmi (Bahasa Melayu)
+# Fragaria OS `v3.0.0` — Manual Pengguna Rasmi (Bahasa Melayu)
 
-Selamat datang ke **UniCore OS `v2.0.0` (Edisi Desktop Berdaulat)** — sistem pengendalian desktop moden yang ringan, pantas, bebas kembung (*zero-bloat*), dan mesra pengguna untuk kerja harian, privasi tahap tinggi dengan VPN Pasca-Kuantum terbina, audio Equalizer DSP studio, serta keserasian aplikasi Linux, PC Klasik/Moden (`.exe`/`.msi`/DOS), Aplikasi Web (PWA) dan Mudah Alih (`.apk`).
+> **Pembangun & Arkitek:** Raja Zahidi bin Raja Abdullah (`rajazahidi@aol.com`)
+
+Selamat datang ke **Fragaria OS `v3.0.0`** — sistem pengendalian desktop universal asli yang ringan, pantas, bebas kembung, dan dibina semudah mungkin untuk pengguna harian lengkap dengan Ikon Pintasan Desktop sebenar, VPN Pasca-Kuantum terbina, Equalizer audio studio, serta pelancaran automatik halimunan untuk aplikasi PC (`.exe`/`.msi`/`.com`/`.bat`), imej CD permainan (`.iso`/`.cue`/`.bin`/`.mds`/`.nrg`), Aplikasi Web, dan Mudah Alih (`.apk`).
 
 ---
 
 ## 1. Mengemudi Persekitaran Desktop Anda
 
-### 1.1 Menu Mula, Bar Tugas & Menu Klik Kanan
-- **Menu Mula (Kekunci `Super` / ikon grid di bar bawah):** Carian segera semua aplikasi, 8 aplikasi tersemat (*Pinned Apps*), penapis kategori (*Semua, Internet, Pejabat, Media, Permainan, Sistem*), pintasan pantas folder peribadi (*Dokumen, Muat Turun, Gambar*), Pemilih Emoji, dan menu Kuasa.
-- **Bar Tugas (*Taskbar*):** Memaparkan pintasan pantas, tetingkap aktif, Dulang Sistem (*System Tray* & Keluar USB Selamat), kawalan Kelantangan, butang Pembantu AI (`AI`), Tetapan Pantas, Jam (24-jam atau 12-jam), serta butang Kuasa.
-- **Menu Klik Kanan Desktop:** Klik kanan pada ruang kosong desktop untuk **Cipta Folder Baharu**, **Cipta Dokumen Teks Baharu**, buka **Pusat Kawalan**, **Pengurus Peranti**, **Pengurus Storan**, **Tetapan Paparan**, **Studio 10 Tema**, **AegisTunnel VPN**, **Equalizer ResonanceFX**, atau **Terminal**.
+### 1.1 Ikon Desktop, Menu Mula, Bar Tugas & Menu Klik Kanan
+- **Ikon Pintasan Desktop (`~/Desktop`):** Pintasan sebenar di skrin utama (*Komputer Saya, Google Chrome, Kedai Aplikasi, Hab Permainan, Pusat Fragaria, Tong Kitar Semula*) bersama folder & fail anda — klik dua kali untuk buka, klik kanan untuk tindakan pantas (*Buka, Salin Laluan, Buang ke Tong Kitar Semula*).
+- **Menu Mula (Kekunci `Super` / ikon kristal delima di bar bawah):** Carian segera semua aplikasi, 12 aplikasi utama tersemat, 6 alat pantas, paparan *Semua Aplikasi >*, folder peribadi, Pemilih Emoji, dan menu Kuasa.
+- **Bar Tugas (*Taskbar*):** Memaparkan Panel Kawalan, pintasan tengah (Menu Mula, Carian, Fail, Google Chrome, Kedai Aplikasi, tetingkap aktif), Tetapan Pantas, Jam (24-jam atau 12-jam), dan butang Tunjuk Desktop.
+- **Menu Klik Kanan Desktop:** Klik kanan ruang kosong desktop untuk **Folder Baharu**, **Dokumen Teks Baharu**, **Tema & Kertas Dinding**, **Tetapan Paparan**, **Panel Kawalan**, **Perihal Fragaria OS**, **Segar Semula Desktop**, atau **Buka Terminal**.
 - **Penjelajah Komputer (`Super + E`):** Teroka folder tempatan, cakera dalaman, pemacu USB (dilekap automatik), dan pemacu `~/Cloud`. Klik kanan pada fail atau folder untuk **Buka Terminal Di Sini**, **Salin Laluan**, **Cetak Fail**, **Ekstrak / Mampat ZIP**, atau **Jalankan Dalam Sandbox**.
 
 ### 1.2 Pintasan Papan Kekunci Utama
