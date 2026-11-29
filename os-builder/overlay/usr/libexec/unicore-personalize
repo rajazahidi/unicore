@@ -378,12 +378,12 @@ write_waybar_config() {
   ],
   "custom/widgets": {
     "format": "\\uf013",
-    "tooltip-format": "Fragaria Control Panel",
+    "tooltip-format": "Unicore Control Panel",
     "on-click": "/usr/bin/unicore-center --control-panel &"
   },
   "custom/start": {
-    "format": "\\uf3a5",
-    "tooltip-format": "Fragaria Start Menu (Super)",
+    "format": "\\uf06c",
+    "tooltip-format": "Unicore Start Menu (Super)",
     "on-click": "/usr/libexec/unicore-toggle --start-menu"
   },
   "custom/search": {
@@ -403,7 +403,7 @@ write_waybar_config() {
   },
   "custom/center": {
     "format": "\\uf290",
-    "tooltip-format": "Fragaria App Store (Super+C)",
+    "tooltip-format": "Unicore App Store (Super+C)",
     "on-click": "/usr/libexec/unicore-toggle --tab store"
   },
   "custom/taskmgr": {
@@ -495,14 +495,24 @@ apply_configs() {
         GTK_THEME="Adwaita"
         GTK_PREFER_DARK="0"
         OPENBOX_FALLBACK="UniCore-Daylight"
-        ICON_THEME="Papirus-Light"
-        [ -d /usr/share/icons/Papirus-Light ] || ICON_THEME="Adwaita"
+        if [ -d /usr/share/icons/Unicore-Icons-Light ]; then
+            ICON_THEME="Unicore-Icons-Light"
+        elif [ -d /usr/share/icons/Papirus-Light ]; then
+            ICON_THEME="Papirus-Light"
+        else
+            ICON_THEME="Adwaita"
+        fi
     else
         GTK_THEME="Adwaita-dark"
         GTK_PREFER_DARK="1"
         OPENBOX_FALLBACK="UniCore-Midnight"
-        ICON_THEME="Papirus-Dark"
-        [ -d /usr/share/icons/Papirus-Dark ] || ICON_THEME="Adwaita"
+        if [ -d /usr/share/icons/Unicore-Icons ]; then
+            ICON_THEME="Unicore-Icons"
+        elif [ -d /usr/share/icons/Papirus-Dark ]; then
+            ICON_THEME="Papirus-Dark"
+        else
+            ICON_THEME="Adwaita"
+        fi
     fi
 
     WIN_CORNER_RADIUS=10
@@ -737,11 +747,11 @@ EOF
                 pkill -x swaybg >/dev/null 2>&1 || true
                 swaybg -i "${UNICORE_WALLPAPER}" -m fill </dev/null >/dev/null 2>&1 &
             fi
-            if [ -x /usr/libexec/fragaria-desktop-icons ]; then
-                pkill -f '[f]ragaria-desktop-icons' >/dev/null 2>&1 || true
+            if [ -x /usr/libexec/unicore-desktop-icons ]; then
+                pkill -f '[u]nicore-desktop-icons' >/dev/null 2>&1 || true
                 sleep 0.15
                 if [ "${UNICORE_DESKTOP_ICONS}" = "yes" ]; then
-                    GDK_BACKEND=wayland /usr/libexec/fragaria-desktop-icons </dev/null >/tmp/fragaria-desktop-icons.log 2>&1 &
+                    GDK_BACKEND=wayland /usr/libexec/unicore-desktop-icons </dev/null >/tmp/unicore-desktop-icons.log 2>&1 &
                 fi
             fi
             if command -v waybar >/dev/null 2>&1 && pgrep -x waybar >/dev/null 2>&1; then
@@ -759,8 +769,8 @@ shift || true
 case "${cmd}" in
     list-presets)
         cat <<'EOF'
-midnight|Fragaria Midnight|dark|win11|docked|rose|/usr/share/unicore/wallpaper.png
-daylight|Fragaria Daylight|light|win11|docked|rose|/usr/share/unicore/wallpaper-light.png
+midnight|Unicore Midnight|dark|win11|docked|blue|/usr/share/unicore/wallpaper.png
+daylight|Unicore Daylight|light|win11|docked|blue|/usr/share/unicore/wallpaper-light.png
 aurora|Aurora Violet|dark|win11|docked|purple|/usr/share/unicore/wallpaper-aurora.png
 nordic|Nordic Frost|dark|macos|floating|blue|/usr/share/unicore/wallpaper-nordic.png
 dracula|Dracula Neon|dark|win11|docked|purple|/usr/share/unicore/wallpaper-dracula.png

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="fdlFront" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+    <linearGradient id="fdlGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <path d="M12 30 C12 23 17 18 24 18 H48 L58 29 H104 C111 29 116 34 116 41 V98 C116 105 111 110 104 110 H24 C17 110 12 105 12 98 Z" fill="#022c22" stroke="#fbbf24" stroke-opacity="0.7" stroke-width="2"/>
+  <rect x="10" y="40" width="108" height="70" rx="14" fill="url(#fdlFront)" stroke="#fbbf24" stroke-opacity="0.85" stroke-width="2.2"/>
+  <line x1="64" y1="53" x2="64" y2="83" stroke="url(#fdlGold)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M48 72 L64 88 L80 72" fill="none" stroke="url(#fdlGold)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="44" y1="96" x2="84" y2="96" stroke="url(#fdlGold)" stroke-width="5" stroke-linecap="round"/>
+</svg>

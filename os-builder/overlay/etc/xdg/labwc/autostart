@@ -1,5 +1,5 @@
 #!/bin/sh
-# UniCore OS Wayland Desktop Autostart
+# Unicore OS Wayland Desktop Autostart
 
 USER_HOME="${HOME:-/home/unicore}"
 mkdir -p "${USER_HOME}/.local/share/applications" "${USER_HOME}/Desktop" "${USER_HOME}/Documents" "${USER_HOME}/Downloads" "${USER_HOME}/Music" "${USER_HOME}/Pictures" "${USER_HOME}/Videos" "${USER_HOME}/Cloud" "${USER_HOME}/.config/gtk-3.0"
@@ -14,13 +14,14 @@ file://${USER_HOME}/Videos Videos
 file://${USER_HOME}/Cloud Cloud Drives
 EOF_BM
 fi
+rm -f "${USER_HOME}/Desktop/fragaria-store.desktop" "${USER_HOME}/Desktop/fragaria-games.desktop" "${USER_HOME}/Desktop/fragaria-trash.desktop" 2>/dev/null || true
 for desk_src in \
     /usr/share/applications/unicore-files.desktop \
     /usr/share/applications/unicore-browser.desktop \
-    /usr/share/applications/fragaria-store.desktop \
-    /usr/share/applications/fragaria-games.desktop \
+    /usr/share/applications/unicore-store.desktop \
+    /usr/share/applications/unicore-games.desktop \
     /usr/share/applications/unicore-center.desktop \
-    /usr/share/applications/fragaria-trash.desktop; do
+    /usr/share/applications/unicore-trash.desktop; do
     base_name="$(basename "${desk_src}")"
     if [ -f "${desk_src}" ] && [ ! -f "${USER_HOME}/Desktop/${base_name}" ]; then
         cp "${desk_src}" "${USER_HOME}/Desktop/${base_name}"
@@ -70,8 +71,8 @@ if [ "${UNICORE_LIGHTWEIGHT_SHELL:-0}" != "1" ]; then
     if [ -f "${WALLPAPER_PATH}" ] && command -v swaybg >/dev/null 2>&1; then
         swaybg -i "${WALLPAPER_PATH}" -m fill >/dev/null 2>&1 &
     fi
-    if [ "${SHOW_DESKTOP_ICONS}" = "yes" ] && [ -x /usr/libexec/fragaria-desktop-icons ]; then
-        GDK_BACKEND=wayland /usr/libexec/fragaria-desktop-icons >/tmp/fragaria-desktop-icons.log 2>&1 &
+    if [ "${SHOW_DESKTOP_ICONS}" = "yes" ] && [ -x /usr/libexec/unicore-desktop-icons ]; then
+        GDK_BACKEND=wayland /usr/libexec/unicore-desktop-icons >/tmp/unicore-desktop-icons.log 2>&1 &
     fi
     if command -v mako >/dev/null 2>&1; then
         mako >/dev/null 2>&1 &
@@ -102,7 +103,7 @@ if [ "${UNICORE_LIGHTWEIGHT_SHELL:-0}" != "1" ]; then
     fi
 fi
 
-# Launch First-Boot OOBE Wizard on initial boot; once configured, boot straight to a clean Fragaria desktop
+# Launch First-Boot OOBE Wizard on initial boot; once configured, boot straight to a clean Unicore desktop
 if [ -x /usr/bin/unicore-center ] && [ ! -f /data/unicore/oobe.done ]; then
     /usr/bin/unicore-center --oobe >/tmp/unicore-center.log 2>&1 &
 fi

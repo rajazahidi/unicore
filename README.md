@@ -1,15 +1,16 @@
-# Fragaria OS (`3.0.0` — Original Crystal Strawberry Identity, Native Desktop Icons & Zero-Emulator Everyday Edition)
+# Unicore OS (`4.0.0` — Sovereign Imperial Leaf Edition, Custom Icons & Idle-Safe Architecture)
 
 > **Developer & Architect:** Raja Zahidi bin Raja Abdullah (`rajazahidi@aol.com`)
 
-**Fragaria OS** is an independent, lightweight, immutable, zero-trust universal desktop operating system (`Alpine 3.22` + `linux-edge 6.15` + `Mesa 25.1` + `PipeWire` + `Chromium Wayland` + invisible automatic multi-era execution) crafted for effortless everyday usability across **2005-era (`512 MB RAM`)** to **2026 modern Intel/AMD/NVIDIA `x86_64` & `ARM64` PCs and laptops**.
+**Unicore OS** is an independent, lightweight, immutable, zero-trust universal desktop operating system (`Alpine 3.22` + `linux-edge 6.15` + `Mesa 25.1` + `PipeWire` + `Chromium Wayland` + invisible automatic multi-era execution) crafted for effortless everyday usability across **2005-era (`512 MB RAM`)** to **2026 modern Intel/AMD/NVIDIA `x86_64` & `ARM64` PCs and laptops**.
 
-## What's New in `v3.0.0` (Fragaria OS)
+## What's New in `v4.0.0` (Unicore OS)
 
-* **100% Original Crystal Strawberry Identity & 30 FPS Organic Boot Animation:** Bespoke faceted ruby strawberry emblem with 5-leaf emerald crown, golden dewdrop seeds, smooth ruby-to-emerald comet wave boot splash (`FRAGARIA OS • BY RAJA ZAHIDI`), vector system icon (`fragaria-os.svg`), and 100% trademark-clean sovereign terminology.
-* **Real Native Wayland Desktop Icons & Effortless Context Menus (`fragaria-desktop-icons`):** Bottom-layer `gtk-layer-shell` desktop icon grid with live `~/Desktop` watching, double-click open/launch, default everyday shortcuts (*This PC, Google Chrome, App Store, Game Hub, Fragaria Center, Trash*), and clean right-click menus (*New Folder, New Document, Themes & Wallpaper, Display Settings, About Fragaria OS*).
-* **100% Invisible Zero-Emulator Everyday UX:** Double-click any desktop app (`.exe`/`.msi`/`.apk`/`.com`/`.bat`) or optical disc image (`.iso`/`.cue`/`.bin`/`.mds`/`.nrg`) and Fragaria OS silently mounts the virtual disc, detects era/graphics requirements, and launches cleanly without showing raw emulator clutter (power-user compatibility tools remain tucked neatly under *Game Hub → Advanced Compatibility...*).
-* **Official Developer Attribution & About Fragaria OS (`--about`):** Dedicated **About Fragaria OS** panel featuring developer **Raja Zahidi bin Raja Abdullah** (`rajazahidi@aol.com`), live hardware telemetry, and 1-click signed A/B updates.
+* **Sovereign Imperial Golden-Emerald Leaf Identity & 30 FPS Boot Splash (`core/bootsplash/unicore-bootsplash.c`):** Redesigned 30 FPS antialiased framebuffer splash with split emerald-jade leaf blade, 24k gold midrib & chevron veins, top crown diamond spark, emerald-to-gold kinetic aurora bar (`UNICORE OS • BY RAJA ZAHIDI`), and deep obsidian canvas (`#05080b`).
+* **Bespoke Luxury OS Icon Theme (`Unicore-Icons` & `Unicore-Icons-Light`):** 21 custom `128x128` vector icons covering *Computer Explorer, Recycle Bin (Empty & Full), Hard Disk, Documents, Downloads, Pictures, Music, Videos, Home, Desktop, Control Panel, Terminal, Web Browser, App Store, Game Hub, AegisTunnel VPN, ResonanceFX Equalizer,* and the *Unicore Leaf Crest* — powered by `/usr/libexec/unicore-desktop-icons`.
+* **Zero Redundant Emulators (`uniload` Native Engine + `CDEmu` Retained):** Removed redundant external desktop emulators while preserving our built-in native compatibility engine (`uniload` + Wine/DXVK/D8VK/cnc-ddraw/dgVoodoo2/nGlide + `DOSBox-Staging` + `Box64` + `Waydroid`) and `0 MB`-idle **CDEmu (`vhba.ko`)** virtual optical CD-ROM drive.
+* **Permanent Screen Idle / Screensaver Hang Fix (`unicore-power`, `unicore-lock`, `wlopm`, `/etc/pam.d/swaylock`):** Replaced unstable output toggling with native Wayland `wlopm`, enforced password-gated `user-has-password` lock checks, and removed GPU-blocking blur passes so idle sessions never freeze.
+* **Official Developer Attribution & About Unicore OS (`--about`):** Dedicated **About Unicore OS** panel featuring developer **Raja Zahidi bin Raja Abdullah** (`rajazahidi@aol.com`), live hardware telemetry, and 1-click signed A/B updates.
 
 ## Industry-Standard Documentation Suite (`v2.0.0`)
 
@@ -26,11 +27,10 @@
 
 ## Key Capabilities
 
-* **Google Chrome / Chromium Wayland & Ultimate Retro PC Gaming Suite (`v2.2.0`)**:
+* **Google Chrome / Chromium Wayland & Native Virtual CD Gaming (`v2.2.0` / `v4.0.0`)**:
   * **Google Chrome & Pre-Installed Chromium Wayland (Zero Firefox)**: Firefox is completely removed across the OS; native Wayland Chromium ships pre-installed offline on both `x86_64` and `aarch64`, paired with `/usr/bin/google-chrome` and 1-click Official Google Chrome (`com.google.Chrome` Wayland) installation in Store & OOBE.
   * **Native CDEmu Virtual CD-ROM (`vhba.ko` + `libmirage` + `cdemu-daemon` + `cdemu-client`, `0 MB` Idle RAM)**: Compiled natively against Alpine `linux-edge 6.15` on both `x86_64` & `aarch64` with `libao-pulse` Red Book CD-DA audio support, genuine `/dev/sr0` SCSI CD presence for *Jane's* & *7th Legion*, PCManFM right-click Mount/Eject actions, and automatic daemon shutdown when empty (`0 MB` idle).
-  * **86Box + Pre-Embedded Official `v6.0` Hardware ROM Pack + Win98 SE 3dfx VM Template**: Ships official `86Box/roms v6.0` offline inside `/usr/share/86Box/roms`, a pre-tuned Pentium II 350 MHz + **3dfx Voodoo3 3000 AGP** + **Sound Blaster 16** + 4 GB sparse IDE disk profile (`~/RetroPC/Win98SE`), and 1-click user legal Windows 98 SE `.iso` attachment inside **Game Hub → Retro PC & CD-ROM (`--retro-suite`)**.
-  * **DOSBox-X (3dfx Voodoo Glide), Lutris & Bottles**: Pre-tuned DOSBox-X 3dfx config (*EF2000*, *Archimedean Dynasty*, *MechWarrior 2*), Start Menu & Game Hub launchers, and automated Flatpak `/media/unicore:ro` + `/usr/share/86Box/roms:ro` + `--device=all` overrides so Lutris/Bottles/86Box/DOSBox-X directly read CDEmu virtual CDs.
+  * **Zero-Redundancy Built-In Multi-Era Engine (`uniload`)**: Directly executes classic DOS (`DOSBox-Staging`), Win32/98/XP/7 (`Wine` + `DXVK/D8VK/cnc-ddraw/dgVoodoo2/nGlide`), Native Linux, `Box64` (ARM64), and Android (`Waydroid`) without extra standalone emulator packages.
 
 * **Native AegisTunnel Post-Quantum VPN & ResonanceFX PipeWire Equalizer (`v1.6.0`)**:
   * **AegisTunnel VPN (`--vpn`, `/usr/bin/unicore-aegis-vpn`, `0 MB` Idle RAM)**: Pure-Rust static musl WireGuard engine embedded natively with **AmneziaWG Anti-DPI obfuscation**, **REALITY TLS 1.3 TCP/443 stealth fallback (Happy Eyeballs)**, **Hybrid Post-Quantum ML-KEM-768 + X25519 key rotation**, **Local DNS Ad/Tracker Sinkhole**, and **Zero-Drop Handover** — all managed via strictly whitelisted `doas` helpers (`chmod 0600` keys) and a clean graphical studio in Control Panel & Start Menu.
@@ -70,7 +70,7 @@
   * **Official Bilingual User Guide (`docs/user-guide.md` + `unicore-center --help-guide`)**: 6-chapter 100% offline EN/BM handbook built into Start Menu & UniCore Center alongside a live 1-click Security Audit viewer.
 
 * **Unified Game Hub & Controller Edition (`v0.9.0`)**:
-  * **Unified Game Library (`--games`)**: Automatically gathers **Win98/XP/DOS**, **Steam (`appmanifest_*.acf`)**, **Heroic (Epic/GOG)**, **Lutris**, **Prism (Minecraft)**, **RetroArch**, and **Android (`.apk`)** games in one visual hub with platform badges, Favorites, local Playtime tracking, instant search, Game Mode & MangoHud FPS toggles, and 1-click Play.
+  * **Unified Game Library (`--games`)**: Automatically gathers **Classic Win32/98/XP/DOS**, **Steam (`appmanifest_*.acf`)**, **Heroic (Epic/GOG)**, **Prism (Minecraft)**, **RetroArch**, and **Android (`.apk`)** games in one visual hub with platform badges, Favorites, local Playtime tracking, instant search, Game Mode & MangoHud FPS toggles, and 1-click Play.
   * **Gamepad Controller Manager & Pure-Rust `uinput` Mapper (`--gamepad`, `uniload gamepad-map`)**: Auto-detects USB & Bluetooth Xbox, PlayStation, Nintendo Switch & 8BitDo controllers with battery readout, live `evtest` tester, and a 0-MB-idle pure-Rust Gamepad → Keyboard/Mouse mapper (`wasd_mouse`, `arrows_space`, `dos_classic`) for vintage 98/XP/DOS games.
   * **Automatic Save Game Backups & Cloud Drive Sync (`--saves`, `unicore-gamesave`)**: Auto-backs up game saves on clean exit (keeping latest 5 snapshots in `~/Backups/GameSaves/`) with optional 1-click sync to any connected `v0.8.0` Cloud Drive (`~/Cloud/<Drive>/UniCore-GameSaves/`).
 
@@ -94,14 +94,14 @@
 * **Daily-Driver Essentials, Boot Splash & Accessibility (`v0.5.0`)**:
   * **Branded Framebuffer Boot Splash** (`busybox fbsplash`, 0 MB bloat, auto-clears for LUKS2/Safe Mode), **Waybar System Tray** (Steam/Discord/Telegram/LocalSend), compact 1280px Floating Taskbar, **Noto Color Emoji**, and **Do Not Disturb (DND)** + Alert controls (`makoctl`).
   * **GUI Screenshot & MP4 Screen Recorder (`--capture`, `Print` / `Win+Shift+R`)**: Timed Full/Region screenshots (`grim` + `slurp`) & MP4 recording (`wf-recorder` + optional PipeWire audio) with a live red `REC` pill on Waybar.
-  * **Network Drives & Phone Sharing**: Rootless SMB (`smb://`), SFTP (`sshfs`), WebDAV/Nextcloud (`davs://`), Android MTP & USB mobile mounts, **Avahi mDNS** (`.local`), plus **LocalSend** LAN file sharing in the Fragaria Store.
+  * **Network Drives & Phone Sharing**: Rootless SMB (`smb://`), SFTP (`sshfs`), WebDAV/Nextcloud (`davs://`), Android MTP & USB mobile mounts, **Avahi mDNS** (`.local`), plus **LocalSend** LAN file sharing in the Unicore Store.
   * **PipeWire Bluetooth Audio (`pipewire-spa-bluez` A2DP/HFP)** with audio card profile switcher, **100% Bilingual EN / Bahasa Melayu**, and a **0-MB-idle Accessibility Pack** (High-Contrast, Large Text, `wvkbd` touch keyboard, offline `espeak-ng` EN/BM speech).
 
 * **Tier-1 Desktop UX, Safe Dual-Boot & GRUB Recovery (`v0.4.0`)**:
   * **Safe Non-Destructive Windows Dual-Boot (`--mode alongside`)**: Installs A/B slots into `>= 10 GiB` unallocated GPT space without shrinking NTFS, reuses the Windows ESP safely, and auto-adds **Windows Boot Manager** + **UniCore Recovery & Advanced Options** (Slot A, Slot B Rollback, Reset OS Settings `unicore_reset_overlay=1` preserving `/data/home`, Safe VESA/Serial) to GRUB.
   * **Modern Desktop Polish**: `Papirus-Dark`/`Papirus-Light` icon themes, selectable **Docked** vs **Floating Pill** taskbar styles, `swaylock-effects` frosted blur+clock lockscreen, `labwc` drag-to-edge window snapping + preview Alt+Tab switcher, upgraded `--quick-settings` 2×3 tile tray & `--login` greeter, **TLP** laptop battery optimizer, ARM64 Vulkan (`panfrost`, `broadcom`, `freedreno`), and full **Xbox/PlayStation/Switch** gamepad support.
 * **Universal 32-App Store, On-Demand Flatpak & GE-Proton (`unicore-center`)**:
-  * Unified storefront combining **on-demand Flatpak (Flathub)** in `/data/flatpak` (`0 MB` ISO bloat — **Steam**, **Heroic**, **Lutris**, **Prism Launcher**, **RetroArch**, **GIMP**, **OBS Studio**, **Inkscape**, **Audacity**, **Blender**, **Kdenlive**, **Vesktop**, **Telegram**, **Thunderbird**, **LibreOffice Native**, **Flatseal**) plus SHA-256 verified Win32/Android/DOS apps across 9 categories with automatic `x86_64`/`aarch64` filtering, 1-click Uninstall, and built-in **GE-Proton Manager** (`unicore-proton`).
+  * Unified storefront combining **on-demand Flatpak (Flathub)** in `/data/flatpak` (`0 MB` ISO bloat — **Steam**, **Heroic**, **Prism Launcher**, **RetroArch**, **GIMP**, **OBS Studio**, **Inkscape**, **Audacity**, **Blender**, **Kdenlive**, **Vesktop**, **Telegram**, **Thunderbird**, **LibreOffice Native**, **Flatseal**) plus SHA-256 verified Win32/Android/DOS apps across 9 categories with automatic `x86_64`/`aarch64` filtering, 1-click Uninstall, and built-in **GE-Proton Manager** (`unicore-proton`).
 * **Multi-Provider System AI Copilot (`Win+A` / Waybar `AI` pill) & DevBox (`0 MB` Idle RAM)**:
   * Supports **Local Offline Ollama** (`0 MB` idle RAM) PLUS optional **Google Gemini API** and **OpenAI-Compatible API** (keys stored `chmod 600` in `/data/ai/provider.conf`) so even 512 MB–2 GB legacy PCs get bilingual EN/BM AI diagnostics with read-only live telemetry and safe 1-click navigation actions.
   * Built-in `git`, `python3`, `openssh-client`, `jq`, and rootless **Podman DevBoxes** (`Python`, `Node.js`, `Rust`, `Ubuntu` in `/data/dev`).

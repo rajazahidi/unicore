@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="pcBg" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#102925"/>
+      <stop offset="100%" stop-color="#05080b"/>
+    </radialGradient>
+    <linearGradient id="pcScreen" x1="15%" y1="15%" x2="85%" y2="85%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="55%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+    <linearGradient id="pcGold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#pcBg)" stroke="#fbbf24" stroke-opacity="0.72" stroke-width="2.2"/>
+  <!-- Beveled Monitor Frame -->
+  <rect x="20" y="26" width="88" height="58" rx="9" fill="#091015" stroke="url(#pcGold)" stroke-width="3"/>
+  <rect x="26" y="32" width="76" height="46" rx="5" fill="url(#pcScreen)"/>
+  <!-- Imperial Leaf Silhouette Inside Screen -->
+  <path d="M64 38 C53 45 49 57 53 66 C56 71 60 72 64 72 C68 72 72 71 75 66 C79 57 75 45 64 38 Z" fill="#fef08a" fill-opacity="0.88"/>
+  <!-- Monitor Stand & Base -->
+  <rect x="57" y="84" width="14" height="13" fill="url(#pcGold)"/>
+  <rect x="42" y="96" width="44" height="7" rx="3.5" fill="url(#pcGold)"/>
+</svg>

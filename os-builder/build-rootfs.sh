@@ -147,6 +147,7 @@ DESKTOP_PKGS=(
     wob
     wtype
     swaylock-effects
+    wlopm
     wl-clipboard
     slurp
     wf-recorder
@@ -527,15 +528,11 @@ if [[ -n "${BOOTSPLASH_BIN_OVERRIDE:-}" && -f "${BOOTSPLASH_BIN_OVERRIDE}" ]]; t
     install -m 0755 "${BOOTSPLASH_BIN_OVERRIDE}" "${ROOTFS_DIR}/usr/sbin/unicore-bootsplash"
 fi
 if [[ -n "${DESKTOP_ICONS_BIN_OVERRIDE:-}" && -f "${DESKTOP_ICONS_BIN_OVERRIDE}" ]]; then
-    install -m 0755 "${DESKTOP_ICONS_BIN_OVERRIDE}" "${ROOTFS_DIR}/usr/libexec/fragaria-desktop-icons"
+    install -m 0755 "${DESKTOP_ICONS_BIN_OVERRIDE}" "${ROOTFS_DIR}/usr/libexec/unicore-desktop-icons"
 fi
 chmod 0755 \
     "${ROOTFS_DIR}/usr/bin/unicore-browser" \
     "${ROOTFS_DIR}/usr/bin/google-chrome" \
-    "${ROOTFS_DIR}/usr/bin/unicore-86box" \
-    "${ROOTFS_DIR}/usr/bin/unicore-dosbox-x" \
-    "${ROOTFS_DIR}/usr/bin/unicore-lutris" \
-    "${ROOTFS_DIR}/usr/bin/unicore-bottles" \
     "${ROOTFS_DIR}/usr/bin/unicore-setup-data" \
     "${ROOTFS_DIR}/usr/bin/unicore-diag" \
     "${ROOTFS_DIR}/usr/sbin/unicore-install" \
@@ -591,7 +588,6 @@ chmod 0755 \
     "${ROOTFS_DIR}/usr/libexec/unicore-resonance-ctl" \
     "${ROOTFS_DIR}/usr/libexec/unicore-bootsplash-ctl" \
     "${ROOTFS_DIR}/usr/libexec/unicore-cdemu" \
-    "${ROOTFS_DIR}/usr/libexec/unicore-retro-suite" \
     "${ROOTFS_DIR}/etc/local.d/unicore-binfmt.start" \
     "${ROOTFS_DIR}/etc/local.d/unicore-android.start" \
     "${ROOTFS_DIR}/etc/local.d/unicore-hwprofile.start" \
@@ -672,20 +668,6 @@ if [[ -n "${WINETRICKS_SCRIPT_OVERRIDE:-}" && -f "${WINETRICKS_SCRIPT_OVERRIDE}"
     install -m 0755 "${WINETRICKS_SCRIPT_OVERRIDE}" "${ROOTFS_DIR}/usr/bin/winetricks"
 fi
 
-if [[ -n "${BOX86_ROMS_TARBALL_OVERRIDE:-}" && -f "${BOX86_ROMS_TARBALL_OVERRIDE}" ]]; then
-    echo "==> Embedding official 86Box v6.0 hardware ROM pack into /usr/share/86Box/roms"
-    rm -rf "${ROOTFS_DIR}/usr/share/86Box/roms"
-    mkdir -p "${ROOTFS_DIR}/usr/share/86Box/roms"
-    tar -xzf "${BOX86_ROMS_TARBALL_OVERRIDE}" -C "${ROOTFS_DIR}/usr/share/86Box/roms" --strip-components=1
-    rm -rf "${ROOTFS_DIR}/usr/share/86Box/roms/.git"* "${ROOTFS_DIR}/usr/share/86Box/roms/.github" 2>/dev/null || true
-    rom_count="$(find "${ROOTFS_DIR}/usr/share/86Box/roms" -type f | wc -l)"
-    echo "==> Embedded ${rom_count} official 86Box hardware ROM files"
-    if [[ "${rom_count}" -lt 50 ]]; then
-        echo "[ERROR] Expected >50 official 86Box ROM files, found ${rom_count}" >&2
-        exit 1
-    fi
-fi
-
 if [[ -n "${CDEMU_PREBUILT_TARBALL_OVERRIDE:-}" && -f "${CDEMU_PREBUILT_TARBALL_OVERRIDE}" ]]; then
     echo "==> Installing prebuilt native CDEmu (vhba.ko + libmirage + cdemu-daemon + cdemu-client) for ${ARCH}"
     tar -xzf "${CDEMU_PREBUILT_TARBALL_OVERRIDE}" -C "${ROOTFS_DIR}/"
@@ -728,6 +710,13 @@ chroot "${ROOTFS_DIR}" /bin/sh -c '
     update-desktop-database /usr/share/applications || true
     fc-cache -f >/dev/null 2>&1 || true
 '
+mkdir -p "${ROOTFS_DIR}/etc/pam.d"
+cat <<'EOF_PAM' > "${ROOTFS_DIR}/etc/pam.d/swaylock"
+#%PAM-1.0
+auth       sufficient pam_unix.so try_first_pass likeauth nullok
+auth       required   pam_deny.so
+account    required   pam_unix.so
+EOF_PAM
 
 SERIAL_DEV="ttyS0"
 if [[ "${ARCH}" == "aarch64" || "${ARCH}" == "arm64" ]]; then
@@ -1011,7 +1000,7 @@ fi
 echo "==> Packing immutable SquashFS root image (comp=${SQUASH_COMP}): ${SQUASH_IMG}"
 mksquashfs "${ROOTFS_DIR}" "${SQUASH_IMG}" -comp "${SQUASH_COMP}" -noappend
 
-OS_VERSION="3.0.0"
+OS_VERSION="4.0.0"
 if [[ -r "${ROOTFS_DIR}/etc/os-release" ]]; then
     parsed_ver="$(awk -F= '$1=="VERSION_ID"{gsub(/["'\'']/, "", $2); print $2; exit}' "${ROOTFS_DIR}/etc/os-release" 2>/dev/null || true)"
     [[ -n "${parsed_ver}" ]] && OS_VERSION="${parsed_ver}"
@@ -1072,12 +1061,12 @@ set gfxpayload=keep
 set timeout=3
 set default=0
 
-menuentry "Fragaria OS ${OS_VERSION} (Universal Desktop - ${ARCH})" {
+menuentry "Unicore OS ${OS_VERSION} (Universal Desktop - ${ARCH})" {
     linux /boot/vmlinuz-${ARCH} console=tty1 quiet loglevel=3 vt.global_cursor_default=0
     initrd /boot/initramfs-${ARCH}.img
 }
 
-menuentry "Fragaria OS ${OS_VERSION} (Safe / Legacy VESA & Serial Debug Mode)" {
+menuentry "Unicore OS ${OS_VERSION} (Safe / Legacy VESA & Serial Debug Mode)" {
     linux /boot/vmlinuz-${ARCH} console=tty1 console=${SERIAL_DEV} nomodeset
     initrd /boot/initramfs-${ARCH}.img
 }

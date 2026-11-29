@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="trBg" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#0f2922"/>
+      <stop offset="100%" stop-color="#05080b"/>
+    </radialGradient>
+    <linearGradient id="trBin" x1="15%" y1="15%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="55%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+    <linearGradient id="trGold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#trBg)" stroke="#fbbf24" stroke-opacity="0.72" stroke-width="2.2"/>
+  <!-- Lid & Gold Handle -->
+  <path d="M52 29 V24 C52 21 55 19 58 19 H70 C73 19 76 21 76 24 V29" fill="none" stroke="url(#trGold)" stroke-width="4.5" stroke-linecap="round"/>
+  <rect x="28" y="29" width="72" height="10" rx="5" fill="url(#trGold)"/>
+  <!-- Emerald Crystal Bin -->
+  <path d="M34 42 H94 L87 102 C86 106 83 108 79 108 H49 C45 108 42 106 41 102 Z" fill="url(#trBin)" stroke="#fbbf24" stroke-opacity="0.7" stroke-width="1.8"/>
+  <line x1="51" y1="54" x2="53" y2="95" stroke="#fef08a" stroke-opacity="0.7" stroke-width="4.2" stroke-linecap="round"/>
+  <line x1="64" y1="54" x2="64" y2="95" stroke="#fef08a" stroke-opacity="0.7" stroke-width="4.2" stroke-linecap="round"/>
+  <line x1="77" y1="54" x2="75" y2="95" stroke="#fef08a" stroke-opacity="0.7" stroke-width="4.2" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,26 @@
+[Icon Theme]
+Name=Unicore-Icons
+Comment=Unicore OS Sovereign Imperial Obsidian, Emerald & Gold Icon Theme
+Inherits=Papirus-Dark,Papirus-Light,Adwaita,hicolor
+Directories=scalable/apps,scalable/places,scalable/devices
+
+[scalable/apps]
+Size=128
+MinSize=16
+MaxSize=512
+Type=Scalable
+Context=Applications
+
+[scalable/places]
+Size=128
+MinSize=16
+MaxSize=512
+Type=Scalable
+Context=Places
+
+[scalable/devices]
+Size=128
+MinSize=16
+MaxSize=512
+Type=Scalable
+Context=Devices

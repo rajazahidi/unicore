@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="tmBg" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#111b19"/>
+      <stop offset="100%" stop-color="#050709"/>
+    </radialGradient>
+    <linearGradient id="tmGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#tmBg)" stroke="#fbbf24" stroke-opacity="0.7" stroke-width="2.2"/>
+  <rect x="22" y="24" width="84" height="80" rx="12" fill="#090e0d" stroke="#10b981" stroke-opacity="0.6" stroke-width="2"/>
+  <path d="M36 52 L56 64 L36 76" fill="none" stroke="url(#tmGold)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="64" y1="78" x2="90" y2="78" stroke="#34d399" stroke-width="7" stroke-linecap="round"/>
+</svg>

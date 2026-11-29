@@ -23,7 +23,7 @@ wait_for_wayland() {
 }
 
 os_ok=0
-if [ -r /etc/os-release ] && grep -qE '^ID=(fragaria|unicore)$' /etc/os-release 2>/dev/null; then
+if [ -r /etc/os-release ] && grep -qE '^ID=unicore$' /etc/os-release 2>/dev/null; then
     os_ok=1
 fi
 

@@ -1,8 +1,0 @@
-#!/bin/sh
-# Smart launcher for Lutris (XP & 2D RTS Manager with CDEmu optical passthrough)
-set -eu
-export FLATPAK_USER_DIR="${UNICORE_FLATPAK_DIR:-/data/flatpak}"
-if command -v flatpak >/dev/null 2>&1 && flatpak --user info net.lutris.Lutris >/dev/null 2>&1; then
-    exec /usr/libexec/unicore-retro-suite launch lutris "$@"
-fi
-exec /usr/bin/unicore-center --games

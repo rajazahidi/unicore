@@ -1,6 +1,30 @@
 # Changelog
 
-All notable changes to **UniCore OS** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
+All notable changes to **Unicore OS** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
+
+---
+
+## [4.0.0] — Unicore OS: Sovereign Imperial Golden-Emerald Leaf Edition, Custom Icons, Zero Redundant Emulators & Idle Hang Fix
+
+*Developed by Raja Zahidi bin Raja Abdullah (`rajazahidi@aol.com`)*
+
+### Added
+- **Sovereign Imperial Golden-Emerald Leaf Identity & 30 FPS Boot Splash (`core/bootsplash/unicore-bootsplash.c`):**
+  - Redesigned 30 FPS antialiased SDF framebuffer splash with split emerald-jade leaf blade, 24k gold midrib & chevron veins, tapered gold stem, top diamond crown spark, emerald-to-gold kinetic aurora progress bar, and `"UNICORE OS"` + `"BY RAJA ZAHIDI"` wordmarks (`#05080b` obsidian canvas).
+- **Bespoke Luxury OS Icon Theme (`Unicore-Icons` & `Unicore-Icons-Light` — 21 Custom Vectors):**
+  - Handcrafted `128x128` vector icon suite covering *Computer Explorer (`computer.svg`), Recycle Bin Empty/Full (`user-trash.svg` / `user-trash-full.svg`), Hard Disk, Folder, Documents, Downloads, Pictures, Music, Videos, Home, Desktop, Control Panel, Terminal, Web Browser, App Store, Game Hub, AegisTunnel VPN, ResonanceFX Equalizer, Disk Installer,* and the *Unicore Imperial Leaf Crest (`unicore-os.svg`)*.
+- **Renamed Native Wayland Desktop Icons Service (`core/desktop-icons/unicore-desktop-icons.c` → `/usr/libexec/unicore-desktop-icons`):**
+  - Clean emerald-gold selection highlights, single-instance PID lock, automatic cleanup of legacy `fragaria-*.desktop` desktop files, and curated everyday shortcuts.
+
+### Fixed
+- **Permanent Screen Idle / Screensaver Hang Fix (`unicore-power`, `unicore-lock`, `unicore-sys-helper`, `/etc/pam.d/swaylock`):**
+  - Replaced unstable `wlr-randr --output * --off` DPMS toggling with native Wayland `wlopm --off '*'` / `wlopm --on '*'`.
+  - Added `/etc/pam.d/swaylock` PAM configuration and strict `user-has-password` gating (`unicore-users has-password`) so idle timers never trap passwordless sessions behind an un-unlockable lock screen.
+  - Removed GPU-blocking `--screenshots --effect-blur` from `swaylock`, guarded idle suspend strictly to non-live discharging battery systems, and added duplicate-lock prevention.
+
+### Removed & Streamlined
+- **Zero-Redundancy Gaming Stack (`uniload` Native Engine + `CDEmu` Retained):**
+  - Removed redundant third-party desktop emulator packages and UI/catalog clutter (`86Box` + 1,309 ROMs, `DOSBox-X`, `Lutris`, `Bottles`), while preserving our lightweight native compatibility engine (`uniload` + Wine/DXVK/D8VK/cnc-ddraw/dgVoodoo2/nGlide + `DOSBox-Staging` + `Box64` + `Waydroid`) and `0 MB`-idle **CDEmu (`vhba.ko`)** virtual optical CD-ROM drive.
 
 ---
 

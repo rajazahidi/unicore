@@ -52,7 +52,7 @@ jobs:
       - name: Run workspace unit & integration tests
         run: cargo test --workspace
 
-      - name: Build & test ResonanceFX DSP, Fragaria Boot Splash & Desktop Icons
+      - name: Build & test ResonanceFX DSP, Unicore Boot Splash & Desktop Icons
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq libgtk-3-dev libgtk-layer-shell-dev pkg-config

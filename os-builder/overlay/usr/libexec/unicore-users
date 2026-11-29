@@ -224,6 +224,12 @@ EOF_PW
         exit 1
         ;;
 
+    has-password)
+        uname="${1:-unicore}"
+        validate_username "${uname}" || { echo "0"; exit 0; }
+        user_has_password "${uname}"
+        ;;
+
     sync-boot)
         ensure_dirs
         while IFS="$(printf '\t')" read -r uname role; do
@@ -243,7 +249,7 @@ EOF_PW
         ;;
 
     *)
-        echo "Usage: unicore-users <list|needs-login|add|delete|passwd|auth|sync-boot>" >&2
+        echo "Usage: unicore-users <list|needs-login|add|delete|passwd|auth|has-password|sync-boot>" >&2
         exit 2
         ;;
 esac

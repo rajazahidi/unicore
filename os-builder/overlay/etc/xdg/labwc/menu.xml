@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <openbox_menu>
-  <menu id="root-menu" label="Fragaria Desktop">
+  <menu id="root-menu" label="Unicore Desktop">
     <item label="Refresh Desktop">
       <action name="Execute" command="/usr/libexec/unicore-personalize apply" />
     </item>
@@ -54,7 +54,7 @@
         <action name="Execute" command="/usr/libexec/unicore-toggle --taskmgr" />
       </item>
       <separator />
-      <item label="About Fragaria OS">
+      <item label="About Unicore OS">
         <action name="Execute" command="/usr/bin/unicore-center --about" />
       </item>
     </menu>

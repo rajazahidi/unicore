@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="hdBg" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#132220"/>
+      <stop offset="100%" stop-color="#05080b"/>
+    </radialGradient>
+    <linearGradient id="hdGold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#hdBg)" stroke="#fbbf24" stroke-opacity="0.72" stroke-width="2.2"/>
+  <rect x="24" y="34" width="80" height="60" rx="12" fill="#0d1816" stroke="url(#hdGold)" stroke-width="2.8"/>
+  <circle cx="64" cy="56" r="15" fill="none" stroke="#34d399" stroke-width="4"/>
+  <circle cx="64" cy="56" r="5" fill="#fef08a"/>
+  <rect x="30" y="76" width="68" height="12" rx="5" fill="#064e3b"/>
+  <circle cx="86" cy="82" r="3.5" fill="#34d399"/>
+</svg>

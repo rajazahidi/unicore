@@ -71,8 +71,8 @@ OPTIONS:
   --cloud                Open 1-Click Cloud Drives hub (rclone VFS -> ~/Cloud)
   --migrate              Open Read-Only PC Data Migration Wizard (NTFS Files, Bookmarks & Fonts)
   --drivers              Open Hardware & Driver Health Manager + LVFS Firmware Updater
-  --games                Open Unified Game Hub (86Box, DOSBox-X, Lutris, Bottles, CDEmu, Steam & Mobile)
-  --retro-suite          Open Retro PC & Virtual CD (CDEmu) Suite (86Box + ROMs, DOSBox-X 3dfx, Lutris & Bottles)
+  --games                Open Unified Game Hub (Native Engine, CDEmu, Steam, Heroic & Mobile)
+  --retro-suite          Open Virtual CD-ROM (CDEmu) & Built-In Compatibility Engine
   --gamepad              Open Gamepad Controller Manager & Keyboard/Mouse Mapper
   --saves                Open Game Save Auto-Backup & Cloud Sync Manager
   --help-guide           Open Built-In Offline Bilingual User Guide (EN/BM) & Live Security Audit
@@ -85,7 +85,7 @@ OPTIONS:
   --region               Open International Languages (12), Global Keyboards (21) & World Regions (32)
   --vpn                  Open Native AegisTunnel VPN Studio (WireGuard + AmneziaWG Anti-DPI + REALITY TCP/443 + PQ ML-KEM-768)
   --equalizer            Open Native ResonanceFX Audio Equalizer & Spatial Studio
-  --about                Open About Fragaria OS (Version, Developer, Hardware & Updates)
+  --about                Open About Unicore OS (Version, Developer, Hardware & Updates)
   --tab <NAME>           Open initial tab: apps | store[:retro] | dev | ai | install | system | settings[:wifi|bluetooth|audio|display|appearance|printers|security|power|users|ecosystem]
   --state-dir <DIR>      Override sandbox registry root (default: /data/uniload or .uniload_state)
   --apps-dir <DIR>       Override .desktop applications folder (default: ~/.local/share/applications)

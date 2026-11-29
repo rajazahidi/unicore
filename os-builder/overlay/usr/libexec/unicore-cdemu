@@ -144,7 +144,7 @@ EOF
         img="${1:-}"
         msg="$("$0" load "${img}" 0)"
         if command -v notify-send >/dev/null 2>&1; then
-            notify-send -a "Fragaria OS" "Virtual Disc Ready" "${msg}" >/dev/null 2>&1 || true
+            notify-send -a "Unicore OS" "Virtual Disc Ready" "${msg}" >/dev/null 2>&1 || true
         fi
         if [ -d "${MNT_BASE}/cd0" ] && mountpoint -q "${MNT_BASE}/cd0" 2>/dev/null && command -v pcmanfm >/dev/null 2>&1; then
             pcmanfm "${MNT_BASE}/cd0" >/dev/null 2>&1 &

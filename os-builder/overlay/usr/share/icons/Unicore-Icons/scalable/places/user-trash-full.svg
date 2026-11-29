@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="trfBg" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#0f2922"/>
+      <stop offset="100%" stop-color="#05080b"/>
+    </radialGradient>
+    <linearGradient id="trfBin" x1="15%" y1="15%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="55%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+    <linearGradient id="trfGold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#trfBg)" stroke="#fbbf24" stroke-opacity="0.72" stroke-width="2.2"/>
+  <polygon points="44,39 58,20 74,36" fill="#fef3c7" stroke="#fbbf24" stroke-width="1.5"/>
+  <polygon points="64,40 82,23 91,41" fill="#fde68a" stroke="#fbbf24" stroke-width="1.5"/>
+  <rect x="28" y="34" width="72" height="9" rx="4.5" fill="url(#trfGold)"/>
+  <path d="M34 45 H94 L87 102 C86 106 83 108 79 108 H49 C45 108 42 106 41 102 Z" fill="url(#trfBin)" stroke="#fbbf24" stroke-opacity="0.75" stroke-width="1.8"/>
+  <line x1="51" y1="56" x2="53" y2="95" stroke="#fef08a" stroke-opacity="0.7" stroke-width="4.2" stroke-linecap="round"/>
+  <line x1="64" y1="56" x2="64" y2="95" stroke="#fef08a" stroke-opacity="0.7" stroke-width="4.2" stroke-linecap="round"/>
+  <line x1="77" y1="56" x2="75" y2="95" stroke="#fef08a" stroke-opacity="0.7" stroke-width="4.2" stroke-linecap="round"/>
+</svg>

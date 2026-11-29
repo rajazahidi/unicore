@@ -1167,8 +1167,8 @@ fn v040_dualboot_taskbar_flatpak_proton_and_ai_copilot_work() {
     let root = make_temp_dir("v040_store_arch");
     let x64_gaming =
         load_store_views_for_arch(&[], &root, "gaming", "", false, "x86_64", None).unwrap();
-    assert_eq!(x64_gaming.len(), 6);
-    assert!(x64_gaming.iter().any(|a| a.id == "bottles" && a.is_flatpak));
+    assert_eq!(x64_gaming.len(), 4);
+    assert!(!x64_gaming.iter().any(|a| a.id == "bottles" || a.id == "lutris"));
     assert!(x64_gaming.iter().any(|a| a.id == "steam" && a.is_flatpak));
     let arm_gaming =
         load_store_views_for_arch(&[], &root, "gaming", "", false, "aarch64", None).unwrap();
@@ -2165,8 +2165,8 @@ USB\tLogitech Receiver\tusbcore\tUSB\tConnected\n";
     assert_ne!(en.title_devmgr, ms.title_devmgr);
     assert_ne!(en.title_storage, ms.title_storage);
     assert_ne!(en.title_region, ms.title_region);
-    assert!(en.title_guide.contains("3.0.0"));
-    assert!(ms.title_guide.contains("3.0.0"));
+    assert!(en.title_guide.contains("4.0.0"));
+    assert!(ms.title_guide.contains("4.0.0"));
 }
 
 #[test]
@@ -2294,13 +2294,13 @@ fn v210_win11_start_menu_and_docked_taskbar_work() {
 #[test]
 fn v220_chrome_cdemu_and_retro_suite_work() {
     use unicore_center::cli::{parse_args, LaunchMode};
-    use unicore_center::gamehub::{parse_cdemu_status, parse_retro_suite_status};
+    use unicore_center::gamehub::parse_cdemu_status;
     use unicore_center::i18n::UiLang;
     use unicore_center::start_emoji::builtin_gamehub_apps;
     use unicore_center::store::store_icon_meta;
     use uniload::catalog::parse_catalog_json;
 
-    // 1. CLI launch flags for Retro PC & Virtual CD (CDEmu) Suite
+    // 1. CLI launch flags for Virtual CD (CDEmu) & Compatibility Engine tab
     assert_eq!(parse_args(&["--retro-suite".to_string()]).unwrap().unwrap().mode, LaunchMode::GameHub(3));
     assert_eq!(parse_args(&["--cdemu".to_string()]).unwrap().unwrap().mode, LaunchMode::GameHub(3));
 
@@ -2313,49 +2313,48 @@ fn v220_chrome_cdemu_and_retro_suite_work() {
     assert_eq!(cd.slot0_mount, "/media/unicore/cd0");
     assert!(cd.slot0_image.ends_with("7thLegion.cue"));
 
-    // 3. Retro PC Suite status parser (86Box ROMs, DOSBox-X, Lutris, Bottles, Chrome)
-    let rs = parse_retro_suite_status(
-        "roms_installed=1\nroms_count=412\nroms_dir=/usr/share/86Box/roms\nbox86_installed=1\ndosbox_x_installed=1\nlutris_installed=1\nbottles_installed=1\nchrome_installed=1\nwin98_vm_dir=/home/unicore/RetroPC/Win98SE\nwin98_iso_path=/home/unicore/Downloads/win98se.iso\narch=x86_64\n",
-    );
-    assert!(rs.roms_installed && rs.roms_count == 412);
-    assert!(rs.box86_installed && rs.dosbox_x_installed && rs.lutris_installed && rs.bottles_installed && rs.chrome_installed);
-    assert!(rs.win98_iso_path.ends_with("win98se.iso"));
-
-    // 4. Start Menu Game Hub entry in EN & BM (raw emulator entries remain invisibly managed behind the scenes)
+    // 3. Start Menu Game Hub entry in EN & BM
     let gh_en = builtin_gamehub_apps(UiLang::En);
     let gh_ms = builtin_gamehub_apps(UiLang::Ms);
     assert_eq!(gh_en.len(), 1);
     assert_eq!(gh_en[0].exec_cmd, "/usr/bin/unicore-center --games");
     assert_ne!(gh_en[0].name, gh_ms[0].name);
 
-    // 5. Curated catalog.json contains Google Chrome, 86Box, DOSBox-X, Lutris & Bottles and zero Firefox
+    // 4. Curated catalog.json contains Google Chrome & Steam, and zero Firefox / redundant emulators
     let raw_cat = include_str!("../../../os-builder/overlay/usr/share/unicore/catalog.json");
     assert!(!raw_cat.to_ascii_lowercase().contains("firefox"));
     let cat = parse_catalog_json(raw_cat).expect("catalog.json must parse cleanly");
-    for required_id in ["google-chrome", "86box", "dosbox-x", "lutris", "bottles"] {
+    assert_eq!(cat.apps.len(), 33);
+    for removed_id in ["86box", "dosbox-x", "lutris", "bottles"] {
+        assert!(
+            !cat.apps.iter().any(|e| e.id == removed_id),
+            "Redundant emulator '{removed_id}' should be removed from catalog.json"
+        );
+    }
+    for required_id in ["google-chrome", "steam", "heroic", "retroarch"] {
         assert!(
             cat.apps.iter().any(|e| e.id == required_id),
-            "Missing required v2.2.0 app '{required_id}' in catalog.json"
+            "Missing required gaming/browser app '{required_id}' in catalog.json"
         );
-        let (badge, rgb) = store_icon_meta(required_id, required_id, "retro");
+        let (badge, rgb) = store_icon_meta(required_id, required_id, "gaming");
         assert!(!badge.is_empty() && (rgb.0 > 0 || rgb.1 > 0 || rgb.2 > 0));
     }
 }
 
 #[test]
-fn v300_fragaria_identity_about_zero_emulator_and_brand_safety_work() {
+fn v400_unicore_imperial_leaf_icons_idle_safety_and_brand_safety_work() {
     use unicore_center::cli::{parse_args, LaunchMode};
     use unicore_center::guide::bilingual_guide_chapters;
     use unicore_center::i18n::{UiLabels, UiLang};
     use unicore_center::settings::{DESKTOP_LAYOUTS, THEME_PRESETS};
     use uniload::catalog::parse_catalog_json;
 
-    // 1. CLI --about launches System / About Fragaria OS tab (tab index 2)
+    // 1. CLI --about launches System / About Unicore OS tab (tab index 2)
     let about_opts = parse_args(&["--about".to_string()]).unwrap().unwrap();
     assert_eq!(about_opts.mode, LaunchMode::FullCenter);
     assert_eq!(about_opts.initial_tab, 2);
 
-    // 2. Fragaria OS v3.0.0 branding & zero third-party brand mentions in EN/BM UI labels
+    // 2. Unicore OS v4.0.0 branding & zero third-party brand mentions in EN/BM UI labels
     let forbidden_brands = [
         "windows 11",
         "zorin",
@@ -2363,13 +2362,14 @@ fn v300_fragaria_identity_about_zero_emulator_and_brand_safety_work() {
         "microsoft store",
         "macos",
         "airdrop",
+        "fragaria",
     ];
     for lang in [UiLang::En, UiLang::Ms] {
         let lbl = UiLabels::for_lang(lang);
-        assert!(lbl.title_center.contains("Fragaria"), "title_center={}", lbl.title_center);
-        assert!(lbl.title_start_menu.contains("Fragaria"), "title_start_menu={}", lbl.title_start_menu);
-        assert!(lbl.title_quick.contains("Fragaria"), "title_quick={}", lbl.title_quick);
-        assert!(lbl.title_guide.contains("Fragaria") && lbl.title_guide.contains("3.0.0"));
+        assert!(lbl.title_center.contains("Unicore"), "title_center={}", lbl.title_center);
+        assert!(lbl.title_start_menu.contains("Unicore"), "title_start_menu={}", lbl.title_start_menu);
+        assert!(lbl.title_quick.contains("Unicore"), "title_quick={}", lbl.title_quick);
+        assert!(lbl.title_guide.contains("Unicore") && lbl.title_guide.contains("4.0.0"));
         for field in [
             &lbl.title_center,
             &lbl.title_start_menu,
@@ -2381,67 +2381,101 @@ fn v300_fragaria_identity_about_zero_emulator_and_brand_safety_work() {
         ] {
             let low = field.to_ascii_lowercase();
             for bad in forbidden_brands {
-                assert!(!low.contains(bad), "Forbidden third-party brand '{bad}' found in '{field}'");
+                assert!(!low.contains(bad), "Forbidden brand '{bad}' found in '{field}'");
             }
         }
     }
 
-    // 3. Theme presets & layout descriptions use original Fragaria identity (zero third-party OS names)
-    assert_eq!(THEME_PRESETS[0].name_en, "Fragaria Midnight");
-    assert_eq!(THEME_PRESETS[1].name_en, "Fragaria Daylight");
+    // 3. Theme presets & layout descriptions use original Unicore identity (zero third-party OS names)
+    assert_eq!(THEME_PRESETS[0].name_en, "Unicore Midnight");
+    assert_eq!(THEME_PRESETS[1].name_en, "Unicore Daylight");
     for p in THEME_PRESETS {
         let joined = format!("{} {} {} {}", p.name_en, p.name_ms, p.subtitle_en, p.subtitle_ms).to_ascii_lowercase();
-        for bad in ["windows 11", "windows 10", "zorin", "macos", "apple"] {
+        for bad in ["windows 11", "windows 10", "zorin", "macos", "apple", "fragaria"] {
             assert!(!joined.contains(bad), "Forbidden brand '{bad}' in theme preset '{}'", p.id);
         }
     }
     for (lid, label) in DESKTOP_LAYOUTS {
         let low = label.to_ascii_lowercase();
-        for bad in ["windows 11", "windows 10", "zorin", "macos", "apple"] {
+        for bad in ["windows 11", "windows 10", "zorin", "macos", "apple", "fragaria"] {
             assert!(!low.contains(bad), "Forbidden brand '{bad}' in layout '{lid}': '{label}'");
         }
     }
 
-    // 4. Official developer attribution in EN/BM guides & /etc/os-release
+    // 4. Official developer attribution in EN/BM guides, manuals & /etc/os-release
     for lang in [UiLang::En, UiLang::Ms] {
         let all_text: String = bilingual_guide_chapters(lang)
             .iter()
             .map(|c| format!("{} {} {}", c.title, c.body, c.tip))
             .collect::<Vec<_>>()
             .join("\n");
-        assert!(all_text.contains("Fragaria OS"));
+        assert!(all_text.contains("Unicore OS"));
+        assert!(!all_text.to_ascii_lowercase().contains("fragaria"));
         assert!(all_text.contains("Raja Zahidi bin Raja Abdullah"));
         assert!(all_text.contains("rajazahidi@aol.com"));
+        let low_g = all_text.to_ascii_lowercase();
+        for bad in ["windows 11", "zorin", "play store", "microsoft store", "macos", "airdrop"] {
+            assert!(!low_g.contains(bad), "Forbidden brand '{bad}' found in guide ({lang:?})");
+        }
+    }
+    for manual in [
+        include_str!("../../../docs/USER_MANUAL_EN.md"),
+        include_str!("../../../docs/USER_MANUAL_MS.md"),
+    ] {
+        let low_m = manual.to_ascii_lowercase();
+        assert!(manual.contains("Unicore OS"));
+        assert!(manual.contains("4.0.0"));
+        assert!(!low_m.contains("fragaria"));
+        for bad in ["windows 11", "zorin", "play store", "microsoft store", "macos", "airdrop"] {
+            assert!(!low_m.contains(bad), "Forbidden brand '{bad}' found in user manual");
+        }
     }
     let os_rel = include_str!("../../../os-builder/overlay/etc/os-release");
-    assert!(os_rel.contains("NAME=\"Fragaria OS\""));
-    assert!(os_rel.contains("ID=fragaria"));
-    assert!(os_rel.contains("VERSION_ID=\"3.0.0\""));
+    assert!(os_rel.contains("NAME=\"Unicore OS\""));
+    assert!(os_rel.contains("ID=unicore"));
+    assert!(os_rel.contains("VERSION_ID=\"4.0.0\""));
     assert!(os_rel.contains("Raja Zahidi bin Raja Abdullah"));
     assert!(os_rel.contains("rajazahidi@aol.com"));
 
-    // 5. Consumer-first App Store Discover order & zero third-party mentions
+    // 5. Consumer-first App Store Discover order & zero third-party mentions (33 apps)
     let raw_cat = include_str!("../../../os-builder/overlay/usr/share/unicore/catalog.json");
     let low_cat = raw_cat.to_ascii_lowercase();
-    for bad in ["firefox", "airdrop", "macos", "windows 11", "zorin"] {
+    for bad in ["firefox", "airdrop", "macos", "windows 11", "zorin", "fragaria"] {
         assert!(!low_cat.contains(bad), "Unexpected brand '{bad}' in catalog.json");
     }
     let cat = parse_catalog_json(raw_cat).expect("catalog.json must parse cleanly");
+    assert_eq!(cat.apps.len(), 33);
     let top6: Vec<&str> = cat.apps.iter().take(6).map(|a| a.id.as_str()).collect();
     assert_eq!(
         top6,
         vec!["google-chrome", "libreoffice-native", "vlc", "gimp", "steam", "obs-studio"]
     );
 
-    // 6. Zero-emulator everyday UX: raw emulator launchers stay NoDisplay=true & Crystal Strawberry SVG exists
-    for emu_entry in [
-        include_str!("../../../os-builder/overlay/usr/share/applications/unicore-86box.desktop"),
-        include_str!("../../../os-builder/overlay/usr/share/applications/unicore-dosbox-x.desktop"),
-        include_str!("../../../os-builder/overlay/usr/share/applications/unicore-lutris.desktop"),
-        include_str!("../../../os-builder/overlay/usr/share/applications/unicore-bottles.desktop"),
+    // 6. Bespoke luxury Unicore-Icons & Unicore-Icons-Light theme + SVG assets
+    assert!(include_str!("../../../os-builder/overlay/usr/share/icons/Unicore-Icons/index.theme").contains("Name=Unicore-Icons"));
+    assert!(include_str!("../../../os-builder/overlay/usr/share/icons/Unicore-Icons-Light/index.theme").contains("Name=Unicore-Icons-Light"));
+    for svg in [
+        include_str!("../../../os-builder/overlay/usr/share/icons/Unicore-Icons/scalable/apps/unicore-os.svg"),
+        include_str!("../../../os-builder/overlay/usr/share/icons/Unicore-Icons/scalable/devices/computer.svg"),
+        include_str!("../../../os-builder/overlay/usr/share/icons/Unicore-Icons/scalable/places/user-trash.svg"),
+        include_str!("../../../os-builder/overlay/usr/share/icons/Unicore-Icons/scalable/places/user-trash-full.svg"),
+        include_str!("../../../os-builder/overlay/usr/share/icons/Unicore-Icons/scalable/places/folder.svg"),
+        include_str!("../../../os-builder/overlay/usr/share/icons/Unicore-Icons/scalable/places/folder-documents.svg"),
+        include_str!("../../../os-builder/overlay/usr/share/icons/Unicore-Icons/scalable/apps/preferences-system.svg"),
+        include_str!("../../../os-builder/overlay/usr/share/icons/Unicore-Icons/scalable/apps/utilities-terminal.svg"),
+        include_str!("../../../os-builder/overlay/usr/share/icons/hicolor/scalable/apps/unicore-os.svg"),
     ] {
-        assert!(emu_entry.contains("NoDisplay=true"));
+        assert!(svg.contains("<svg") && svg.contains("linearGradient"));
     }
-    let svg = include_str!("../../../os-builder/overlay/usr/share/icons/hicolor/scalable/apps/fragaria-os.svg");
-    assert!(svg.contains("<svg") && svg.contains("linearGradient"));
+
+    // 7. Screen Idle / Screensaver Hang Prevention (wlopm + password-gated lock without blur freeze)
+    let pwr_sh = include_str!("../../../os-builder/overlay/usr/libexec/unicore-power");
+    assert!(pwr_sh.contains("wlopm --off") && pwr_sh.contains("wlopm --on"));
+    assert!(!pwr_sh.contains("wlr-randr --output"));
+    assert!(pwr_sh.contains("user-has-password"));
+
+    let lock_sh = include_str!("../../../os-builder/overlay/usr/libexec/unicore-lock");
+    assert!(lock_sh.contains("user-has-password"));
+    assert!(lock_sh.contains("wlopm --on"));
+    assert!(!lock_sh.contains("--screenshots") && !lock_sh.contains("--effect-blur"));
 }

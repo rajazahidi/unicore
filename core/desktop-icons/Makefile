@@ -4,13 +4,13 @@ LDFLAGS ?= $(shell pkg-config --libs gtk+-3.0 gtk-layer-shell-0)
 
 .PHONY: all clean check
 
-all: fragaria-desktop-icons
+all: unicore-desktop-icons
 
-fragaria-desktop-icons: fragaria-desktop-icons.c
+unicore-desktop-icons: unicore-desktop-icons.c
 	$(CC) $(CFLAGS) -o $@ $< $(LDFLAGS)
 
-check: fragaria-desktop-icons
-	./fragaria-desktop-icons --check
+check: unicore-desktop-icons
+	./unicore-desktop-icons --check
 
 clean:
-	rm -f fragaria-desktop-icons
+	rm -f unicore-desktop-icons

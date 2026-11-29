@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="vpBg" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#0d2928"/>
+      <stop offset="100%" stop-color="#05080b"/>
+    </radialGradient>
+    <linearGradient id="vpShield" x1="15%" y1="15%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <linearGradient id="vpGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#vpBg)" stroke="#fbbf24" stroke-opacity="0.72" stroke-width="2.2"/>
+  <path d="M64 22 L98 35 V64 C98 85 83 99 64 106 C45 99 30 85 30 64 V35 Z" fill="url(#vpShield)" stroke="url(#vpGold)" stroke-width="3"/>
+  <rect x="52" y="58" width="24" height="20" rx="5" fill="#05080b" stroke="url(#vpGold)" stroke-width="2.4"/>
+  <path d="M56 58 V50 C56 45 72 45 72 50 V58" fill="none" stroke="url(#vpGold)" stroke-width="3.6" stroke-linecap="round"/>
+</svg>

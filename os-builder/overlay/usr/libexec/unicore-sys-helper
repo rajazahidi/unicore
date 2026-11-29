@@ -210,6 +210,10 @@ case "$1" in
         [ "$#" -eq 2 ] || exit 2
         exec /usr/libexec/unicore-users auth "$2"
         ;;
+    user-has-password)
+        [ "$#" -eq 2 ] || exit 2
+        exec /usr/libexec/unicore-users has-password "$2"
+        ;;
     power-status)
         [ "$#" -eq 1 ] || exit 2
         exec /usr/libexec/unicore-power status

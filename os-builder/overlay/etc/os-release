@@ -1,8 +1,8 @@
-NAME="Fragaria OS"
-ID=fragaria
+NAME="Unicore OS"
+ID=unicore
 ID_LIKE=alpine
-VERSION_ID="3.0.0"
-PRETTY_NAME="Fragaria OS 3.0.0"
+VERSION_ID="4.0.0"
+PRETTY_NAME="Unicore OS 4.0.0"
 VENDOR_NAME="Raja Zahidi bin Raja Abdullah"
 HOME_URL="https://github.com/rajazahidi/unicore"
 SUPPORT_URL="mailto:rajazahidi@aol.com"

@@ -1,17 +1,17 @@
 /*
- * Fragaria OS Native 30 FPS Animated Framebuffer Boot Splash (/sbin/unicore-bootsplash)
+ * Unicore OS Native 30 FPS Animated Framebuffer Boot Splash (/sbin/unicore-bootsplash)
  * Developed by Raja Zahidi bin Raja Abdullah <rajazahidi@aol.com>
  *
  * Pure C11, zero external libraries beyond -lm (compiles to ~38 KB static musl binary).
  * Works across Legacy BIOS (vesafb), UEFI (efifb/simpledrm), and KMS DRM fbdev emulation
  * at any resolution (640x480 .. 3840x2160) and 16/24/32-bpp pixel format.
  *
- * Original visual design (100% bespoke Fragaria OS identity):
- *   - Deep midnight-obsidian (#06040a) canvas with soft breathing crimson-rose halo
- *   - Anti-aliased faceted Crystal Strawberry emblem (ruby heart + 5-leaf emerald crown
- *     + subtle stem + 9 warm golden dewdrop seeds + top-left specular glass sheen)
- *   - Crisp "FRAGARIA OS" wordmark and subtle "BY RAJA ZAHIDI" attribution
- *   - Silky 30 FPS luminous ruby-to-emerald comet ribbon progress bar
+ * Original visual design (Sovereign Imperial Golden-Emerald Leaf Crest):
+ *   - Deep royal obsidian (#05080b) canvas with breathing emerald & 24k gold aura
+ *   - Anti-aliased faceted Imperial Leaf Crest (split emerald/jade crystal blade +
+ *     24k gold central midrib & chevron veins + tapered gold stem + crown diamond spark)
+ *   - Crisp "UNICORE OS" wordmark and subtle "BY RAJA ZAHIDI" attribution
+ *   - Silky 30 FPS luminous emerald-to-gold kinetic aurora progress bar
  *   - Consumes 0 MB RAM after exit (clean SIGTERM handoff right before compositor starts)
  */
 
@@ -97,7 +97,7 @@ static float sdf_segment(float x, float y, float ax, float ay, float bx, float b
     return sqrtf(dx * dx + dy * dy) - rad;
 }
 
-/* Crisp 5x7 bitmap font for "FRAGARIA OS" and "BY RAJA ZAHIDI" */
+/* Crisp 5x7 bitmap font for "UNICORE OS" and "BY RAJA ZAHIDI" */
 typedef struct {
     char ch;
     const char *rows[7];
@@ -106,15 +106,17 @@ typedef struct {
 static const Glyph5x7 kFont[] = {
     {'A', {"01110", "10001", "10001", "11111", "10001", "10001", "10001"}},
     {'B', {"11110", "10001", "10001", "11110", "10001", "10001", "11110"}},
+    {'C', {"01111", "10000", "10000", "10000", "10000", "10000", "01111"}},
     {'D', {"11110", "10001", "10001", "10001", "10001", "10001", "11110"}},
-    {'F', {"11111", "10000", "10000", "11110", "10000", "10000", "10000"}},
-    {'G', {"01110", "10001", "10000", "10111", "10001", "10001", "01110"}},
+    {'E', {"11111", "10000", "10000", "11110", "10000", "10000", "11111"}},
     {'H', {"10001", "10001", "10001", "11111", "10001", "10001", "10001"}},
     {'I', {"01110", "00100", "00100", "00100", "00100", "00100", "01110"}},
     {'J', {"00111", "00010", "00010", "00010", "10010", "10010", "01100"}},
+    {'N', {"10001", "11001", "10101", "10011", "10001", "10001", "10001"}},
     {'O', {"01110", "10001", "10001", "10001", "10001", "10001", "01110"}},
     {'R', {"11110", "10001", "10001", "11110", "10100", "10010", "10001"}},
     {'S', {"01111", "10000", "10000", "01110", "00001", "00001", "11110"}},
+    {'U', {"10001", "10001", "10001", "10001", "10001", "10001", "01110"}},
     {'Y', {"10001", "10001", "01010", "00100", "00100", "00100", "00100"}},
     {'Z', {"11111", "00001", "00010", "00100", "01000", "10000", "11111"}},
     {' ', {"00000", "00000", "00000", "00000", "00000", "00000", "00000"}},
@@ -146,63 +148,34 @@ static void canvas_blend_px(Canvas *c, int x, int y, uint8_t r, uint8_t g, uint8
     }
 }
 
-/* Approximate signed distance to the Fragaria OS Crystal Strawberry body */
-static float sdf_strawberry_body(float x, float y, float cx, float cy, float S) {
-    float u = (x - cx) / S;
-    float v = (y - cy) / S;
-    /* Vertical span v in [-0.74, +0.94] */
-    if (v < -0.74f) {
-        float du = fmaxf(fabsf(u) - 0.16f, 0.0f);
-        float dv = -0.74f - v;
-        return sqrtf(du * du + dv * dv) * S;
-    }
-    if (v > 0.94f) {
-        float dv = v - 0.94f;
+/* Approximate signed distance to the Sovereign Imperial Leaf blade silhouette */
+static float sdf_imperial_leaf(float u, float v, float S) {
+    /* Leaf blade spans v in [-0.88 (pointed sovereign tip) .. +0.68 (graceful rounded base)] */
+    if (v < -0.88f) {
+        float dv = -0.88f - v;
         return sqrtf(u * u + dv * dv) * S;
     }
-    float t = (v + 0.74f) / 1.68f; /* 0 at top shoulders, 1 at bottom jewel tip */
-    /* Plump symmetric strawberry profile: lush upper shoulders tapering to a graceful rounded tip */
-    float half_w = 0.86f * powf(sinf(t * (float)M_PI), 0.68f) * (1.26f - 0.50f * t);
-    /* Gentle crown dimple right at the very top center */
-    if (t < 0.16f) {
-        float dimple = (0.16f - t) * 0.45f * expf(-u * u * 18.0f);
-        if (fabsf(u) < 0.25f && t < dimple) {
-            return (dimple - t) * S;
-        }
+    if (v > 0.68f) {
+        float dv = v - 0.68f;
+        return sqrtf(u * u + dv * dv) * S;
     }
+    float t = (v + 0.88f) / 1.56f;
+    float base_curve = powf(sinf(t * (float)M_PI), 0.78f);
+    float swell = 0.62f + 0.56f * powf(t, 0.45f) * (1.12f - 0.30f * t);
+    float half_w = 0.68f * base_curve * swell;
     return (fabsf(u) - half_w) * S;
 }
 
-/* Draw the 100% original Fragaria OS faceted Crystal Strawberry emblem */
-static void draw_fragaria_emblem(Canvas *c, float cx, float cy, float scale, float pulse) {
-    float S = 64.0f * scale;
-    float body_cy = cy + 12.0f * scale;
-    float crown_y = body_cy - 0.66f * S;
-    float glow_rad = 175.0f * scale;
+/* Draw the 100% original Unicore OS Sovereign Imperial Golden-Emerald Leaf Crest */
+static void draw_unicore_emblem(Canvas *c, float cx, float cy, float scale, float pulse) {
+    float S = 74.0f * scale;
+    float leaf_cy = cy + 2.0f * scale;
+    float glow_rad = 190.0f * scale;
 
     int x0 = (int)(cx - glow_rad); if (x0 < 0) x0 = 0;
     int x1 = (int)(cx + glow_rad); if (x1 >= c->w) x1 = c->w - 1;
     int y0 = (int)(cy - glow_rad); if (y0 < 0) y0 = 0;
     int y1 = (int)(cy + glow_rad); if (y1 >= c->h) y1 = c->h - 1;
-
-    /* 9 symmetrical golden dewdrop seeds (u, v in strawberry body units) */
-    static const float kSeeds[9][2] = {
-        {-0.42f, -0.22f}, { 0.00f, -0.18f}, { 0.42f, -0.22f},
-        {-0.30f,  0.14f}, { 0.00f,  0.18f}, { 0.30f,  0.14f},
-        {-0.16f,  0.48f}, { 0.16f,  0.48f},
-        { 0.00f,  0.70f}
-    };
-
-    /* 5 emerald crown leaves fanning outward from crown_y */
-    static const float kLeafAngles[5] = {
-        (float)(-M_PI * 0.88), /* far left */
-        (float)(-M_PI * 0.68), /* mid left */
-        (float)( M_PI * 0.50), /* center front drooping slightly */
-        (float)(-M_PI * 0.32), /* mid right */
-        (float)(-M_PI * 0.12)  /* far right */
-    };
-    static const float kLeafLens[5] = { 0.56f, 0.46f, 0.40f, 0.46f, 0.56f };
-    static const float kLeafWids[5] = { 0.16f, 0.15f, 0.17f, 0.15f, 0.16f };
 
     float glow_boost = 0.84f + 0.16f * pulse;
 
@@ -215,96 +188,107 @@ static void draw_fragaria_emblem(Canvas *c, float cx, float cy, float scale, flo
             float dy = fy - cy;
             float dist = sqrtf(dx * dx + dy * dy);
 
-            /* Deep midnight-obsidian base + breathing crimson/emerald ambient aura */
-            float r = 6.0f, g = 4.0f, b = 10.0f;
+            /* Royal obsidian base (#05080b) + breathing emerald & 24k gold ambient halo */
+            float r = 5.0f, g = 8.0f, b = 11.0f;
             if (dist < glow_rad) {
                 float t = 1.0f - dist / glow_rad;
                 float g3 = t * t * t * glow_boost;
-                float top_mix = clampf((crown_y - fy) / (95.0f * scale) + 0.3f, 0.0f, 1.0f);
-                /* Warm ruby aura around berry, hint of mint-emerald aura above crown */
-                r += (88.0f * (1.0f - 0.65f * top_mix) + 12.0f * top_mix) * g3;
-                g += (14.0f * (1.0f - top_mix) + 64.0f * top_mix) * g3;
-                b += (38.0f * (1.0f - top_mix) + 48.0f * top_mix) * g3;
+                float gold_mix = clampf((-dy / (120.0f * scale)) * 0.5f + 0.35f, 0.0f, 1.0f);
+                r += (18.0f * (1.0f - gold_mix) + 78.0f * gold_mix) * g3;
+                g += (64.0f * (1.0f - gold_mix) + 58.0f * gold_mix) * g3;
+                b += (44.0f * (1.0f - gold_mix) + 18.0f * gold_mix) * g3;
             }
 
-            /* 1. Curved emerald stem behind crown */
-            float d_stem = sdf_segment(fx, fy,
-                cx, crown_y + 2.0f * scale,
-                cx + 7.0f * scale, crown_y - 24.0f * scale,
-                3.2f * scale);
-            if (d_stem < 1.3f) {
+            float u = (fx - cx) / S;
+            float v = (fy - leaf_cy) / S;
+
+            /* 1. Subtle Crown Diamond Spark hovering cleanly above leaf apex */
+            float d_spark = (fabsf(u) * 1.45f + fabsf(v + 1.03f) * 0.95f - 0.105f) * S;
+            if (d_spark < 1.2f) {
+                float a = clampf(0.5f - d_spark * 0.85f, 0.0f, 1.0f);
+                float gl = 0.88f + 0.12f * pulse;
+                r = r * (1.0f - a) + (254.0f * gl) * a;
+                g = g * (1.0f - a) + (226.0f * gl) * a;
+                b = b * (1.0f - a) + (110.0f * gl) * a;
+            }
+
+            /* 2. Tapered 24k Gold Stem extending cleanly beneath leaf base */
+            float d_stem = sdf_segment(fx, fy, cx, leaf_cy + 0.58f * S, cx, leaf_cy + 0.95f * S, 2.8f * scale);
+            if (d_stem < 1.2f) {
                 float a = clampf(0.5f - d_stem * 0.85f, 0.0f, 1.0f);
-                float cr = 18.0f, cg = 165.0f, cb = 110.0f;
-                r = r * (1.0f - a) + cr * a;
-                g = g * (1.0f - a) + cg * a;
-                b = b * (1.0f - a) + cb * a;
+                float sr = 242.0f - 28.0f * clampf(u * 4.0f, 0.0f, 1.0f);
+                float sg = 188.0f - 26.0f * clampf(u * 4.0f, 0.0f, 1.0f);
+                float sb = 54.0f;
+                r = r * (1.0f - a) + sr * a;
+                g = g * (1.0f - a) + sg * a;
+                b = b * (1.0f - a) + sb * a;
             }
 
-            /* 2. Faceted Crystal Strawberry Body */
-            float d_body = sdf_strawberry_body(fx, fy, cx, body_cy, S);
-            if (d_body < 1.3f) {
-                float a = clampf(0.5f - d_body * 0.85f, 0.0f, 1.0f);
-                float u = (fx - cx) / S;
-                float v = (fy - body_cy) / S;
+            /* 3. Sovereign Imperial Faceted Leaf Crest Body */
+            float d_leaf = sdf_imperial_leaf(u, v, S);
+            if (d_leaf < 1.3f) {
+                float a = clampf(0.5f - d_leaf * 0.85f, 0.0f, 1.0f);
+                float t_blade = clampf((v + 0.88f) / 1.56f, 0.0f, 1.0f);
 
-                /* Spherical ruby shading + crisp geometric crystal facet modulation */
-                float light = clampf(0.88f - 0.38f * u - 0.34f * v, 0.28f, 1.18f);
-                float facet = 1.0f + 0.09f * sinf(u * 5.2f + v * 3.1f) * cosf(v * 4.4f - u * 2.2f);
-                float br = (0.94f + 0.06f * pulse) * light * facet;
+                /* Split geometric facet shading: bright emerald left facet vs deep imperial jade right facet */
+                float is_right = u >= 0.0f ? 1.0f : 0.0f;
+                float shade_l = clampf(1.06f - 0.34f * t_blade - 0.18f * fabsf(u), 0.55f, 1.22f);
+                float shade_r = clampf(0.76f - 0.24f * t_blade - 0.14f * fabsf(u), 0.38f, 0.95f);
+                float br = (0.94f + 0.06f * pulse) * (is_right > 0.5f ? shade_r : shade_l);
 
-                float cr = clampf(238.0f * br, 0.0f, 255.0f);
-                float cg = clampf(32.0f * br + 16.0f * clampf(-v, 0.0f, 1.0f), 0.0f, 255.0f);
-                float cb = clampf(82.0f * br + 12.0f * clampf(u, 0.0f, 1.0f), 0.0f, 255.0f);
+                float cr = is_right > 0.5f ? (8.0f * br)  : (18.0f * br);
+                float cg = is_right > 0.5f ? (132.0f * br) : (192.0f * br);
+                float cb = is_right > 0.5f ? (88.0f * br)  : (128.0f * br);
 
-                /* Curved specular glass highlight along upper-left crystal shoulder */
-                float hx = (u + 0.34f) * 1.45f;
-                float hy = (v + 0.32f) * 1.10f;
-                float spec = expf(-(hx * hx + hy * hy) * 5.2f) * 0.52f;
-                cr = clampf(cr + 255.0f * spec, 0.0f, 255.0f);
-                cg = clampf(cg + 210.0f * spec, 0.0f, 255.0f);
-                cb = clampf(cb + 225.0f * spec, 0.0f, 255.0f);
-
-                /* Subtle luminous ruby rim light along inner edge */
-                if (d_body > -4.5f * scale && d_body < 0.0f) {
-                    float rim = (1.0f - fabsf(d_body) / (4.5f * scale)) * 0.25f;
-                    cr = clampf(cr + 255.0f * rim, 0.0f, 255.0f);
-                    cg = clampf(cg + 120.0f * rim, 0.0f, 255.0f);
-                    cb = clampf(cb + 150.0f * rim, 0.0f, 255.0f);
+                /* Upper-left crystal specular highlight */
+                if (u < 0.0f) {
+                    float hx = (u + 0.20f) * 2.1f;
+                    float hy = (v + 0.30f) * 1.4f;
+                    float spec = expf(-(hx * hx + hy * hy) * 4.2f) * 0.42f;
+                    cr = clampf(cr + 210.0f * spec, 0.0f, 255.0f);
+                    cg = clampf(cg + 255.0f * spec, 0.0f, 255.0f);
+                    cb = clampf(cb + 225.0f * spec, 0.0f, 255.0f);
                 }
 
-                /* Golden dewdrop seeds embedded inside the berry */
-                for (int s = 0; s < 9; ++s) {
-                    float su = (u - kSeeds[s][0]) * 1.45f;
-                    float sv = (v - kSeeds[s][1]) * 0.92f;
-                    float sd = sqrtf(su * su + sv * sv);
-                    if (sd < 0.075f) {
-                        float sa = clampf((0.068f - sd) / 0.022f, 0.0f, 1.0f);
-                        float glint = 0.85f + 0.15f * sinf(pulse * (float)M_PI + (float)s * 0.7f);
-                        cr = cr * (1.0f - sa) + (254.0f * glint) * sa;
-                        cg = cg * (1.0f - sa) + (218.0f * glint) * sa;
-                        cb = cb * (1.0f - sa) + (112.0f * glint) * sa;
+                /* Brushed 24k Gold outer royal rim */
+                if (d_leaf > -3.4f * scale && d_leaf <= 0.2f) {
+                    float rim = clampf(1.0f - fabsf(d_leaf + 0.8f * scale) / (2.8f * scale), 0.0f, 1.0f) * 0.92f;
+                    cr = cr * (1.0f - rim) + 248.0f * rim;
+                    cg = cg * (1.0f - rim) + 198.0f * rim;
+                    cb = cb * (1.0f - rim) + 58.0f  * rim;
+                }
+
+                /* Brushed 24k Gold Central Midrib Spine + 3 Chevron Lateral Vein Pairs */
+                float vein_alpha = 0.0f;
+                float mid_w = 0.015f + 0.022f * t_blade;
+                if (v >= -0.72f && v <= 0.66f && fabsf(u) < mid_w + 0.014f) {
+                    float va = clampf((mid_w + 0.012f - fabsf(u)) / 0.012f, 0.0f, 1.0f);
+                    if (va > vein_alpha) vein_alpha = va;
+                }
+                static const float kVeinY[3] = {-0.30f, 0.04f, 0.36f};
+                static const float kVeinMaxU[3] = {0.26f, 0.42f, 0.38f};
+                for (int k = 0; k < 3; ++k) {
+                    float au = fabsf(u);
+                    if (au >= 0.01f && au <= kVeinMaxU[k]) {
+                        float expected_v = kVeinY[k] - au * 0.78f;
+                        float dv = fabsf(v - expected_v);
+                        if (dv < 0.028f) {
+                            float fade_tip = clampf(1.0f - (au / kVeinMaxU[k]) * 0.45f, 0.0f, 1.0f);
+                            float va = clampf((0.025f - dv) / 0.012f, 0.0f, 1.0f) * fade_tip;
+                            if (va > vein_alpha) vein_alpha = va;
+                        }
                     }
                 }
+                if (vein_alpha > 0.01f) {
+                    float gsh = 0.90f + 0.10f * sinf(pulse * (float)M_PI + v * 3.0f);
+                    cr = cr * (1.0f - vein_alpha) + (252.0f * gsh) * vein_alpha;
+                    cg = cg * (1.0f - vein_alpha) + (206.0f * gsh) * vein_alpha;
+                    cb = cb * (1.0f - vein_alpha) + (68.0f * gsh)  * vein_alpha;
+                }
 
                 r = r * (1.0f - a) + cr * a;
                 g = g * (1.0f - a) + cg * a;
                 b = b * (1.0f - a) + cb * a;
-            }
-
-            /* 3. 5-Leaf Emerald Botanical Crown overlaid crisply at top of berry */
-            for (int k = 0; k < 5; ++k) {
-                float d_leaf = sdf_leaf(fx, fy, cx, crown_y, kLeafAngles[k],
-                                        kLeafLens[k] * S, kLeafWids[k] * S);
-                if (d_leaf < 1.2f) {
-                    float a = clampf(0.5f - d_leaf * 0.85f, 0.0f, 1.0f);
-                    float grad = clampf(1.0f - (fy - (crown_y - 26.0f * scale)) / (52.0f * scale), 0.15f, 1.0f);
-                    float cr = 16.0f + 38.0f * grad;
-                    float cg = 148.0f + 82.0f * grad;
-                    float cb = 96.0f + 56.0f * grad;
-                    r = r * (1.0f - a) + cr * a;
-                    g = g * (1.0f - a) + cg * a;
-                    b = b * (1.0f - a) + cb * a;
-                }
             }
 
             uint8_t *px = row + (size_t)x * 3u;
@@ -339,7 +323,7 @@ static void draw_wordmark(Canvas *c, const char *text, int cx, int y0, int px_sc
     }
 }
 
-/* Original Fragaria OS luminous ruby-to-emerald comet wave progress bar */
+/* Original Unicore OS luminous emerald-to-gold kinetic aurora progress bar */
 static void draw_progress_wave(Canvas *c, float cx, float cy, float bar_w, float bar_h, float t_sec) {
     float hx = bar_w * 0.5f;
     float hy = bar_h * 0.5f;
@@ -350,38 +334,38 @@ static void draw_progress_wave(Canvas *c, float cx, float cy, float bar_w, float
     int y0 = (int)(cy - hy - (float)pad); if (y0 < 0) y0 = 0;
     int y1 = (int)(cy + hy + (float)pad); if (y1 >= c->h) y1 = c->h - 1;
 
-    /* Smooth sinusoidal ping-pong comet sweep across track */
+    /* Smooth sinusoidal ping-pong aurora sweep across track */
     float sweep = 0.5f + 0.42f * sinf(t_sec * 2.2f);
     float comet_x = (cx - hx) + sweep * bar_w;
-    float comet_sigma = bar_w * 0.22f;
+    float comet_sigma = bar_w * 0.24f;
 
     for (int y = y0; y <= y1; ++y) {
         float fy = (float)y;
         uint8_t *row = c->rgb + (size_t)y * (size_t)c->w * 3u;
         for (int x = x0; x <= x1; ++x) {
             float fx = (float)x;
-            float r = 6.0f, g = 4.0f, b = 10.0f;
+            float r = 5.0f, g = 8.0f, b = 11.0f;
 
-            /* Subtle ruby-rose underglow beneath the moving comet */
+            /* Subtle emerald-gold underglow beneath the moving aurora wave */
             float gdx = (fx - comet_x) / (comet_sigma * 1.25f);
             float gdy = (fy - cy) / (hy + 7.0f);
             float halo = expf(-(gdx * gdx + gdy * gdy) * 1.8f);
-            r += 72.0f * halo;
-            g += 18.0f * halo;
-            b += 36.0f * halo;
+            r += 48.0f * halo;
+            g += 62.0f * halo;
+            b += 26.0f * halo;
 
             float d = sdf_round_box(fx, fy, cx, cy, hx, hy, rad);
             if (d < 1.2f) {
                 float a = clampf(0.5f - d * 0.85f, 0.0f, 1.0f);
-                /* Frosted dark-plum track */
-                float tr = 34.0f, tg = 24.0f, tb = 44.0f;
-                /* Luminous comet ribbon: coral-ruby -> rose -> mint-emerald tip */
+                /* Dark obsidian-jade track */
+                float tr = 16.0f, tg = 28.0f, tb = 26.0f;
+                /* Luminous aurora wave: imperial emerald -> 24k gold */
                 float cd = (fx - comet_x) / comet_sigma;
                 float inten = expf(-cd * cd * 2.2f);
-                float mint_tip = clampf((fx - (cx - hx)) / bar_w, 0.0f, 1.0f);
-                float cr = 244.0f * (1.0f - 0.35f * mint_tip) + 52.0f * (0.35f * mint_tip);
-                float cg = 63.0f * (1.0f - 0.55f * mint_tip) + 211.0f * (0.55f * mint_tip);
-                float cb = 94.0f * (1.0f - 0.45f * mint_tip) + 153.0f * (0.45f * mint_tip);
+                float gold_tip = clampf((fx - (cx - hx)) / bar_w, 0.0f, 1.0f);
+                float cr = 16.0f * (1.0f - gold_tip) + 251.0f * gold_tip;
+                float cg = 185.0f * (1.0f - gold_tip) + 191.0f * gold_tip;
+                float cb = 129.0f * (1.0f - gold_tip) + 36.0f  * gold_tip;
                 float fr = tr * (1.0f - inten) + cr * inten;
                 float fg = tg * (1.0f - inten) + cg * inten;
                 float fb = tb * (1.0f - inten) + cb * inten;
@@ -399,12 +383,12 @@ static void draw_progress_wave(Canvas *c, float cx, float cy, float bar_w, float
 }
 
 static void render_full_frame(Canvas *c, float t_sec) {
-    /* Fill deep midnight-obsidian background (#06040a) */
+    /* Fill deep royal obsidian background (#05080b) */
     size_t total = (size_t)c->w * (size_t)c->h;
     for (size_t i = 0; i < total; ++i) {
-        c->rgb[i * 3 + 0] = 6;
-        c->rgb[i * 3 + 1] = 4;
-        c->rgb[i * 3 + 2] = 10;
+        c->rgb[i * 3 + 0] = 5;
+        c->rgb[i * 3 + 1] = 8;
+        c->rgb[i * 3 + 2] = 11;
     }
 
     float min_dim = (float)(c->w < c->h ? c->w : c->h);
@@ -413,12 +397,12 @@ static void render_full_frame(Canvas *c, float t_sec) {
     float emblem_cy = (float)c->h * 0.39f;
     float pulse = 0.5f + 0.5f * sinf(t_sec * 2.1f);
 
-    draw_fragaria_emblem(c, cx, emblem_cy, scale, pulse);
+    draw_unicore_emblem(c, cx, emblem_cy, scale, pulse);
 
     int text_scale = (int)(2.8f * scale + 0.5f);
     if (text_scale < 2) text_scale = 2;
     int text_y = (int)(emblem_cy + 88.0f * scale);
-    draw_wordmark(c, "FRAGARIA OS", (int)cx, text_y, text_scale, 248, 250, 252);
+    draw_wordmark(c, "UNICORE OS", (int)cx, text_y, text_scale, 248, 250, 252);
 
     float bar_cy = (float)c->h * 0.72f;
     float bar_w = 224.0f * scale;
@@ -429,7 +413,7 @@ static void render_full_frame(Canvas *c, float t_sec) {
     int sub_scale = (int)(1.4f * scale + 0.5f);
     if (sub_scale < 1) sub_scale = 1;
     int sub_y = (int)((float)c->h * 0.88f);
-    draw_wordmark(c, "BY RAJA ZAHIDI", (int)cx, sub_y, sub_scale, 138, 124, 152);
+    draw_wordmark(c, "BY RAJA ZAHIDI", (int)cx, sub_y, sub_scale, 180, 168, 128);
 }
 
 static int write_ppm(const Canvas *c, const char *path) {
@@ -565,7 +549,7 @@ int main(int argc, char **argv) {
             fprintf(stderr, "Failed writing splash PPM: %s\n", render_ppm);
             return 1;
         }
-        printf("{\"bootsplash\":\"ok\",\"os\":\"Fragaria OS\",\"width\":%d,\"height\":%d,\"frame\":%d,\"path\":\"%s\"}\n",
+        printf("{\"bootsplash\":\"ok\",\"os\":\"Unicore OS\",\"width\":%d,\"height\":%d,\"frame\":%d,\"path\":\"%s\"}\n",
                render_w, render_h, render_frame, render_ppm);
         return 0;
     }
@@ -665,9 +649,13 @@ int main(int argc, char **argv) {
 
         if ((frame % 3) == 0) {
             float pulse = 0.5f + 0.5f * sinf(elapsed * 2.1f);
-            draw_fragaria_emblem(&c, cx, emblem_cy, scale, pulse);
-            draw_wordmark(&c, "FRAGARIA OS", (int)cx, text_y, text_scale, 248, 250, 252);
-            blit_to_fb(fb_mem, &finfo, &vinfo, &c, emblem_y0, emblem_y1);
+            int sub_scale = (int)(1.4f * scale + 0.5f);
+            if (sub_scale < 1) sub_scale = 1;
+            int sub_y = (int)((float)c.h * 0.88f);
+            draw_unicore_emblem(&c, cx, emblem_cy, scale, pulse);
+            draw_wordmark(&c, "UNICORE OS", (int)cx, text_y, text_scale, 248, 250, 252);
+            draw_wordmark(&c, "BY RAJA ZAHIDI", (int)cx, sub_y, sub_scale, 180, 168, 128);
+            blit_to_fb(fb_mem, &finfo, &vinfo, &c, emblem_y0, c.h - 1);
         }
 
         frame++;

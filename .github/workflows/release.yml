@@ -88,7 +88,7 @@ jobs:
           echo "==> Building static Rust uniload & unicore-aegis-vpn (${TARGET_ARCH}-unknown-linux-musl)"
           cargo build --release --target "${TARGET_ARCH}-unknown-linux-musl" -p uniload -p unicore-aegis-vpn
 
-          echo "==> Extracting Alpine 3.22 musl dynamic sysroot & compiling ResonanceFX DSP, Fragaria Boot Splash & Desktop Icons (${TARGET_ARCH})"
+          echo "==> Extracting Alpine 3.22 musl dynamic sysroot & compiling ResonanceFX DSP, Unicore Boot Splash & Desktop Icons (${TARGET_ARCH})"
           MUSL_SYSROOT="/tmp/alpine-musl-sysroot-${TARGET_ARCH}"
           mkdir -p "${MUSL_SYSROOT}" os-builder/out/ci-bins
           docker run --rm \
@@ -117,8 +117,8 @@ jobs:
               cp /tmp/bs-build/unicore-bootsplash /bins/unicore-bootsplash
               cp -a /di /tmp/di-build
               make -C /tmp/di-build check
-              cp /tmp/di-build/fragaria-desktop-icons /bins/fragaria-desktop-icons
-              chmod 0755 /bins/libunicore_resonance_fx.so /bins/unicore-resonance-test /bins/unicore-bootsplash /bins/fragaria-desktop-icons
+              cp /tmp/di-build/unicore-desktop-icons /bins/unicore-desktop-icons
+              chmod 0755 /bins/libunicore_resonance_fx.so /bins/unicore-resonance-test /bins/unicore-bootsplash /bins/unicore-desktop-icons
             "
 
           echo "==> Building unicore-center (dynamic musl for Alpine 3.22 ${TARGET_ARCH})"
@@ -142,7 +142,7 @@ jobs:
               /bins/unicore-center --check
               /bins/unicore-aegis-vpn self-test
               /bins/unicore-resonance-test /bins/libunicore_resonance_fx.so
-              /bins/fragaria-desktop-icons --check
+              /bins/unicore-desktop-icons --check
             "
 
       - name: Fetch offline Win32/Win16 gaming runtimes (x86_64)
@@ -265,15 +265,13 @@ jobs:
               fi
             '
 
-      - name: Build native CDEmu (vhba.ko + libmirage + cdemu) & fetch official 86Box v6.0 ROMs (${{ matrix.arch }})
+      - name: Build native CDEmu (vhba.ko + libmirage + cdemu) (${{ matrix.arch }})
         run: |
           set -eu
           TARGET_ARCH="${{ matrix.arch }}"
           mkdir -p /tmp/retro-assets
           curl -fsSL --retry 3 --retry-delay 2 -o /tmp/retro-assets/cdemu.tar.gz \
             https://github.com/cdemu/cdemu/archive/refs/heads/master.tar.gz
-          curl -fsSL --retry 3 --retry-delay 2 -o /tmp/retro-assets/86box-roms-v6.0.tar.gz \
-            https://github.com/86Box/roms/archive/refs/tags/v6.0.tar.gz
 
           echo "==> Compiling native CDEmu (vhba.ko + libmirage + cdemu-daemon + cdemu-client) in clean Alpine 3.22 (${TARGET_ARCH})"
           docker run --rm \
@@ -408,10 +406,9 @@ jobs:
             -e "RESONANCE_SO_OVERRIDE=/work/os-builder/out/ci-bins/libunicore_resonance_fx.so" \
             -e "RESONANCE_TEST_OVERRIDE=/work/os-builder/out/ci-bins/unicore-resonance-test" \
             -e "BOOTSPLASH_BIN_OVERRIDE=/work/os-builder/out/ci-bins/unicore-bootsplash" \
-            -e "DESKTOP_ICONS_BIN_OVERRIDE=/work/os-builder/out/ci-bins/fragaria-desktop-icons" \
+            -e "DESKTOP_ICONS_BIN_OVERRIDE=/work/os-builder/out/ci-bins/unicore-desktop-icons" \
             -e "WINETRICKS_SCRIPT_OVERRIDE=/work/win32-assets/winetricks" \
             -e "CDEMU_PREBUILT_TARBALL_OVERRIDE=/work/retro-assets/cdemu-prebuilt-${TARGET_ARCH}.tar.gz" \
-            -e "BOX86_ROMS_TARBALL_OVERRIDE=/work/retro-assets/86box-roms-v6.0.tar.gz" \
             -e "SHIM_DIR_OVERRIDE=/work/shim" \
             ${EXTRA_ENV} \
             alpine:3.22 /bin/sh -c "

@@ -650,7 +650,7 @@ for menu_bin in \
     pcmanfm foot fuzzel wlrctl pactl; do
     command -v "${menu_bin}" >/dev/null 2>&1 || { echo "Missing menu target: ${menu_bin}"; exit 1; }
 done
-for df in /usr/share/applications/unicore-*.desktop /usr/share/applications/fragaria-*.desktop; do
+for df in /usr/share/applications/unicore-*.desktop; do
     [ -f "${df}" ] || continue
     exec_bin="$(awk -F= '$1=="Exec"{print $2; exit}' "${df}" | awk '{print $1}')"
     command -v "${exec_bin}" >/dev/null 2>&1 || { echo "Broken desktop Exec in ${df}: ${exec_bin}"; exit 1; }
@@ -705,29 +705,58 @@ grep -q '^XKB_DEFAULT_LAYOUT=my$' /home/unicore/.config/labwc/environment
 grep -q '#f1f5f9' /home/unicore/.config/waybar/style.css
 grep -q 'border-radius: 14px' /home/unicore/.config/waybar/style.css
 
-echo "[4/5] Verifying Fragaria OS v3.0.0 Identity, Native Desktop Icons, Zero-Emulator UX, Chrome, CDEmu & Capturing 28 Screenshots..."
-# Verify Fragaria OS v3.0.0 identity, Crystal Strawberry emblem, Developer Attribution & Zero-Emulator Start Menu
-grep -q 'NAME="Fragaria OS"' /etc/os-release
-grep -q 'ID=fragaria' /etc/os-release
+echo "[4/5] Verifying Unicore OS v4.0.0 Identity, Bespoke Icons, Zero Redundant Emulators, Idle Safety, Chrome, CDEmu & Capturing 29 Screenshots..."
+# Verify Unicore OS v4.0.0 identity, Sovereign Imperial Leaf emblem, Developer Attribution & Clean Desktop
+grep -q 'NAME="Unicore OS"' /etc/os-release
+grep -q 'ID=unicore' /etc/os-release
+grep -q 'VERSION_ID="4.0.0"' /etc/os-release
 grep -q 'Raja Zahidi bin Raja Abdullah' /etc/os-release
 grep -q 'rajazahidi@aol.com' /etc/os-release
-for svg_name in fragaria-os.svg fragaria-browser.svg fragaria-store.svg fragaria-games.svg; do
-    test -f "/usr/share/icons/hicolor/scalable/apps/${svg_name}"
+test -f /usr/share/icons/hicolor/scalable/apps/unicore-os.svg
+test -f /usr/share/icons/Unicore-Icons/index.theme
+test -f /usr/share/icons/Unicore-Icons-Light/index.theme
+for ic_path in \
+    apps/unicore-os.svg apps/unicore-browser.svg apps/unicore-store.svg apps/unicore-games.svg \
+    apps/preferences-system.svg apps/utilities-terminal.svg apps/network-vpn.svg apps/multimedia-volume-control.svg \
+    devices/computer.svg devices/drive-harddisk.svg \
+    places/folder.svg places/folder-documents.svg places/user-home.svg places/user-trash.svg places/user-trash-full.svg; do
+    test -f "/usr/share/icons/Unicore-Icons/${ic_path}" || { echo "ERROR: Missing Unicore-Icons/${ic_path}"; exit 1; }
 done
-test -x /usr/libexec/fragaria-desktop-icons
-/usr/libexec/fragaria-desktop-icons --check | grep -q '"Fragaria OS"'
-pgrep -f '[f]ragaria-desktop-icons' >/dev/null 2>&1 || { echo "ERROR: fragaria-desktop-icons is not running on Wayland!"; ps -ef | grep -i fragaria || true; cat /tmp/fragaria-desktop-icons.log 2>/dev/null || true; exit 1; }
-for d_icon in unicore-files.desktop unicore-browser.desktop fragaria-store.desktop fragaria-games.desktop unicore-center.desktop fragaria-trash.desktop; do
+test -x /usr/libexec/unicore-desktop-icons
+/usr/libexec/unicore-desktop-icons --check | grep -q '"Unicore OS"'
+pgrep -f '[u]nicore-desktop-icons' >/dev/null 2>&1 || { echo "ERROR: unicore-desktop-icons is not running on Wayland!"; ps -ef | grep -i unicore || true; cat /tmp/unicore-desktop-icons.log 2>/dev/null || true; exit 1; }
+for d_icon in unicore-files.desktop unicore-browser.desktop unicore-store.desktop unicore-games.desktop unicore-center.desktop unicore-trash.desktop; do
     test -f "/home/unicore/Desktop/${d_icon}" || { echo "ERROR: Missing desktop shortcut ${d_icon}"; exit 1; }
 done
-for emu_df in unicore-86box.desktop unicore-dosbox-x.desktop unicore-lutris.desktop unicore-bottles.desktop; do
-    grep -q '^NoDisplay=true$' "/usr/share/applications/${emu_df}" || { echo "ERROR: ${emu_df} should be hidden (NoDisplay=true)"; exit 1; }
+
+# Verify redundant third-party desktop emulators (86Box, DOSBox-X, Lutris, Bottles) are completely removed
+for old_item in \
+    /usr/libexec/unicore-86box /usr/libexec/unicore-dosbox-x /usr/libexec/unicore-lutris /usr/libexec/unicore-bottles /usr/libexec/unicore-retro-suite \
+    /usr/share/applications/unicore-86box.desktop /usr/share/applications/unicore-dosbox-x.desktop /usr/share/applications/unicore-lutris.desktop /usr/share/applications/unicore-bottles.desktop \
+    /usr/share/86Box; do
+    if [ -e "${old_item}" ]; then
+        echo "ERROR: Redundant emulator artifact still exists: ${old_item}"
+        exit 1
+    fi
 done
+! grep -qiE '86box|dosbox-x|lutris|bottles|fragaria' /usr/share/unicore/catalog.json
 grep -q 'load-open' /usr/share/applications/unicore-retro-iso.desktop
+
+# Verify permanent Screen Idle / Screensaver Hang Fix (wlopm + /etc/pam.d/swaylock + password-gated lock)
+command -v wlopm >/dev/null 2>&1
+test -f /etc/pam.d/swaylock
+PW_STATE="$(doas -n /usr/libexec/unicore-sys-helper user-has-password unicore)"
+[ "${PW_STATE}" = "0" ] || { echo "ERROR: Expected unicore live user passwordless state=0, got ${PW_STATE}"; exit 1; }
+su -s /bin/sh unicore -c 'export HOME=/home/unicore XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0; /usr/libexec/unicore-lock --idle'
+if pgrep -x swaylock >/dev/null 2>&1; then
+    echo "ERROR: unicore-lock --idle spawned swaylock without an account password!"
+    exit 1
+fi
+su -s /bin/sh unicore -c 'export HOME=/home/unicore XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0; /usr/libexec/unicore-power apply-idle' >/dev/null
 
 # Verify zero Firefox & pre-installed Chromium Wayland + Google Chrome smart launcher
 if command -v firefox >/dev/null 2>&1; then
-    echo "ERROR: Firefox binary must not exist in UniCore OS v2.2.0+"
+    echo "ERROR: Firefox binary must not exist in Unicore OS"
     exit 1
 fi
 command -v chromium >/dev/null 2>&1
@@ -741,22 +770,6 @@ if /usr/libexec/unicore-browser-mgr status | grep -q 'firefox_installed'; then
 fi
 ! grep -qi 'firefox' /usr/share/unicore/catalog.json
 grep -q '"com.google.Chrome"' /usr/share/unicore/catalog.json
-grep -q '"net._86box._86Box"' /usr/share/unicore/catalog.json
-grep -q '"com.dosbox_x.DOSBox-X"' /usr/share/unicore/catalog.json
-grep -q '"com.usebottles.bottles"' /usr/share/unicore/catalog.json
-grep -q '"net.lutris.Lutris"' /usr/share/unicore/catalog.json
-
-# Verify official 86Box v6.0 hardware ROM pack & pre-tuned Win98 SE 3dfx / DOSBox-X 3dfx templates
-test -d /usr/share/86Box/roms
-ROM_CNT="$(find /usr/share/86Box/roms -type f | wc -l)"
-echo "Embedded 86Box hardware ROM files: ${ROM_CNT}"
-[ "${ROM_CNT}" -gt 50 ]
-test -f /usr/share/unicore/retro-templates/win98se-3dfx/86box.cfg
-test -f /usr/share/unicore/retro-templates/dosbox-x-3dfx.conf
-su -s /bin/sh unicore -c '/usr/libexec/unicore-retro-suite status' | grep -q '^roms_installed=1$'
-su -s /bin/sh unicore -c '/usr/libexec/unicore-retro-suite prepare-win98'
-test -f /home/unicore/RetroPC/Win98SE/86box.cfg
-test -f /home/unicore/RetroPC/Win98SE/win98se.img
 
 # Verify Real Native CDEmu Virtual CD-ROM (vhba.ko + libmirage + cdemu-daemon + cdemu + 0 MB idle)
 test -x /usr/bin/cdemu
@@ -789,7 +802,7 @@ if pgrep -f '[u]nicore-bootsplash' >/dev/null 2>&1; then
     exit 1
 fi
 grep -q 'menu.width.min: 230' /usr/share/themes/UniCore-Midnight/openbox-3/themerc
-/usr/sbin/unicore-bootsplash --render-ppm /tmp/v210_bootsplash.ppm --frame 26 --width 1280 --height 800 | grep -q '"Fragaria OS"'
+/usr/sbin/unicore-bootsplash --render-ppm /tmp/v210_bootsplash.ppm --frame 26 --width 1280 --height 800 | grep -q '"Unicore OS"'
 test -s /tmp/v210_bootsplash.ppm
 python3 - <<'PY_PPM2PNG'
 import struct, zlib
@@ -874,7 +887,7 @@ sleep 1
 su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v130_themes.png --themes'
 su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v140_android.png --tab system'
 
-# Restore default Fragaria Midnight dark theme (docked taskbar + native Desktop Icons) & capture clean v3.0.0 desktop suite
+# Restore default Unicore Midnight dark theme (docked taskbar + native Desktop Icons) & capture clean v4.0.0 desktop suite
 su -s /bin/sh unicore -c '
     export HOME=/home/unicore XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0
     /usr/libexec/unicore-personalize set --preset midnight --theme dark --wallpaper /usr/share/unicore/wallpaper.png --kb-layout us --natural-scroll yes --tap yes --pointer-speed 0.0
@@ -883,11 +896,12 @@ grep -qE '<name>UniCore-(Midnight|Dark)</name>' /home/unicore/.config/labwc/rc.x
 grep -q '^UNICORE_TASKBAR_STYLE=docked$' /data/home/.config/unicore/personalize.conf
 grep -q '"Liberation Sans"' /home/unicore/.config/waybar/style.css
 sleep 2.0
-pgrep -f '[f]ragaria-desktop-icons' >/dev/null 2>&1 || { echo "ERROR: fragaria-desktop-icons stopped after preset restore!"; ps -ef | grep -i fragaria || true; cat /tmp/fragaria-desktop-icons.log 2>/dev/null || true; exit 1; }
-test "$(pgrep -f '[f]ragaria-desktop-icons' | wc -l)" -eq 1 || { echo "ERROR: expected strictly 1 fragaria-desktop-icons instance!"; ps -ef | grep -i fragaria || true; exit 1; }
+pgrep -f '[u]nicore-desktop-icons' >/dev/null 2>&1 || { echo "ERROR: unicore-desktop-icons stopped after preset restore!"; ps -ef | grep -i unicore || true; cat /tmp/unicore-desktop-icons.log 2>/dev/null || true; exit 1; }
+test "$(pgrep -f '[u]nicore-desktop-icons' | wc -l)" -eq 1 || { echo "ERROR: expected strictly 1 unicore-desktop-icons instance!"; ps -ef | grep -i unicore || true; exit 1; }
 pkill -f '[u]nicore-center' >/dev/null 2>&1 || true
 sleep 0.8
 su -s /bin/sh unicore -c 'export HOME=/home/unicore XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0; grim /tmp/v210_clean_desktop.png'
+su -s /bin/sh unicore -c 'export HOME=/home/unicore XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0; pcmanfm /home/unicore >/tmp/pcmanfm_qa.log 2>&1 & sleep 2.5; grim /tmp/v400_files.png; pkill -x pcmanfm >/dev/null 2>&1 || true'
 su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v210_start_dark.png --start-menu'
 su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v210_quick_dark.png --quick-settings'
 su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v210_center.png --tab apps'
@@ -896,13 +910,14 @@ su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v220_store.png --tab store'
 su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v300_about.png --about'
 rm -f /tmp/qa_snap.sh
 test -s /tmp/v210_clean_desktop.png
+test -s /tmp/v400_files.png
 test -s /tmp/v210_start_dark.png
 test -s /tmp/v210_quick_dark.png
 test -s /tmp/v210_center.png
 test -s /tmp/v220_retro_suite.png
 test -s /tmp/v220_store.png
 test -s /tmp/v300_about.png
-# Verify Start Menu & Quick Settings visibly rendered over the Fragaria desktop with icons
+# Verify Start Menu & Quick Settings visibly rendered over the Unicore desktop with icons
 CLEAN_SZ="$(wc -c < /tmp/v210_clean_desktop.png)"
 START_SZ="$(wc -c < /tmp/v210_start_dark.png)"
 QUICK_SZ="$(wc -c < /tmp/v210_quick_dark.png)"
@@ -942,7 +957,7 @@ tar -c -C /tmp \
     v130_themes.png v140_android.png v141_quick.png v141_printers.png v150_cpanel.png \
     v150_devmgr.png v150_storage.png v150_region.png v160_vpn.png v160_equalizer.png \
     v210_bootsplash.png v210_clean_desktop.png v210_start_dark.png v210_quick_dark.png \
-    v210_center.png v220_retro_suite.png v220_store.png v300_about.png \
+    v210_center.png v220_retro_suite.png v220_store.png v300_about.png v400_files.png \
     | dd of=/dev/vda bs=65536 conv=fsync 2>&1
 sync
 
@@ -1013,6 +1028,7 @@ printf '\n===GATE1_OK===\n'
                 "v220_retro_suite.png": "desktop_v220_retro_suite.png",
                 "v220_store.png": "desktop_v220_store.png",
                 "v300_about.png": "desktop_v300_about.png",
+                "v400_files.png": "desktop_v400_files.png",
             }
             extracted = set()
             with tarfile.open(shots_img, "r:") as tf:

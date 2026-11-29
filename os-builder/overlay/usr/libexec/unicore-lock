@@ -1,41 +1,61 @@
 #!/bin/sh
-# UniCore OS Wayland screen lock helper (Super+L)
-# Uses swaylock-effects frosted blur + clock on modern/mid hardware, auto-degrading on legacy_ultra.
+# Unicore OS — GPU-Safe Wayland Screen Lock (v4.0.0)
+# Gates lock activation strictly on accounts with an actual password, wakes outputs
+# cleanly via wlopm, and launches swaylock with a Sovereign Imperial Leaf palette
+# without GPU-blocking full-screen capture or real-time gaussian blur passes.
 set -eu
 
-if ! command -v swaylock >/dev/null 2>&1; then
+IDLE_MODE=0
+[ "${1:-}" = "--idle" ] && IDLE_MODE=1
+
+# Prevent duplicate swaylock overlays racing on the Wayland session
+if pgrep -x swaylock >/dev/null 2>&1; then
+    exit 0
+fi
+
+CUR_USER="${USER:-unicore}"
+SYS_HELPER="/usr/libexec/unicore-sys-helper"
+HAS_PW="0"
+if [ -x "$SYS_HELPER" ]; then
+    HAS_PW="$(doas -n "$SYS_HELPER" user-has-password "$CUR_USER" 2>/dev/null || echo 0)"
+fi
+
+if [ "$HAS_PW" != "1" ]; then
+    if [ "$IDLE_MODE" = "1" ]; then
+        # Never trap passwordless sessions behind an un-unlockable lock screen during idle
+        exit 0
+    fi
     if command -v notify-send >/dev/null 2>&1; then
-        notify-send -u normal -a "UniCore OS" "Screen Lock Unavailable" "swaylock is not installed in this image." || true
+        notify-send -u normal "Unicore Lock Screen" \
+            "Set an account password in Settings -> Users before locking your screen." \
+            >/dev/null 2>&1 || true
     fi
-    exit 1
+    exit 0
 fi
 
-if [ "${UNICORE_LIGHTWEIGHT_SHELL:-0}" != "1" ] && [ "${UNICORE_HW_TIER:-}" != "legacy_ultra" ]; then
-    if swaylock --help 2>&1 | grep -q -- '--effect-blur'; then
-        exec swaylock -f \
-            --screenshots \
-            --clock \
-            --timestr "%H:%M" \
-            --datestr "%A, %d %b %Y" \
-            --indicator \
-            --indicator-radius 105 \
-            --indicator-thickness 7 \
-            --effect-blur 7x5 \
-            --effect-vignette 0.5:0.5 \
-            --ring-color 38bdf8 \
-            --ring-ver-color 0ea5e9 \
-            --ring-wrong-color ef4444 \
-            --key-hl-color 22c55e \
-            --inside-color 0f172acc \
-            --inside-ver-color 0f172ae6 \
-            --inside-wrong-color 450a0ae6 \
-            --line-color 00000000 \
-            --separator-color 00000000 \
-            --text-color f8fafc \
-            --text-ver-color e0f2fe \
-            --text-wrong-color fecaca \
-            --fade-in 0.2
-    fi
+# Ensure outputs are powered awake before presenting lock UI
+if command -v wlopm >/dev/null 2>&1; then
+    wlopm --on '*' >/dev/null 2>&1 || true
 fi
 
-exec swaylock -f -c 0f172a
+if command -v swaylock >/dev/null 2>&1; then
+    exec swaylock \
+        --daemonize \
+        --ignore-empty-password \
+        --show-failed-attempts \
+        --color 05080b \
+        --ring-color 10b981 \
+        --ring-ver-color 34d399 \
+        --ring-wrong-color ef4444 \
+        --key-hl-color fbbf24 \
+        --bs-hl-color f59e0b \
+        --inside-color 091016 \
+        --inside-ver-color 062319 \
+        --inside-wrong-color 2d0b0e \
+        --text-color ecfdf5 \
+        --line-color 00000000 \
+        --separator-color 00000000
+fi
+
+echo "swaylock unavailable." >&2
+exit 1

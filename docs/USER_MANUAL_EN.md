@@ -1,29 +1,29 @@
-# Fragaria OS `v3.0.0` — Official User Manual (English)
+# Unicore OS `v4.0.0` — Official User Manual (English)
 
 > **Developer & Architect:** Raja Zahidi bin Raja Abdullah (`rajazahidi@aol.com`)
 
-Welcome to **Fragaria OS `v3.0.0`** — an original, fast, zero-bloat universal desktop operating system crafted for effortless everyday usability with real clickable Desktop Icons, bank-grade privacy, native Post-Quantum VPN, studio-grade audio Equalizer, and invisible automatic execution for desktop apps (`.exe`/`.msi`/`.com`/`.bat`), optical game discs (`.iso`/`.cue`/`.bin`/`.mds`/`.nrg`), Web Apps, and Mobile (`.apk`) applications.
+Welcome to **Unicore OS `v4.0.0`** — an original, fast, zero-bloat universal desktop operating system crafted for effortless everyday usability with real clickable Desktop Icons (`Unicore-Icons`), bank-grade privacy, native Post-Quantum VPN, studio-grade audio Equalizer, and invisible automatic execution for desktop apps (`.exe`/`.msi`/`.com`/`.bat`), optical game discs (`.iso`/`.cue`/`.bin`/`.mds`/`.nrg`), Web Apps, and Mobile (`.apk`) applications.
 
 ---
 
 ## 1. Getting Around Your Desktop
 
 ### 1.1 Desktop Icons, Start Menu, Taskbar & Right-Click Menus
-- **Clickable Desktop Icons (`~/Desktop`):** Real desktop shortcuts (*This PC, Google Chrome, App Store, Game Hub, Fragaria Center, Trash*) plus any folder, document, or app shortcut you create — double-click to open, right-click for quick actions (*Open, Copy Path, Move to Trash*).
-- **Start Menu (`Super` / Meta key or bottom ruby crystal icon):** Instant search across all apps, 12 pinned everyday apps, 6 recommended quick tools, *All apps >* alphabetical list, personal folder shortcuts, Emoji Picker, and Power menu.
+- **Clickable Desktop Icons (`~/Desktop`):** Real desktop shortcuts (*This PC, Google Chrome, App Store, Game Hub, Unicore Center, Trash*) plus any folder, document, or app shortcut you create — styled with bespoke `Unicore-Icons` luxury vectors. Double-click to open, right-click for quick actions (*Open, Copy Path, Move to Trash*).
+- **Start Menu (`Super` / Meta key or bottom leaf crest icon):** Instant search across all apps, 12 pinned everyday apps, 6 recommended quick tools, *All apps >* alphabetical list, personal folder shortcuts, Emoji Picker, and Power menu.
 - **Taskbar:** Displays Control Panel icon, centered Start + Search + Files + Google Chrome + App Store + open window icons, Quick Settings cluster, Clock (24h or 12h), and Show Desktop sliver.
-- **Desktop Right-Click Menu:** Right-click any empty desktop space for **New Folder**, **New Text Document**, **Themes & Wallpaper**, **Display Settings**, **Control Panel**, **About Fragaria OS**, **Refresh Desktop**, or **Open Terminal**.
-- **Computer Explorer (`Super + E`):** Browse local folders, internal drives, USB sticks (auto-mounted plug-and-play), and `~/Cloud` drives. Right-click any file or folder to **Open Terminal Here**, **Copy Path**, **Print File**, **Extract Here / Compress to ZIP**, or **Run in Sandbox**.
+- **Desktop Right-Click Menu:** Right-click any empty desktop space for **New Folder**, **New Text Document**, **Themes & Wallpaper**, **Display Settings**, **Control Panel**, **About Unicore OS**, **Refresh Desktop**, or **Open Terminal**.
+- **Computer Explorer (`Super + E`):** Browse local folders (*Documents, Downloads, Pictures, Music, Videos*), internal drives, USB sticks (auto-mounted plug-and-play), and `~/Cloud` drives. Right-click any file or folder to **Open Terminal Here**, **Copy Path**, **Print File**, **Extract Here / Compress to ZIP**, or **Run in Sandbox**.
 
 ### 1.2 Essential Keyboard Shortcuts
 | Shortcut | Action |
 | :--- | :--- |
-| `Super` (Meta) | Toggle UniCore Start Menu |
+| `Super` (Meta) | Toggle Unicore Start Menu |
 | `Super + E` | Open Computer Explorer |
 | `Super + A` | Open AI Copilot |
 | `Super + .` | Open Emoji Picker |
 | `Super + V` | Open Clipboard History |
-| `Super + L` | Lock Screen (frosted blur) |
+| `Super + L` | Lock Screen (password-gated obsidian/emerald lock) |
 | `PrintScreen` | Open Screen Capture & MP4 Recorder |
 | `Ctrl + Shift + Esc` | Open Task Manager |
 | `Alt + Shift` | Switch active non-Latin / US keyboard script |
@@ -77,10 +77,9 @@ Transform speakers or headphones with the built-in C++17 **ResonanceFX Audio DSP
 - **Universal App Store (`Start Menu → App Store`):** Install verified Linux (Flatpak), Desktop PC, Productivity, Media, and Gaming apps in 1 click with full sandbox permissions control (Network, GPU, Documents, Camera, Microphone).
 - **1-Click Web Apps (`--webapps`):** Turn everyday websites into clean standalone Start Menu apps with isolated browser profiles (`0 MB` idle RAM).
 - **Mobile App Subsystem (`UniCore Center → System → Mobile Subsystem`):** Run `.apk` apps natively in multi-window mode via Waydroid (`0 MB` idle until launched), with 1-click **Device GSF Certification Helper** (`google.com/android/uncertified`) and **Open App Market (Aurora)** installation.
-- **Retro PC & Virtual CD-ROM Suite (`Game Hub → Retro PC & CD-ROM` / `--retro-suite`):**
+- **Virtual CD-ROM & Native Compatibility Engine (`Game Hub → Virtual CD & Engine...` / `--retro-suite`):**
+  - **Built-In `uniload` Engine (`0 MB` idle):** Launches DOS (`DOSBox-Staging`), Classic Win32/98/XP (`Wine + DXVK/D8VK/cnc-ddraw/dgVoodoo2/nGlide`), Native Linux, `Box64` (ARM64), and Android (`Waydroid`) apps seamlessly without heavy external emulators.
   - **Native CDEmu (`vhba.ko` + `libmirage` + `cdemu`, `0 MB` idle):** Right-click any `.bin/.cue`, `.mdf/.mds`, `.nrg`, `.ccd`, or `.iso` in Computer Explorer (or use Game Hub) to mount genuine `/dev/sr0` virtual optical discs with full Red Book CD-DA background music for classics like *Jane's* and *7th Legion*.
-  - **86Box + Embedded Official `v6.0` Hardware ROM Pack:** Official motherboard/VGA/3dfx/sound ROMs are pre-embedded at `/usr/share/86Box/roms` with a pre-tuned Pentium II 350 + **3dfx Voodoo3 3000 AGP** + **Sound Blaster 16** Win98 SE VM (`~/RetroPC/Win98SE`) and 1-click attachment for your own legal Windows 98 SE `.iso`.
-  - **DOSBox-X (3dfx Glide), Lutris & Bottles:** Pre-tuned DOSBox-X 3dfx config (*EF2000*, *Archimedean Dynasty*, *MechWarrior 2*) plus Lutris & Bottles auto-configured with CDEmu `/media/unicore` & `/dev/sr*` access for Windows XP and 2D RTS titles.
 - **Simplified Classic & Legacy PC Games (`Start Menu → Classic Games` / `--retro-game`):**
   1. Select any `.exe`, `.msi`, Game CD `.iso`, `.zip`/`.7z`, or game folder.
   2. Pick 1 of **5 plain-language Auto-Tune cards**: **Smart Auto**, **90s 2D Classic**, **2000s 3D Classic**, **Retro DOS / 16-Bit**, or **Ultra-Safe Legacy** (automatically locks 1 CPU core, caps 60 FPS, and uses a safe `800×600` window to prevent speed bugs & crashes on modern CPUs!).

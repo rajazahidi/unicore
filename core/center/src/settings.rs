@@ -48,8 +48,8 @@ pub struct ThemePresetInfo {
 pub const THEME_PRESETS: [ThemePresetInfo; 10] = [
     ThemePresetInfo {
         id: "midnight",
-        name_en: "Fragaria Midnight",
-        name_ms: "Fragaria Tengah Malam",
+        name_en: "Unicore Midnight",
+        name_ms: "Unicore Tengah Malam",
         subtitle_en: "Dark • Modern Centered Bar",
         subtitle_ms: "Gelap • Bar Tengah Moden",
         base_theme: "dark",
@@ -61,12 +61,12 @@ pub const THEME_PRESETS: [ThemePresetInfo; 10] = [
         preview_win_hex: "#1e293b",
         preview_title_hex: "#0f172a",
         preview_bar_hex: "#0f172a",
-        preview_accent_hex: "#f43f5e",
+        preview_accent_hex: "#10b981",
     },
     ThemePresetInfo {
         id: "daylight",
-        name_en: "Fragaria Daylight",
-        name_ms: "Fragaria Siang Cerah",
+        name_en: "Unicore Daylight",
+        name_ms: "Unicore Siang Cerah",
         subtitle_en: "Light • Modern Centered Bar",
         subtitle_ms: "Cerah • Bar Tengah Moden",
         base_theme: "light",

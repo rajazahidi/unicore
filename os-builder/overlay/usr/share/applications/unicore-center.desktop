@@ -1,12 +1,12 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=Fragaria Center
-Name[ms]=Pusat Fragaria
-GenericName=Fragaria OS Center
-Comment=Manage apps, games, themes, devices, and Fragaria OS settings
+Name=Unicore Center
+Name[ms]=Pusat Unicore
+GenericName=Unicore OS Center
+Comment=Manage apps, games, themes, devices, and Unicore OS settings
 Exec=/usr/bin/unicore-center
-Icon=fragaria-os
+Icon=unicore-os
 StartupWMClass=unicore_center
 Terminal=false
 Categories=System;Settings;

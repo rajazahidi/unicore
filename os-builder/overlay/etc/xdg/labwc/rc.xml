@@ -13,17 +13,17 @@
   </theme>
 
   <windowRules>
-    <windowRule title="Fragaria Start Menu" serverDecoration="no" skipTaskbar="yes">
+    <windowRule title="Unicore Start Menu" serverDecoration="no" skipTaskbar="yes">
       <action name="MoveToEdge" direction="down" />
     </windowRule>
-    <windowRule title="Menu Mula Fragaria" serverDecoration="no" skipTaskbar="yes">
+    <windowRule title="Menu Mula Unicore" serverDecoration="no" skipTaskbar="yes">
       <action name="MoveToEdge" direction="down" />
     </windowRule>
-    <windowRule title="Fragaria Quick Settings" serverDecoration="no" skipTaskbar="yes">
+    <windowRule title="Unicore Quick Settings" serverDecoration="no" skipTaskbar="yes">
       <action name="MoveToEdge" direction="down" />
       <action name="MoveToEdge" direction="right" />
     </windowRule>
-    <windowRule title="Tetapan Pantas Fragaria" serverDecoration="no" skipTaskbar="yes">
+    <windowRule title="Tetapan Pantas Unicore" serverDecoration="no" skipTaskbar="yes">
       <action name="MoveToEdge" direction="down" />
       <action name="MoveToEdge" direction="right" />
     </windowRule>

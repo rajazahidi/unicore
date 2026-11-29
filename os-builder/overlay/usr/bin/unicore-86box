@@ -1,8 +1,0 @@
-#!/bin/sh
-# Smart launcher for 86Box (with pre-bundled hardware ROMs pack & Win98 SE 3dfx profile)
-set -eu
-export FLATPAK_USER_DIR="${UNICORE_FLATPAK_DIR:-/data/flatpak}"
-if command -v flatpak >/dev/null 2>&1 && flatpak --user info net._86box._86Box >/dev/null 2>&1; then
-    exec /usr/libexec/unicore-retro-suite launch-86box-win98 "$@"
-fi
-exec /usr/bin/unicore-center --games

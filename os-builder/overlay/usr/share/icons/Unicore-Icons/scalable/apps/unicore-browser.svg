@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="ubBg" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#0f2537"/>
+      <stop offset="100%" stop-color="#06090f"/>
+    </radialGradient>
+    <linearGradient id="ubGlobe" x1="20%" y1="15%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <linearGradient id="ubGold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="50%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#ubBg)" stroke="#fbbf24" stroke-opacity="0.72" stroke-width="2.2"/>
+  <circle cx="64" cy="64" r="34" fill="url(#ubGlobe)"/>
+  <ellipse cx="64" cy="64" rx="17" ry="33" fill="none" stroke="#e0f2fe" stroke-opacity="0.55" stroke-width="2"/>
+  <path d="M32 54 C48 59 80 59 96 54" fill="none" stroke="#e0f2fe" stroke-opacity="0.55" stroke-width="2"/>
+  <path d="M32 74 C48 69 80 69 96 74" fill="none" stroke="#e0f2fe" stroke-opacity="0.55" stroke-width="2"/>
+  <ellipse cx="64" cy="64" rx="46" ry="15" transform="rotate(-24 64 64)" fill="none" stroke="url(#ubGold)" stroke-width="4.2" stroke-linecap="round"/>
+  <circle cx="88" cy="40" r="5" fill="#fef08a"/>
+</svg>

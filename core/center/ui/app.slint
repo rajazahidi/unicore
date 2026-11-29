@@ -1077,7 +1077,7 @@ export component MainWindow inherits Window {
     in-out property <bool> retro-show-advanced: false;
     in-out property <[ThemePresetCard]> theme-row-1: [];
     in-out property <[ThemePresetCard]> theme-row-2: [];
-    in-out property <string> active-theme-preset-label: "Fragaria Midnight";
+    in-out property <string> active-theme-preset-label: "Unicore Midnight";
     in-out property <string> theme-studio-status: "";
     in-out property <[WebAppCard]> fam-webapps: [];
     in-out property <string> fam-custom-name: "";
@@ -1099,7 +1099,7 @@ export component MainWindow inherits Window {
     in-out property <int> login-user-idx: 0;
     in-out property <string> login-password: "";
     in-out property <string> login-error: "";
-    in-out property <string> login-clock-text: "Fragaria OS v3.0.0";
+    in-out property <string> login-clock-text: "Unicore OS v4.0.0";
     in-out property <bool> open-show-advanced: false;
     in-out property <[TaskEntry]> task-list: [];
     in-out property <int> selected-task-idx: -1;
@@ -1483,18 +1483,11 @@ export component MainWindow inherits Window {
     in-out property <bool> gh-save-auto: false;
     in-out property <string> gh-save-cloud-remote: "";
     in-out property <[GameSaveRow]> gh-save-archives: [];
-    // v2.2.0 Native CDEmu Virtual CD-ROM & Essential Retro PC Suite (86Box + ROMs, DOSBox-X, Lutris, Bottles)
+    // v4.0.0 Native CDEmu Virtual CD-ROM & Built-In Compatibility Engine
     in-out property <bool> gh-cdemu-ready: false;
     in-out property <bool> gh-cdemu-active: false;
     in-out property <string> gh-cdemu-summary: "Idle (0 MB RAM) — Supports .bin/.cue, .mdf/.mds, .nrg, .ccd, .iso";
     in-out property <string> gh-cdemu-image-input: "";
-    in-out property <int> gh-retro-roms-count: 0;
-    in-out property <bool> gh-retro-box86-ok: false;
-    in-out property <bool> gh-retro-dosbox-x-ok: false;
-    in-out property <bool> gh-retro-lutris-ok: false;
-    in-out property <bool> gh-retro-bottles-ok: false;
-    in-out property <bool> gh-retro-chrome-ok: false;
-    in-out property <string> gh-retro-win98-iso: "";
 
     // App Catalog / Store state (Tab 4)
     in-out property <[StoreEntry]> store-entries: [];
@@ -1606,9 +1599,6 @@ export component MainWindow inherits Window {
     callback gh-sync-cloud();
     callback gh-cdemu-mount(string);
     callback gh-cdemu-eject();
-    callback gh-retro-install(string);
-    callback gh-retro-launch(string, string);
-    callback gh-retro-prepare-win98(string);
     callback guide-select-chapter(int);
     callback guide-run-security-audit();
     callback fam-refresh();
@@ -1755,7 +1745,7 @@ export component MainWindow inherits Window {
             }
         }
 
-        // Fragaria Frameless Quick Settings Flyout (--quick-settings)
+        // Unicore Frameless Quick Settings Flyout (--quick-settings)
         if root.quick-settings-only : Rectangle {
             vertical-stretch: 1;
             border-radius: 12px;
@@ -1772,7 +1762,7 @@ export component MainWindow inherits Window {
                     spacing: 12px;
                     vertical-stretch: 1;
 
-                    // 3x2 Fragaria Quick-Toggle Grid
+                    // 3x2 Unicore Quick-Toggle Grid
                     HorizontalLayout {
                         spacing: 8px;
                         Rectangle {
@@ -1948,7 +1938,7 @@ export component MainWindow inherits Window {
                     Rectangle { vertical-stretch: 1; }
                 }
 
-                // Fragaria Quick Settings Footer Bar
+                // Unicore Quick Settings Footer Bar
                 Rectangle {
                     height: 46px;
                     background: UiTheme.surface-subtle;
@@ -2131,7 +2121,7 @@ export component MainWindow inherits Window {
                         horizontal-stretch: 1;
                         spacing: 2px;
                         Text {
-                            text: "Fragaria AI Assistant (Super+A)";
+                            text: "Unicore AI Assistant (Super+A)";
                             color: #ffffff;
                             font-size: 15px;
                             font-weight: 800;
@@ -2385,7 +2375,7 @@ export component MainWindow inherits Window {
             }
         }
 
-        // Fragaria Frameless Start Menu (--start-menu / Super key)
+        // Unicore Frameless Start Menu (--start-menu / Super key)
         if root.start-menu-only : Rectangle {
             vertical-stretch: 1;
             border-radius: 12px;
@@ -2726,7 +2716,7 @@ export component MainWindow inherits Window {
             }
         }
 
-        // Fragaria Emoji Picker (--emoji / Super+.)
+        // Unicore Emoji Picker (--emoji / Super+.)
         if root.emoji-dialog-only : VerticalLayout {
             spacing: 10px;
             vertical-stretch: 1;
@@ -3659,7 +3649,7 @@ export component MainWindow inherits Window {
                             padding: 12px;
                             spacing: 6px;
                             Text {
-                                text: "Matching Apps Found in Fragaria Store:";
+                                text: "Matching Apps Found in Unicore Store:";
                                 color: UiTheme.text-ok;
                                 font-size: 12px;
                                 font-weight: 700;
@@ -3672,7 +3662,7 @@ export component MainWindow inherits Window {
                             }
                             HorizontalLayout {
                                 Button {
-                                    text: "Open Fragaria Store";
+                                    text: "Open Unicore Store";
                                     clicked => {
                                         root.ecosystem-dialog-only = false;
                                         root.active-tab = 4;
@@ -3941,7 +3931,7 @@ export component MainWindow inherits Window {
                                     font-weight: 700;
                                 }
                                 Text {
-                                    text: "Add any classic PC or DOS .exe, CD .iso, or .zip game in 1 click, or install Steam / Heroic / RetroArch / freeware classics from Fragaria Store.";
+                                    text: "Add any classic PC or DOS .exe, CD .iso, or .zip game in 1 click, or install Steam / Heroic / RetroArch / freeware classics from Unicore Store.";
                                     color: UiTheme.text-muted;
                                     font-size: 12px;
                                     wrap: word-wrap;
@@ -4293,206 +4283,38 @@ export component MainWindow inherits Window {
                         }
                     }
 
-                    // Card 2: 86Box + Pre-Embedded Official v6.0 Hardware ROM Pack + Win98 SE 3dfx VM
+                    // Card 2: Built-In Native Compatibility Engine (uniload)
                     Card {
                         VerticalLayout {
                             padding: 12px;
                             spacing: 8px;
                             Text {
-                                text: "86Box Classic PC Emulator + Official v6.0 ROM Pack + Win98 SE (3dfx Voodoo3 AGP + SB16)";
+                                text: "Built-In Native Compatibility Engine (uniload)";
                                 color: UiTheme.text-primary;
                                 font-size: 13px;
                                 font-weight: 700;
                                 overflow: elide;
                             }
-                            InfoRow {
-                                label: "Built-In ROM Pack:";
-                                value: root.gh-retro-roms-count > 0 ? (root.gh-retro-roms-count + " official hardware ROMs embedded offline (/usr/share/86Box/roms)") : "Ready at /usr/share/86Box/roms";
-                                value-color: root.gh-retro-roms-count > 0 ? UiTheme.text-ok : UiTheme.text-accent;
-                            }
-                            InfoRow {
-                                label: "86Box Runtime:";
-                                value: root.gh-retro-box86-ok ? "Installed (net._86box._86Box) — Win98 SE 3dfx profile ready" : "Not installed yet (1-click Flathub install, 0 MB idle)";
-                                value-color: root.gh-retro-box86-ok ? UiTheme.text-ok : UiTheme.text-muted;
-                            }
-                            HorizontalLayout {
-                                spacing: 8px;
-                                LineEdit {
-                                    text <=> root.gh-retro-win98-iso;
-                                    placeholder-text: "Attach your own legal Windows 98 SE .iso image (optional, never pirated)...";
-                                    horizontal-stretch: 1;
-                                }
-                                Button {
-                                    text: "Browse Win98 ISO...";
-                                    enabled: !root.gh-busy;
-                                    clicked => { root.open-file-picker("win98-iso"); }
-                                }
-                            }
-                            HorizontalLayout {
-                                spacing: 8px;
-                                Button {
-                                    text: "Attach ISO & Prepare 4 GB VM";
-                                    enabled: !root.gh-busy;
-                                    clicked => { root.gh-retro-prepare-win98(root.gh-retro-win98-iso); }
-                                }
-                                if !root.gh-retro-box86-ok : Button {
-                                    text: "Install 86Box";
-                                    primary: true;
-                                    enabled: !root.gh-busy;
-                                    clicked => { root.gh-retro-install("86box"); }
-                                }
-                                if root.gh-retro-box86-ok : Button {
-                                    text: "Launch 86Box (Win98 SE 3dfx)";
-                                    primary: true;
-                                    enabled: !root.gh-busy;
-                                    clicked => { root.gh-retro-launch("86box-win98", root.gh-retro-win98-iso); }
-                                }
-                                Rectangle { horizontal-stretch: 1; }
-                            }
-                        }
-                    }
-
-                    // Card 3: DOSBox-X (3dfx Glide), Lutris & Bottles (XP & 2D RTS)
-                    Card {
-                        VerticalLayout {
-                            padding: 12px;
-                            spacing: 8px;
                             Text {
-                                text: "DOSBox-X (3dfx Glide), Lutris & Bottles (WinXP / 2D RTS — 7th Legion, EF2000, MechWarrior 2)";
-                                color: UiTheme.text-primary;
-                                font-size: 13px;
-                                font-weight: 700;
-                                overflow: elide;
+                                text: "Launch classic and modern games from every era directly via double-click or + Add without separate desktop VM emulators. Zero background RAM (0 MB idle).";
+                                color: UiTheme.text-muted;
+                                font-size: 11px;
+                                wrap: word-wrap;
                             }
-                            // Row: DOSBox-X
-                            Rectangle {
-                                height: 42px;
-                                border-radius: 6px;
-                                background: UiTheme.surface-subtle;
-                                HorizontalLayout {
-                                    padding-left: 10px;
-                                    padding-right: 8px;
-                                    spacing: 8px;
-                                    VerticalLayout {
-                                        alignment: center;
-                                        horizontal-stretch: 1;
-                                        Text {
-                                            text: "DOSBox-X (DOS / Early Win95 + 3dfx Voodoo Glide)";
-                                            color: UiTheme.text-primary;
-                                            font-size: 12px;
-                                            font-weight: 700;
-                                            overflow: elide;
-                                        }
-                                        Text {
-                                            text: "Pre-tuned for EF2000, Archimedean Dynasty & MechWarrior 2";
-                                            color: UiTheme.text-muted;
-                                            font-size: 10px;
-                                            overflow: elide;
-                                        }
-                                    }
-                                    Button {
-                                        text: root.gh-retro-dosbox-x-ok ? "Launch DOSBox-X" : "Install DOSBox-X";
-                                        primary: root.gh-retro-dosbox-x-ok;
-                                        enabled: !root.gh-busy;
-                                        clicked => {
-                                            if (root.gh-retro-dosbox-x-ok) {
-                                                root.gh-retro-launch("dosbox-x", "");
-                                            } else {
-                                                root.gh-retro-install("dosbox-x");
-                                            }
-                                        }
-                                    }
-                                }
+                            InfoRow {
+                                label: "DOS & Early Era:";
+                                value: "Native DOSBox-Staging + auto SoundBlaster / Gravis audio + pixel-crisp scaling";
+                                value-color: UiTheme.text-ok;
                             }
-                            // Row: Lutris
-                            Rectangle {
-                                height: 42px;
-                                border-radius: 6px;
-                                background: UiTheme.surface-subtle;
-                                HorizontalLayout {
-                                    padding-left: 10px;
-                                    padding-right: 8px;
-                                    spacing: 8px;
-                                    VerticalLayout {
-                                        alignment: center;
-                                        horizontal-stretch: 1;
-                                        Text {
-                                            text: "Lutris (Windows XP & 2D RTS Game Manager)";
-                                            color: UiTheme.text-primary;
-                                            font-size: 12px;
-                                            font-weight: 700;
-                                            overflow: elide;
-                                        }
-                                        Text {
-                                            text: "Auto-configured with CDEmu CD-ROM passthrough for 7th Legion & Jane's";
-                                            color: UiTheme.text-muted;
-                                            font-size: 10px;
-                                            overflow: elide;
-                                        }
-                                    }
-                                    Button {
-                                        text: root.gh-retro-lutris-ok ? "Launch Lutris" : "Install Lutris";
-                                        primary: root.gh-retro-lutris-ok;
-                                        enabled: !root.gh-busy;
-                                        clicked => {
-                                            if (root.gh-retro-lutris-ok) {
-                                                root.gh-retro-launch("lutris", "");
-                                            } else {
-                                                root.gh-retro-install("lutris");
-                                            }
-                                        }
-                                    }
-                                }
+                            InfoRow {
+                                label: "Classic Win32 & 3D:";
+                                value: "Wine + DXVK / D8VK / cnc-ddraw / dgVoodoo2 / nGlide + Native CDEmu CD audio";
+                                value-color: UiTheme.text-ok;
                             }
-                            // Row: Bottles
-                            Rectangle {
-                                height: 42px;
-                                border-radius: 6px;
-                                background: UiTheme.surface-subtle;
-                                HorizontalLayout {
-                                    padding-left: 10px;
-                                    padding-right: 8px;
-                                    spacing: 8px;
-                                    VerticalLayout {
-                                        alignment: center;
-                                        horizontal-stretch: 1;
-                                        Text {
-                                            text: "Bottles (Isolated Win32 / WinXP / DXVK Sandboxes)";
-                                            color: UiTheme.text-primary;
-                                            font-size: 12px;
-                                            font-weight: 700;
-                                            overflow: elide;
-                                        }
-                                        Text {
-                                            text: "Manage dedicated classic game environments with custom DLLs & CDEmu access";
-                                            color: UiTheme.text-muted;
-                                            font-size: 10px;
-                                            overflow: elide;
-                                        }
-                                    }
-                                    Button {
-                                        text: root.gh-retro-bottles-ok ? "Launch Bottles" : "Install Bottles";
-                                        primary: root.gh-retro-bottles-ok;
-                                        enabled: !root.gh-busy;
-                                        clicked => {
-                                            if (root.gh-retro-bottles-ok) {
-                                                root.gh-retro-launch("bottles", "");
-                                            } else {
-                                                root.gh-retro-install("bottles");
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            HorizontalLayout {
-                                spacing: 8px;
-                                Button {
-                                    text: "1-Click Install All Essential Suite (Chrome + 86Box + DOSBox-X + Lutris + Bottles)";
-                                    primary: true;
-                                    enabled: !root.gh-busy;
-                                    clicked => { root.gh-retro-install("all"); }
-                                }
-                                Rectangle { horizontal-stretch: 1; }
+                            InfoRow {
+                                label: "Modern & Mobile:";
+                                value: "Native ELF, Box64 (ARM64), Steam / Proton, Heroic, and Waydroid Android containers";
+                                value-color: UiTheme.text-accent;
                             }
                         }
                     }
@@ -4516,7 +4338,7 @@ export component MainWindow inherits Window {
                     }
                 }
                 Button {
-                    text: root.gh-subtab == 3 ? "← Back to Library" : "Advanced Compatibility...";
+                    text: root.gh-subtab == 3 ? "← Back to Library" : "Virtual CD & Engine...";
                     clicked => {
                         root.gh-subtab = root.gh-subtab == 3 ? 0 : 3;
                         root.gh-refresh();
@@ -6664,7 +6486,7 @@ export component MainWindow inherits Window {
             }
         }
 
-        // Main Fragaria OS Center Shell (Left Navigation Rail + Content Workspace)
+        // Main Unicore OS Center Shell (Left Navigation Rail + Content Workspace)
         if root.show-tabs : HorizontalLayout {
             spacing: 10px;
             vertical-stretch: 1;
@@ -6675,7 +6497,7 @@ export component MainWindow inherits Window {
                     padding: 8px;
                     spacing: 4px;
 
-                    // Sidebar Brand Header (Fragaria OS Ruby Emblem)
+                    // Sidebar Brand Header (Unicore OS Imperial Leaf Emblem)
                     HorizontalLayout {
                         padding-left: 4px;
                         padding-right: 2px;
@@ -6684,15 +6506,17 @@ export component MainWindow inherits Window {
                         spacing: 8px;
                         Rectangle {
                             width: 28px; height: 28px; y: 2px; border-radius: 7px;
-                            background: @linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
-                            Text { text: "FR"; color: #ffffff; font-size: 11px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+                            background: @linear-gradient(135deg, #10b981 0%, #047857 100%);
+                            border-width: 1px;
+                            border-color: #fbbf24;
+                            Text { text: "UC"; color: #ffffff; font-size: 11px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
                         }
                         VerticalLayout {
                             alignment: center;
                             horizontal-stretch: 1;
                             spacing: 0px;
-                            Text { text: "Fragaria"; color: UiTheme.text-primary; font-size: 13px; font-weight: 800; }
-                            Text { text: "v3.0.0"; color: UiTheme.text-muted; font-size: 10px; }
+                            Text { text: "Unicore"; color: UiTheme.text-primary; font-size: 13px; font-weight: 800; }
+                            Text { text: "v4.0.0"; color: UiTheme.text-muted; font-size: 10px; }
                         }
                         Rectangle {
                             width: 30px; height: 24px; y: 4px; border-radius: 5px;
@@ -7307,19 +7131,19 @@ export component MainWindow inherits Window {
             }
         }
 
-        // Tab 2: About Fragaria OS, Hardware Profile & Mobile Subsystem
+        // Tab 2: About Unicore OS, Hardware Profile & Mobile Subsystem
         if root.show-tabs && root.active-tab == 2 : ScrollView {
             vertical-stretch: 1;
             VerticalLayout {
                 spacing: 12px;
                 alignment: start;
 
-                // Official About Fragaria OS & Developer Card
+                // Official About Unicore OS & Developer Card
                 Rectangle {
                     border-radius: 12px;
-                    background: @linear-gradient(135deg, #3b0d24 0%, #6d1035 55%, #0f3d32 100%);
+                    background: @linear-gradient(135deg, #06281e 0%, #0d4a36 55%, #1e1b0e 100%);
                     border-width: 1px;
-                    border-color: #fb7185;
+                    border-color: #fbbf24;
                     HorizontalLayout {
                         padding: 14px;
                         spacing: 14px;
@@ -7328,11 +7152,11 @@ export component MainWindow inherits Window {
                             height: 56px;
                             y: 4px;
                             border-radius: 14px;
-                            background: @linear-gradient(135deg, #fb7185 0%, #e11d48 55%, #881337 100%);
+                            background: @linear-gradient(135deg, #10b981 0%, #059669 55%, #064e3b 100%);
                             border-width: 2px;
-                            border-color: #34d399;
+                            border-color: #fbbf24;
                             Text {
-                                text: "FR";
+                                text: "UC";
                                 color: #ffffff;
                                 font-size: 20px;
                                 font-weight: 800;
@@ -7345,20 +7169,20 @@ export component MainWindow inherits Window {
                             horizontal-stretch: 1;
                             spacing: 3px;
                             Text {
-                                text: "Fragaria OS  v3.0.0";
+                                text: "Unicore OS  v4.0.0";
                                 color: #ffffff;
                                 font-size: 17px;
                                 font-weight: 800;
                             }
                             Text {
                                 text: "Developer: Raja Zahidi bin Raja Abdullah  •  rajazahidi@aol.com";
-                                color: #ffe4e6;
+                                color: #fef3c7;
                                 font-size: 12px;
                                 font-weight: 600;
                                 overflow: elide;
                             }
                             Text {
-                                text: "Sovereign Universal Desktop • Invisible Auto-Compatibility • 0 MB Idle Architecture";
+                                text: "Sovereign Universal Desktop • Native Compatibility Engine • 0 MB Idle Architecture";
                                 color: #a7f3d0;
                                 font-size: 11px;
                                 overflow: elide;
@@ -7399,7 +7223,7 @@ export component MainWindow inherits Window {
                         padding: 14px;
                         spacing: 8px;
                         Text {
-                            text: "Install Fragaria OS to Disk (Hybrid BIOS + UEFI / Safe Dual-Boot)";
+                            text: "Install Unicore OS to Disk (Hybrid BIOS + UEFI / Safe Dual-Boot)";
                             color: UiTheme.text-primary;
                             font-size: 15px;
                             font-weight: 700;
@@ -7416,8 +7240,8 @@ export component MainWindow inherits Window {
                         }
                         Text {
                             text: root.inst-mode-idx == 1
-                                ? "SAFE DUAL-BOOT: Installs A/B slots into unallocated GPT free space (>= 10 GB) without touching or resizing existing NTFS partitions, reuses the EFI System Partition, and auto-adds existing boot entries + Fragaria Recovery to GRUB."
-                                : "WHOLE-DISK MODE: Creates GPT Hybrid BIOS + UEFI layout with Slot A (UNICORE_SYS_A), Slot B fallback (UNICORE_SYS_B), Fragaria Recovery submenu, and persistent UNICORE_DATA. ALL existing data on the selected disk will be erased.";
+                                ? "SAFE DUAL-BOOT: Installs A/B slots into unallocated GPT free space (>= 10 GB) without touching or resizing existing NTFS partitions, reuses the EFI System Partition, and auto-adds existing boot entries + Unicore Recovery to GRUB."
+                                : "WHOLE-DISK MODE: Creates GPT Hybrid BIOS + UEFI layout with Slot A (UNICORE_SYS_A), Slot B fallback (UNICORE_SYS_B), Unicore Recovery submenu, and persistent UNICORE_DATA. ALL existing data on the selected disk will be erased.";
                             color: root.inst-mode-idx == 1 ? #38bdf8 : #fbbf24;
                             font-size: 12px;
                             wrap: word-wrap;
@@ -7473,7 +7297,7 @@ export component MainWindow inherits Window {
                                 horizontal-stretch: 1;
                             }
                             Button {
-                                text: root.inst-busy ? "Installing..." : (root.inst-mode-idx == 1 ? "Install Alongside Existing OS" : "Erase & Install Fragaria OS");
+                                text: root.inst-busy ? "Installing..." : (root.inst-mode-idx == 1 ? "Install Alongside Existing OS" : "Erase & Install Unicore OS");
                                 primary: true;
                                 enabled: root.inst-has-disk && !root.inst-busy;
                                 clicked => { root.start-disk-install(root.inst-disk-idx, root.inst-mode-idx, root.inst-confirm-input, root.inst-encrypt-data, root.inst-luks-pass, root.inst-luks-confirm); }
@@ -8511,7 +8335,7 @@ export component MainWindow inherits Window {
                                     vertical-alignment: center;
                                 }
                                 ComboBox {
-                                    model: ["Dark (Fragaria Midnight)", "Light (Fragaria Daylight)"];
+                                    model: ["Dark (Unicore Midnight)", "Light (Unicore Daylight)"];
                                     current-index <=> root.set-theme-idx;
                                     horizontal-stretch: 1;
                                 }
@@ -9161,7 +8985,7 @@ export component MainWindow inherits Window {
                                     horizontal-stretch: 1;
                                 }
                                 Button {
-                                    text: "Enroll Fragaria MOK";
+                                    text: "Enroll Unicore MOK";
                                     primary: true;
                                     clicked => { root.enroll-secureboot-mok(root.set-sb-mok-pass); }
                                 }
@@ -9499,7 +9323,7 @@ export component MainWindow inherits Window {
                             spacing: 8px;
                             LineEdit {
                                 text <=> root.ai-prompt-input;
-                                placeholder-text: "Ask Fragaria AI Assistant (local Ollama or Gemini/OpenAI API)...";
+                                placeholder-text: "Ask Unicore AI Assistant (local Ollama or Gemini/OpenAI API)...";
                                 enabled: (root.ai-running || (root.ai-provider-idx != 0 && root.ai-api-key-set)) && !root.ai-busy;
                                 horizontal-stretch: 1;
                             }
@@ -9612,7 +9436,7 @@ export component MainWindow inherits Window {
             }
         }
 
-        // Tab 4: Fragaria App Store (Curated Storefront)
+        // Tab 4: Unicore App Store (Curated Storefront)
         if root.show-tabs && root.active-tab == 4 : HorizontalLayout {
             spacing: 12px;
             vertical-stretch: 1;
@@ -9625,7 +9449,7 @@ export component MainWindow inherits Window {
                     spacing: 6px;
 
                     Text {
-                        text: "Fragaria " + root.tr.tab-store;
+                        text: "Unicore " + root.tr.tab-store;
                         color: UiTheme.text-primary;
                         font-size: 14px;
                         font-weight: 800;
@@ -10073,7 +9897,7 @@ export component MainWindow inherits Window {
                     }
                 }
 
-                // FRAGARIA STORE APP DETAIL VIEW
+                // UNICORE STORE APP DETAIL VIEW
                 if root.store-detail-open : ScrollView {
                     vertical-stretch: 1;
                     VerticalLayout {

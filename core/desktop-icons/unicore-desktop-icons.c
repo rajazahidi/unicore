@@ -1,11 +1,11 @@
 /*
- * Fragaria OS Native Wayland Desktop Icons Surface (/usr/libexec/fragaria-desktop-icons)
+ * Unicore OS Native Wayland Desktop Icons Surface (/usr/libexec/unicore-desktop-icons)
  * Developed by Raja Zahidi bin Raja Abdullah <rajazahidi@aol.com>
  *
  * Uses GTK3 + gtk-layer-shell strictly on GTK_LAYER_SHELL_LAYER_BOTTOM so desktop
  * shortcuts always stay beneath application windows over the swaybg wallpaper.
  * Watches ~/Desktop live via GFileMonitor, supports double-click open/launch,
- * single-click frosted selection, and clean consumer right-click context menus.
+ * single-click frosted emerald-gold selection, and clean consumer right-click context menus.
  */
 
 #define _POSIX_C_SOURCE 200809L
@@ -102,92 +102,70 @@ static void open_desktop_path(const char *full_path) {
     g_free(quoted);
 }
 
-static void on_item_open(GtkMenuItem *mi, gpointer data) {
-    (void)mi;
-    open_desktop_path((const char *)data);
+static void on_menu_open(GtkMenuItem *item, gpointer data) {
+    (void)item;
+    const char *path = (const char *)g_object_get_data(G_OBJECT(item), "unicore-path");
+    (void)data;
+    if (path) open_desktop_path(path);
 }
 
-static void on_item_copy_path(GtkMenuItem *mi, gpointer data) {
-    (void)mi;
-    const char *p = (const char *)data;
-    if (!p) return;
-    gchar *q = g_shell_quote(p);
-    gchar *cmd = g_strdup_printf("printf '%%s' %s | wl-copy", q);
-    run_shell_async(cmd);
-    g_free(cmd);
-    g_free(q);
+static void on_menu_copy_path(GtkMenuItem *item, gpointer data) {
+    (void)data;
+    const char *path = (const char *)g_object_get_data(G_OBJECT(item), "unicore-path");
+    if (!path) return;
+    GtkClipboard *cb = gtk_clipboard_get(GDK_SELECTION_CLIPBOARD);
+    gtk_clipboard_set_text(cb, path, -1);
 }
 
-static void on_item_trash(GtkMenuItem *mi, gpointer data) {
-    (void)mi;
-    const char *p = (const char *)data;
-    if (!p) return;
-    GFile *f = g_file_new_for_path(p);
-    if (!g_file_trash(f, NULL, NULL)) {
-        g_file_delete(f, NULL, NULL);
-    }
+static void on_menu_trash(GtkMenuItem *item, gpointer data) {
+    (void)data;
+    const char *path = (const char *)g_object_get_data(G_OBJECT(item), "unicore-path");
+    if (!path) return;
+    GFile *f = g_file_new_for_path(path);
+    g_file_trash(f, NULL, NULL);
     g_object_unref(f);
 }
 
-static void on_cmd_item(GtkMenuItem *mi, gpointer data) {
-    (void)mi;
-    run_shell_async((const char *)data);
+static void on_menu_cmd(GtkMenuItem *item, gpointer data) {
+    (void)item;
+    const char *cmd = (const char *)data;
+    if (cmd) run_shell_async(cmd);
 }
 
-static void reload_desktop_icons(DesktopApp *app);
-
-static void on_refresh_item(GtkMenuItem *mi, gpointer data) {
-    (void)mi;
-    reload_desktop_icons((DesktopApp *)data);
-}
-
-static void show_desktop_context_menu(DesktopApp *app, GdkEventButton *ev, const char *item_path) {
-    GtkWidget *menu = gtk_menu_new();
-    gtk_style_context_add_class(gtk_widget_get_style_context(menu), "fragaria-menu");
-
-    if (item_path && item_path[0]) {
-        GtkWidget *mi_open = gtk_menu_item_new_with_label("Open");
-        g_signal_connect_data(mi_open, "activate", G_CALLBACK(on_item_open),
-                              g_strdup(item_path), (GClosureNotify)g_free, 0);
-        gtk_menu_shell_append(GTK_MENU_SHELL(menu), mi_open);
-
-        GtkWidget *mi_copy = gtk_menu_item_new_with_label("Copy Path");
-        g_signal_connect_data(mi_copy, "activate", G_CALLBACK(on_item_copy_path),
-                              g_strdup(item_path), (GClosureNotify)g_free, 0);
-        gtk_menu_shell_append(GTK_MENU_SHELL(menu), mi_copy);
-
-        gtk_menu_shell_append(GTK_MENU_SHELL(menu), gtk_separator_menu_item_new());
-
-        GtkWidget *mi_trash = gtk_menu_item_new_with_label("Move to Trash");
-        g_signal_connect_data(mi_trash, "activate", G_CALLBACK(on_item_trash),
-                              g_strdup(item_path), (GClosureNotify)g_free, 0);
-        gtk_menu_shell_append(GTK_MENU_SHELL(menu), mi_trash);
-    } else {
-        struct { const char *label; const char *cmd; } entries[] = {
-            {"New Folder", "/usr/libexec/unicore-desktop-action new-folder"},
-            {"New Text Document", "/usr/libexec/unicore-desktop-action new-file"},
-            {NULL, NULL},
-            {"Themes & Wallpaper", "/usr/bin/unicore-center --themes"},
-            {"Display Settings", "/usr/bin/unicore-center --tab settings:display"},
-            {"Control Panel", "/usr/bin/unicore-center --control-panel"},
-            {NULL, NULL},
-            {"About Fragaria OS", "/usr/bin/unicore-center --about"},
-            {"Open Terminal", "foot"},
-        };
-        for (size_t i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i) {
-            if (!entries[i].label) {
-                gtk_menu_shell_append(GTK_MENU_SHELL(menu), gtk_separator_menu_item_new());
-                continue;
-            }
-            GtkWidget *mi = gtk_menu_item_new_with_label(entries[i].label);
-            g_signal_connect(mi, "activate", G_CALLBACK(on_cmd_item), (gpointer)entries[i].cmd);
-            gtk_menu_shell_append(GTK_MENU_SHELL(menu), mi);
-        }
-        gtk_menu_shell_append(GTK_MENU_SHELL(menu), gtk_separator_menu_item_new());
-        GtkWidget *mi_ref = gtk_menu_item_new_with_label("Refresh Desktop");
-        g_signal_connect(mi_ref, "activate", G_CALLBACK(on_refresh_item), app);
-        gtk_menu_shell_append(GTK_MENU_SHELL(menu), mi_ref);
+static GtkWidget *add_menu_item(GtkWidget *menu, const char *label, GCallback cb, gpointer data, const char *path_tag) {
+    GtkWidget *mi = gtk_menu_item_new_with_label(label);
+    if (path_tag) {
+        g_object_set_data_full(G_OBJECT(mi), "unicore-path", g_strdup(path_tag), g_free);
     }
+    g_signal_connect(mi, "activate", cb, data);
+    gtk_menu_shell_append(GTK_MENU_SHELL(menu), mi);
+    return mi;
+}
+
+static void add_separator(GtkWidget *menu) {
+    gtk_menu_shell_append(GTK_MENU_SHELL(menu), gtk_separator_menu_item_new());
+}
+
+static void show_desktop_context_menu(DesktopApp *app, GdkEventButton *ev, const char *selected_path) {
+    (void)app;
+    GtkWidget *menu = gtk_menu_new();
+    if (selected_path && selected_path[0]) {
+        add_menu_item(menu, "Open", G_CALLBACK(on_menu_open), NULL, selected_path);
+        add_menu_item(menu, "Copy Path", G_CALLBACK(on_menu_copy_path), NULL, selected_path);
+        add_separator(menu);
+        add_menu_item(menu, "Move to Trash", G_CALLBACK(on_menu_trash), NULL, selected_path);
+        add_separator(menu);
+    }
+    add_menu_item(menu, "New Folder", G_CALLBACK(on_menu_cmd), (gpointer)"/usr/libexec/unicore-desktop-action new-folder", NULL);
+    add_menu_item(menu, "New Text Document", G_CALLBACK(on_menu_cmd), (gpointer)"/usr/libexec/unicore-desktop-action new-file", NULL);
+    add_separator(menu);
+    add_menu_item(menu, "Themes & Wallpaper", G_CALLBACK(on_menu_cmd), (gpointer)"/usr/bin/unicore-center --themes", NULL);
+    add_menu_item(menu, "Display Settings", G_CALLBACK(on_menu_cmd), (gpointer)"/usr/bin/unicore-center --tab settings:display", NULL);
+    add_menu_item(menu, "Control Panel", G_CALLBACK(on_menu_cmd), (gpointer)"/usr/bin/unicore-center --control-panel", NULL);
+    add_menu_item(menu, "About Unicore OS", G_CALLBACK(on_menu_cmd), (gpointer)"/usr/bin/unicore-center --about", NULL);
+    add_separator(menu);
+    add_menu_item(menu, "Open Terminal", G_CALLBACK(on_menu_cmd), (gpointer)"foot", NULL);
+    add_menu_item(menu, "Refresh Desktop", G_CALLBACK(on_menu_cmd), (gpointer)"/usr/libexec/unicore-personalize apply", NULL);
 
     gtk_widget_show_all(menu);
     gtk_menu_popup_at_pointer(GTK_MENU(menu), (const GdkEvent *)ev);
@@ -195,7 +173,13 @@ static void show_desktop_context_menu(DesktopApp *app, GdkEventButton *ev, const
 
 static gboolean on_child_button_press(GtkWidget *widget, GdkEventButton *ev, gpointer data) {
     DesktopApp *app = (DesktopApp *)data;
-    const char *path = (const char *)g_object_get_data(G_OBJECT(widget), "fragaria-path");
+    const char *path = (const char *)g_object_get_data(G_OBJECT(widget), "unicore-path");
+
+    GtkWidget *parent = gtk_widget_get_parent(widget);
+    if (GTK_IS_FLOW_BOX_CHILD(parent)) {
+        gtk_flow_box_select_child(GTK_FLOW_BOX(app->flowbox), GTK_FLOW_BOX_CHILD(parent));
+    }
+
     if (ev->button == 3 && ev->type == GDK_BUTTON_PRESS) {
         show_desktop_context_menu(app, ev, path);
         return TRUE;
@@ -221,26 +205,45 @@ static gboolean on_bg_button_press(GtkWidget *widget, GdkEventButton *ev, gpoint
     return FALSE;
 }
 
+static GdkPixbuf *try_load_unicore_svg(const char *icon_name) {
+    if (!icon_name || !icon_name[0]) return NULL;
+    static const char *const kRoots[] = {
+        "/usr/share/icons/Unicore-Icons/scalable/apps",
+        "/usr/share/icons/Unicore-Icons/scalable/places",
+        "/usr/share/icons/Unicore-Icons/scalable/devices",
+        "/usr/share/icons/hicolor/scalable/apps",
+    };
+    for (size_t i = 0; i < sizeof(kRoots) / sizeof(kRoots[0]); ++i) {
+        char *svg_path = g_strdup_printf("%s/%s.svg", kRoots[i], icon_name);
+        GdkPixbuf *pb = NULL;
+        if (g_file_test(svg_path, G_FILE_TEST_IS_REGULAR)) {
+            pb = gdk_pixbuf_new_from_file_at_scale(svg_path, 44, 44, TRUE, NULL);
+        }
+        g_free(svg_path);
+        if (pb) return pb;
+    }
+    return NULL;
+}
+
 static GtkWidget *make_icon_image(const char *icon_name, const char *full_path, gboolean is_dir) {
     GtkIconTheme *theme = gtk_icon_theme_get_default();
     GdkPixbuf *pb = NULL;
 
     if (icon_name && icon_name[0]) {
         if (g_path_is_absolute(icon_name) && g_file_test(icon_name, G_FILE_TEST_IS_REGULAR)) {
-            pb = gdk_pixbuf_new_from_file_at_scale(icon_name, 42, 42, TRUE, NULL);
+            pb = gdk_pixbuf_new_from_file_at_scale(icon_name, 44, 44, TRUE, NULL);
         } else {
-            pb = gtk_icon_theme_load_icon(theme, icon_name, 42, GTK_ICON_LOOKUP_FORCE_SIZE, NULL);
+            pb = try_load_unicore_svg(icon_name);
             if (!pb) {
-                char *svg_path = g_strdup_printf("/usr/share/icons/hicolor/scalable/apps/%s.svg", icon_name);
-                if (g_file_test(svg_path, G_FILE_TEST_IS_REGULAR)) {
-                    pb = gdk_pixbuf_new_from_file_at_scale(svg_path, 42, 42, TRUE, NULL);
-                }
-                g_free(svg_path);
+                pb = gtk_icon_theme_load_icon(theme, icon_name, 44, GTK_ICON_LOOKUP_FORCE_SIZE, NULL);
             }
         }
     }
     if (!pb && is_dir) {
-        pb = gtk_icon_theme_load_icon(theme, "folder", 42, GTK_ICON_LOOKUP_FORCE_SIZE, NULL);
+        pb = try_load_unicore_svg("folder");
+        if (!pb) {
+            pb = gtk_icon_theme_load_icon(theme, "folder", 44, GTK_ICON_LOOKUP_FORCE_SIZE, NULL);
+        }
     }
     if (!pb && full_path) {
         GFile *f = g_file_new_for_path(full_path);
@@ -248,7 +251,7 @@ static GtkWidget *make_icon_image(const char *icon_name, const char *full_path, 
         if (fi) {
             GIcon *gi = g_file_info_get_icon(fi);
             if (gi) {
-                GtkIconInfo *ii = gtk_icon_theme_lookup_by_gicon(theme, gi, 42, GTK_ICON_LOOKUP_FORCE_SIZE);
+                GtkIconInfo *ii = gtk_icon_theme_lookup_by_gicon(theme, gi, 44, GTK_ICON_LOOKUP_FORCE_SIZE);
                 if (ii) {
                     pb = gtk_icon_info_load_icon(ii, NULL);
                     g_object_unref(ii);
@@ -259,7 +262,7 @@ static GtkWidget *make_icon_image(const char *icon_name, const char *full_path, 
         g_object_unref(f);
     }
     if (!pb) {
-        pb = gtk_icon_theme_load_icon(theme, "application-x-executable", 42, GTK_ICON_LOOKUP_FORCE_SIZE, NULL);
+        pb = gtk_icon_theme_load_icon(theme, "application-x-executable", 44, GTK_ICON_LOOKUP_FORCE_SIZE, NULL);
     }
     if (pb) {
         GtkWidget *img = gtk_image_new_from_pixbuf(pb);
@@ -288,11 +291,11 @@ static int cmp_entries(gconstpointer a, gconstpointer b) {
 static int desktop_sort_rank(const char *fname, gboolean is_dir) {
     if (strcmp(fname, "unicore-files.desktop") == 0) return 1;
     if (strcmp(fname, "unicore-browser.desktop") == 0) return 2;
-    if (strcmp(fname, "fragaria-store.desktop") == 0) return 3;
-    if (strcmp(fname, "fragaria-games.desktop") == 0) return 4;
+    if (strcmp(fname, "unicore-store.desktop") == 0) return 3;
+    if (strcmp(fname, "unicore-games.desktop") == 0) return 4;
     if (strcmp(fname, "unicore-center.desktop") == 0) return 5;
     if (strcmp(fname, "unicore-install.desktop") == 0) return 6;
-    if (strcmp(fname, "fragaria-trash.desktop") == 0) return 99;
+    if (strcmp(fname, "unicore-trash.desktop") == 0) return 99;
     return is_dir ? 20 : 40;
 }
 
@@ -323,7 +326,6 @@ static void reload_desktop_icons(DesktopApp *app) {
         gboolean is_dir = g_file_test(full, G_FILE_TEST_IS_DIR);
         char *label = NULL;
         char *icon = NULL;
-        gboolean hidden = FALSE;
 
         if (ends_with_ci(fname, ".desktop")) {
             GKeyFile *kf = g_key_file_new();
@@ -333,7 +335,6 @@ static void reload_desktop_icons(DesktopApp *app) {
             }
             g_key_file_unref(kf);
         }
-        (void)hidden;
         if (!label || !label[0]) {
             g_free(label);
             label = g_strdup(fname);
@@ -358,8 +359,8 @@ static void reload_desktop_icons(DesktopApp *app) {
         GtkWidget *evbox = gtk_event_box_new();
         gtk_event_box_set_visible_window(GTK_EVENT_BOX(evbox), FALSE);
         gtk_widget_set_size_request(evbox, 88, 82);
-        gtk_style_context_add_class(gtk_widget_get_style_context(evbox), "fragaria-icon-tile");
-        g_object_set_data_full(G_OBJECT(evbox), "fragaria-path", g_strdup(it->path), g_free);
+        gtk_style_context_add_class(gtk_widget_get_style_context(evbox), "unicore-icon-tile");
+        g_object_set_data_full(G_OBJECT(evbox), "unicore-path", g_strdup(it->path), g_free);
         g_signal_connect(evbox, "button-press-event", G_CALLBACK(on_child_button_press), app);
 
         GtkWidget *vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 4);
@@ -376,9 +377,9 @@ static void reload_desktop_icons(DesktopApp *app) {
         gtk_label_set_line_wrap_mode(GTK_LABEL(lbl), PANGO_WRAP_WORD_CHAR);
         gtk_label_set_lines(GTK_LABEL(lbl), 2);
         gtk_label_set_ellipsize(GTK_LABEL(lbl), PANGO_ELLIPSIZE_END);
-        gtk_label_set_max_width_chars(GTK_LABEL(lbl), 12);
+        gtk_label_set_max_width_chars(GTK_LABEL(lbl), 13);
         gtk_widget_set_halign(lbl, GTK_ALIGN_CENTER);
-        gtk_style_context_add_class(gtk_widget_get_style_context(lbl), "fragaria-icon-label");
+        gtk_style_context_add_class(gtk_widget_get_style_context(lbl), "unicore-icon-label");
 
         gtk_box_pack_start(GTK_BOX(vbox), img, FALSE, FALSE, 0);
         gtk_box_pack_start(GTK_BOX(vbox), lbl, FALSE, FALSE, 0);
@@ -421,7 +422,7 @@ static void on_child_activated(GtkFlowBox *box, GtkFlowBoxChild *child, gpointer
     (void)box; (void)data;
     GtkWidget *inner = gtk_bin_get_child(GTK_BIN(child));
     if (!inner) return;
-    const char *path = (const char *)g_object_get_data(G_OBJECT(inner), "fragaria-path");
+    const char *path = (const char *)g_object_get_data(G_OBJECT(inner), "unicore-path");
     if (path) open_desktop_path(path);
 }
 
@@ -436,7 +437,7 @@ static gboolean clear_initial_selection(gpointer data) {
 static void enforce_single_instance(void) {
     const char *rt = getenv("XDG_RUNTIME_DIR");
     if (!rt || !rt[0]) rt = "/tmp";
-    char *pid_path = g_build_filename(rt, "fragaria-desktop-icons.pid", NULL);
+    char *pid_path = g_build_filename(rt, "unicore-desktop-icons.pid", NULL);
     FILE *rf = fopen(pid_path, "r");
     if (rf) {
         long old_pid = 0;
@@ -458,7 +459,7 @@ static void enforce_single_instance(void) {
 int main(int argc, char **argv) {
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--check") == 0) {
-            printf("{\"desktop_icons\":\"ok\",\"os\":\"Fragaria OS\",\"layer_shell\":\"%u.%u.%u\"}\n",
+            printf("{\"desktop_icons\":\"ok\",\"os\":\"Unicore OS\",\"layer_shell\":\"%u.%u.%u\"}\n",
                    gtk_layer_get_major_version(),
                    gtk_layer_get_minor_version(),
                    gtk_layer_get_micro_version());
@@ -472,7 +473,7 @@ int main(int argc, char **argv) {
     gtk_init(&argc, &argv);
 
     if (!gtk_layer_is_supported()) {
-        fprintf(stderr, "fragaria-desktop-icons: wlr-layer-shell not available, exiting cleanly.\n");
+        fprintf(stderr, "unicore-desktop-icons: wlr-layer-shell not available, exiting cleanly.\n");
         return 0;
     }
 
@@ -483,7 +484,7 @@ int main(int argc, char **argv) {
     g_mkdir_with_parents(app.desktop_dir, 0755);
 
     app.window = gtk_window_new(GTK_WINDOW_TOPLEVEL);
-    gtk_window_set_title(GTK_WINDOW(app.window), "Fragaria Desktop");
+    gtk_window_set_title(GTK_WINDOW(app.window), "Unicore Desktop");
     gtk_window_set_decorated(GTK_WINDOW(app.window), FALSE);
     gtk_window_set_accept_focus(GTK_WINDOW(app.window), FALSE);
     gtk_window_set_focus_on_map(GTK_WINDOW(app.window), FALSE);
@@ -498,7 +499,7 @@ int main(int argc, char **argv) {
 
     gtk_layer_init_for_window(GTK_WINDOW(app.window));
     gtk_layer_set_layer(GTK_WINDOW(app.window), GTK_LAYER_SHELL_LAYER_BOTTOM);
-    gtk_layer_set_namespace(GTK_WINDOW(app.window), "fragaria-desktop");
+    gtk_layer_set_namespace(GTK_WINDOW(app.window), "unicore-desktop");
     gtk_layer_set_exclusive_zone(GTK_WINDOW(app.window), 0);
     gtk_layer_set_keyboard_mode(GTK_WINDOW(app.window), GTK_LAYER_SHELL_KEYBOARD_MODE_NONE);
     gtk_layer_set_anchor(GTK_WINDOW(app.window), GTK_LAYER_SHELL_EDGE_TOP, TRUE);
@@ -515,8 +516,8 @@ int main(int argc, char **argv) {
         "flowbox { background: transparent; }\n"
         "flowboxchild { border-radius: 10px; padding: 2px; background: transparent; transition: background 120ms ease; }\n"
         "flowboxchild:hover { background: rgba(255, 255, 255, 0.14); }\n"
-        "flowboxchild:selected { background: rgba(244, 63, 94, 0.28); border: 1px solid rgba(251, 113, 133, 0.65); }\n"
-        ".fragaria-icon-label { color: #ffffff; font-family: \"Carlito\", \"Liberation Sans\", sans-serif; font-size: 11.5px; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,0.95), 0 0 6px rgba(0,0,0,0.72); }\n";
+        "flowboxchild:selected { background: rgba(16, 185, 129, 0.28); border: 1px solid rgba(251, 191, 36, 0.72); }\n"
+        ".unicore-icon-label { color: #ffffff; font-family: \"Carlito\", \"Liberation Sans\", sans-serif; font-size: 11.5px; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,0.95), 0 0 6px rgba(0,0,0,0.72); }\n";
 
     GtkCssProvider *css = gtk_css_provider_new();
     gtk_css_provider_load_from_data(css, kCss, -1, NULL);

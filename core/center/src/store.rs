@@ -81,12 +81,8 @@ impl Default for ProtonOverview {
 pub fn store_icon_meta(id: &str, name: &str, category: &str) -> (String, (u8, u8, u8)) {
     match id {
         "google-chrome" => ("CHR".to_string(), (37, 99, 235)),
-        "86box" => ("86B".to_string(), (14, 165, 233)),
-        "dosbox-x" => ("3FX".to_string(), (124, 58, 237)),
-        "bottles" => ("BTL".to_string(), (225, 29, 72)),
         "steam" => ("STM".to_string(), (29, 78, 216)),
         "heroic" => ("HGL".to_string(), (3, 105, 161)),
-        "lutris" => ("LUT".to_string(), (217, 119, 6)),
         "prism-launcher" => ("MC".to_string(), (22, 163, 74)),
         "retroarch" => ("RA".to_string(), (71, 85, 105)),
         "gimp" => ("GMP".to_string(), (109, 40, 217)),

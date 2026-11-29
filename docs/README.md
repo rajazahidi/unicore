@@ -1,8 +1,8 @@
-# Fragaria OS Documentation Portal (`v3.0.0`)
+# Unicore OS Documentation Portal (`v4.0.0`)
 
 > **Developer & Architect:** Raja Zahidi bin Raja Abdullah (`rajazahidi@aol.com`)
 
-Welcome to the official engineering, operational, security, and end-user documentation suite for **Fragaria OS `v3.0.0`** — an original, lightweight, immutable, zero-trust desktop operating system engineered on **Alpine Linux 3.22 (`musl`)**, **Linux Kernel 6.15 (`linux-edge`)**, **Mesa 25.1**, **Wayland (`labwc` + `waybar` + `fragaria-desktop-icons`)**, **PipeWire**, and **Rust + Slint** for `x86_64` (2005 512 MB legacy PCs through 2026 Intel/AMD/NVIDIA systems) and `aarch64` (ARM64 UEFI).
+Welcome to the official engineering, operational, security, and end-user documentation suite for **Unicore OS `v4.0.0`** — an original, lightweight, immutable, zero-trust desktop operating system engineered on **Alpine Linux 3.22 (`musl`)**, **Linux Kernel 6.15 (`linux-edge`)**, **Mesa 25.1**, **Wayland (`labwc` + `waybar` + `unicore-desktop-icons`)**, **PipeWire**, and **Rust + Slint** for `x86_64` (2005 512 MB legacy PCs through 2026 Intel/AMD/NVIDIA systems) and `aarch64` (ARM64 UEFI).
 
 ---
 
