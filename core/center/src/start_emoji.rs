@@ -152,11 +152,11 @@ pub fn builtin_pinned_apps(lang: UiLang) -> Vec<DesktopAppItem> {
     vec![
         DesktopAppItem {
             id: "unicore-browser".to_string(),
-            name: if ms { "Pelayar Web" } else { "Web Browser" }.to_string(),
-            comment: if ms { "Layari internet & laman web" } else { "Browse the web" }.to_string(),
+            name: "Google Chrome".to_string(),
+            comment: if ms { "Pelayar web — Google Chrome / Chromium Wayland" } else { "Web browser — Google Chrome / Chromium Wayland" }.to_string(),
             category: "internet".to_string(),
             exec_cmd: "/usr/bin/unicore-browser".to_string(),
-            badge: "WEB".to_string(),
+            badge: "CHR".to_string(),
             accent_hex: "#0284c7".to_string(),
             pinned: true,
         },
@@ -239,11 +239,11 @@ pub fn builtin_win11_pinned_apps(lang: UiLang) -> Vec<DesktopAppItem> {
     vec![
         DesktopAppItem {
             id: "unicore-browser".to_string(),
-            name: if ms { "Pelayar Web" } else { "Browser" }.to_string(),
-            comment: if ms { "Layari internet" } else { "Browse the web" }.to_string(),
+            name: "Google Chrome".to_string(),
+            comment: if ms { "Pelayar web Chrome / Chromium" } else { "Web browser (Chrome / Chromium)" }.to_string(),
             category: "internet".to_string(),
             exec_cmd: "/usr/bin/unicore-browser".to_string(),
-            badge: "WEB".to_string(),
+            badge: "CHR".to_string(),
             accent_hex: "#0284c7".to_string(),
             pinned: true,
         },
@@ -622,11 +622,21 @@ pub fn builtin_gamehub_apps(lang: UiLang) -> Vec<DesktopAppItem> {
         DesktopAppItem {
             id: "unicore-gamehub".to_string(),
             name: if ms { "Hab Permainan (Game Hub)" } else { "Unified Game Hub" }.to_string(),
-            comment: if ms { "Semua game 98/XP, DOS, Steam, Heroic, Android + Gamepad & Cloud Save" } else { "All 98/XP, DOS, Steam, Heroic, Android games + Gamepad & Cloud Saves" }.to_string(),
+            comment: if ms { "Semua game 98/XP, DOS, Steam, Lutris, Bottles, Android + Gamepad & Cloud Save" } else { "All 98/XP, DOS, Steam, Lutris, Bottles, Android games + Gamepad & Cloud Saves" }.to_string(),
             category: "gaming".to_string(),
             exec_cmd: "/usr/bin/unicore-center --games".to_string(),
             badge: "GH".to_string(),
             accent_hex: "#7c3aed".to_string(),
+            pinned: false,
+        },
+        DesktopAppItem {
+            id: "unicore-retro-suite".to_string(),
+            name: if ms { "Retro PC & CD Maya (CDEmu)" } else { "Retro PC & Virtual CD (CDEmu)" }.to_string(),
+            comment: if ms { "86Box + pek ROM v6.0, DOSBox-X 3dfx, Lutris, Bottles & pemacu CD maya (.bin/.cue/.mdf/.nrg)" } else { "86Box + v6.0 ROMs, DOSBox-X 3dfx, Lutris, Bottles & CDEmu virtual CD (.bin/.cue/.mdf/.nrg)" }.to_string(),
+            category: "gaming".to_string(),
+            exec_cmd: "/usr/bin/unicore-center --retro-suite".to_string(),
+            badge: "CD".to_string(),
+            accent_hex: "#ea580c".to_string(),
             pinned: false,
         },
     ]
@@ -929,7 +939,7 @@ pub fn oobe_bundle_catalog_ids(office: bool, creative: bool, gaming: bool) -> Ve
     let mut ids = Vec::new();
     if office {
         ids.push("libreoffice");
-        ids.push("firefox");
+        ids.push("google-chrome");
     }
     if creative {
         ids.push("gimp");

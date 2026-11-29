@@ -1,0 +1,2 @@
+# UniCore OS CDEmu Virtual SCSI CD-ROM udev rule (allows non-root desktop user to run cdemu-daemon on demand)
+KERNEL=="vhba_ctl", SUBSYSTEM=="misc", TAG+="uaccess", MODE="0660", GROUP="cdrom"

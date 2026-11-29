@@ -1,6 +1,14 @@
 #!/bin/sh
-# UniCore OS Default Web Browser Launcher (routes Epiphany / Firefox / Chromium cleanly on Wayland).
+# UniCore OS Default Web Browser Launcher (Google Chrome / Native Wayland Chromium / Epiphany Lite).
 set -eu
+
+export FLATPAK_USER_DIR="${UNICORE_FLATPAK_DIR:-/data/flatpak}"
+export XDG_DATA_DIRS="${FLATPAK_USER_DIR}/exports/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+
+has_flatpak_chrome() {
+    command -v flatpak >/dev/null 2>&1 \
+        && flatpak --user info com.google.Chrome >/dev/null 2>&1
+}
 
 CONF=""
 for p in /data/home/.config/unicore/default-browser "${HOME:-/home/unicore}/.config/unicore/default-browser"; do
@@ -11,10 +19,11 @@ for p in /data/home/.config/unicore/default-browser "${HOME:-/home/unicore}/.con
 done
 
 case "${CONF}" in
-    firefox)
-        if command -v firefox >/dev/null 2>&1; then
-            export MOZ_ENABLE_WAYLAND=1
-            exec firefox "$@"
+    chrome)
+        if has_flatpak_chrome; then
+            exec flatpak --user run com.google.Chrome --enable-features=UseOzonePlatform --ozone-platform=wayland "$@"
+        elif command -v chromium >/dev/null 2>&1; then
+            exec chromium --ozone-platform=wayland --enable-features=UseOzonePlatform "$@"
         fi
         ;;
     chromium)
@@ -24,15 +33,19 @@ case "${CONF}" in
             exec chromium-browser --ozone-platform=wayland "$@"
         fi
         ;;
+    epiphany)
+        if command -v epiphany >/dev/null 2>&1; then
+            exec epiphany "$@"
+        fi
+        ;;
 esac
 
-if command -v epiphany >/dev/null 2>&1; then
-    exec epiphany "$@"
-elif command -v firefox >/dev/null 2>&1; then
-    export MOZ_ENABLE_WAYLAND=1
-    exec firefox "$@"
+if has_flatpak_chrome; then
+    exec flatpak --user run com.google.Chrome --enable-features=UseOzonePlatform --ozone-platform=wayland "$@"
 elif command -v chromium >/dev/null 2>&1; then
-    exec chromium --ozone-platform=wayland "$@"
+    exec chromium --ozone-platform=wayland --enable-features=UseOzonePlatform "$@"
+elif command -v epiphany >/dev/null 2>&1; then
+    exec epiphany "$@"
 fi
 echo "No web browser installed." >&2
 exit 127

@@ -380,16 +380,53 @@ case "$1" in
     browser-install)
         [ "$#" -eq 2 ] || exit 2
         case "$2" in
-            firefox|chromium) exec /usr/libexec/unicore-browser-mgr install "$2" ;;
+            chrome|chromium) exec /usr/libexec/unicore-browser-mgr install "$2" ;;
             *) echo "Denied unsupported browser: $2" >&2; exit 2 ;;
         esac
         ;;
     browser-remove)
         [ "$#" -eq 2 ] || exit 2
         case "$2" in
-            firefox|chromium) exec /usr/libexec/unicore-browser-mgr remove "$2" ;;
+            chrome|chromium) exec /usr/libexec/unicore-browser-mgr remove "$2" ;;
             *) echo "Denied unsupported browser: $2" >&2; exit 2 ;;
         esac
+        ;;
+    cdemu-prepare)
+        [ "$#" -eq 1 ] || exit 2
+        modprobe -q sr_mod 2>/dev/null || true
+        modprobe -q sg 2>/dev/null || true
+        modprobe -q vhba 2>/dev/null || true
+        if [ -c /dev/vhba_ctl ]; then
+            chmod 0666 /dev/vhba_ctl 2>/dev/null || true
+        fi
+        mkdir -p /media/unicore/cd0 /media/unicore/cd1
+        chown 1000:1000 /media/unicore /media/unicore/cd0 /media/unicore/cd1 2>/dev/null || true
+        ;;
+    cdemu-mount)
+        [ "$#" -eq 3 ] || exit 2
+        dev="$2"
+        mp="$3"
+        case "${dev}" in
+            /dev/sr[0-7]|/dev/loop[0-9]|/dev/loop[1-9][0-9]) ;;
+            *) echo "Denied invalid optical device: ${dev}" >&2; exit 1 ;;
+        esac
+        case "${mp}" in
+            /media/unicore/cd[0-7]) ;;
+            *) echo "Denied invalid CD mountpoint: ${mp}" >&2; exit 1 ;;
+        esac
+        mkdir -p "${mp}"
+        umount "${mp}" 2>/dev/null || true
+        mount -o ro,uid=1000,gid=1000 "${dev}" "${mp}" 2>/dev/null \
+            || mount -o ro "${dev}" "${mp}"
+        ;;
+    cdemu-umount)
+        [ "$#" -eq 2 ] || exit 2
+        mp="$2"
+        case "${mp}" in
+            /media/unicore/cd[0-7]) ;;
+            *) echo "Denied invalid CD mountpoint: ${mp}" >&2; exit 1 ;;
+        esac
+        umount "${mp}" 2>/dev/null || umount -l "${mp}" 2>/dev/null || true
         ;;
     migrate-scan)
         [ "$#" -eq 1 ] || exit 2

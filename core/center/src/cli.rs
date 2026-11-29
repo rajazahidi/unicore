@@ -71,7 +71,8 @@ OPTIONS:
   --cloud                Open 1-Click Cloud Drives hub (rclone VFS -> ~/Cloud)
   --migrate              Open Read-Only PC Data Migration Wizard (NTFS Files, Bookmarks & Fonts)
   --drivers              Open Hardware & Driver Health Manager + LVFS Firmware Updater
-  --games                Open Unified Game Hub (Legacy PC, DOS, Steam, Heroic, Lutris & Mobile)
+  --games                Open Unified Game Hub (86Box, DOSBox-X, Lutris, Bottles, CDEmu, Steam & Mobile)
+  --retro-suite          Open Retro PC & Virtual CD (CDEmu) Suite (86Box + ROMs, DOSBox-X 3dfx, Lutris & Bottles)
   --gamepad              Open Gamepad Controller Manager & Keyboard/Mouse Mapper
   --saves                Open Game Save Auto-Backup & Cloud Sync Manager
   --help-guide           Open Built-In Offline Bilingual User Guide (EN/BM) & Live Security Audit
@@ -179,6 +180,9 @@ pub fn parse_args(args: &[String]) -> Result<Option<ParsedCli>, String> {
             }
             "--games" => {
                 mode = LaunchMode::GameHub(0);
+            }
+            "--retro-suite" | "--cdemu" => {
+                mode = LaunchMode::GameHub(3);
             }
             "--gamepad" => {
                 mode = LaunchMode::GameHub(1);

@@ -1090,12 +1090,12 @@ fn v030_secureboot_browsers_auto_ota_and_win32_diag_work() {
     assert_eq!(SecureBootOverview::default().secure_boot, "legacy_bios");
 
     let br = parse_browser_status(
-        "default_browser=firefox\nepiphany_installed=1\nfirefox_installed=1\nchromium_installed=0\n",
+        "default_browser=chrome\nepiphany_installed=1\nchrome_installed=1\nchromium_installed=1\n",
     );
-    assert_eq!(br.default_browser, "firefox");
-    assert!(br.firefox_installed);
-    assert!(!br.chromium_installed);
-    assert_eq!(BrowserOverview::default().default_browser, "epiphany");
+    assert_eq!(br.default_browser, "chrome");
+    assert!(br.chrome_installed);
+    assert!(br.chromium_installed);
+    assert_eq!(BrowserOverview::default().default_browser, "chromium");
 
     assert!(official_manifest_url("x86_64").ends_with("unicore-manifest-x86_64.json"));
     assert!(official_manifest_url("aarch64").ends_with("unicore-manifest-aarch64.json"));
@@ -1167,7 +1167,8 @@ fn v040_dualboot_taskbar_flatpak_proton_and_ai_copilot_work() {
     let root = make_temp_dir("v040_store_arch");
     let x64_gaming =
         load_store_views_for_arch(&[], &root, "gaming", "", false, "x86_64", None).unwrap();
-    assert_eq!(x64_gaming.len(), 5);
+    assert_eq!(x64_gaming.len(), 6);
+    assert!(x64_gaming.iter().any(|a| a.id == "bottles" && a.is_flatpak));
     assert!(x64_gaming.iter().any(|a| a.id == "steam" && a.is_flatpak));
     let arm_gaming =
         load_store_views_for_arch(&[], &root, "gaming", "", false, "aarch64", None).unwrap();
@@ -1297,7 +1298,8 @@ fn v060_start_menu_emoji_layouts_accents_friendly_header_and_oobe_packs_work() {
     let pinned_en = builtin_pinned_apps(UiLang::En);
     let pinned_ms = builtin_pinned_apps(UiLang::Ms);
     assert_eq!(pinned_en.len(), 8);
-    assert_ne!(pinned_en[0].name, pinned_ms[0].name);
+    assert_eq!(pinned_en[0].name, "Google Chrome");
+    assert_ne!(pinned_en[1].name, pinned_ms[1].name);
 
     let desktop_sample = "[Desktop Entry]\nType=Application\nName=GIMP Studio\nComment=Edit images\nExec=gimp %U\nCategories=Graphics;AudioVideo;\n";
     let parsed = parse_desktop_file(desktop_sample, "gimp").unwrap();
@@ -1329,8 +1331,8 @@ fn v060_start_menu_emoji_layouts_accents_friendly_header_and_oobe_packs_work() {
     assert!(hdr_en.contains("Balanced Mode") && !hdr_en.contains("pixman"));
     assert!(hdr_ms.contains("Mod Prestasi") && hdr_ms.contains("8.0 GB RAM"));
 
-    // 6. OOBE 1-click starter bundles
-    assert_eq!(oobe_bundle_catalog_ids(true, false, true), vec!["libreoffice", "firefox", "steam", "heroic"]);
+    // 6. OOBE 1-click starter bundles (Google Chrome replaces Firefox)
+    assert_eq!(oobe_bundle_catalog_ids(true, false, true), vec!["libreoffice", "google-chrome", "steam", "heroic"]);
     assert!(oobe_bundle_catalog_ids(false, false, false).is_empty());
 
     // 7. Bilingual v0.6.0 labels
@@ -1691,7 +1693,7 @@ fn v090_unified_gamehub_gamepad_and_cloud_saves_work() {
     // 5. Start Menu Game Hub entry + bilingual labels
     let gh_en = builtin_gamehub_apps(UiLang::En);
     let gh_ms = builtin_gamehub_apps(UiLang::Ms);
-    assert_eq!(gh_en.len(), 1);
+    assert_eq!(gh_en.len(), 2);
     assert_ne!(gh_en[0].name, gh_ms[0].name);
 
     let en = UiLabels::for_lang(UiLang::En);
@@ -2163,8 +2165,8 @@ USB\tLogitech Receiver\tusbcore\tUSB\tConnected\n";
     assert_ne!(en.title_devmgr, ms.title_devmgr);
     assert_ne!(en.title_storage, ms.title_storage);
     assert_ne!(en.title_region, ms.title_region);
-    assert!(en.title_guide.contains("2.1.0"));
-    assert!(ms.title_guide.contains("2.1.0"));
+    assert!(en.title_guide.contains("2.2.0"));
+    assert!(ms.title_guide.contains("2.2.0"));
 }
 
 #[test]
@@ -2268,7 +2270,8 @@ fn v210_win11_start_menu_and_docked_taskbar_work() {
     assert_eq!(pinned_en.len(), 12);
     assert_eq!(pinned_ms.len(), 12);
     assert!(pinned_en.iter().all(|a| a.pinned && !a.exec_cmd.is_empty()));
-    assert_ne!(pinned_en[0].name, pinned_ms[0].name);
+    assert_eq!(pinned_en[0].name, "Google Chrome");
+    assert_ne!(pinned_en[1].name, pinned_ms[1].name);
 
     let rec_en = builtin_win11_recommended_apps(UiLang::En);
     let rec_ms = builtin_win11_recommended_apps(UiLang::Ms);
@@ -2279,11 +2282,62 @@ fn v210_win11_start_menu_and_docked_taskbar_work() {
     // 3. Junk upstream .desktop utilities (e.g. About Xfce, Avahi, lstopo) are cleanly filtered
     assert!(is_hidden_system_desktop_entry("xfce4-about", "About Xfce", "xfce4-about"));
     assert!(is_hidden_system_desktop_entry("avahi-discover", "Avahi Zeroconf Browser", "avahi-discover"));
-    assert!(!is_hidden_system_desktop_entry("firefox", "Firefox", "firefox"));
+    assert!(!is_hidden_system_desktop_entry("unicore-google-chrome", "Google Chrome", "/usr/bin/google-chrome"));
 
     let xfce_desktop = "[Desktop Entry]\nType=Application\nName=About Xfce\nExec=xfce4-about\nCategories=Utility;\n";
     assert!(parse_desktop_file(xfce_desktop, "xfce4-about").is_none());
 
-    let valid_desktop = "[Desktop Entry]\nType=Application\nName=Firefox\nExec=firefox %u\nCategories=Network;WebBrowser;\n";
-    assert!(parse_desktop_file(valid_desktop, "firefox").is_some());
+    let valid_desktop = "[Desktop Entry]\nType=Application\nName=Google Chrome\nExec=/usr/bin/google-chrome %U\nCategories=Network;WebBrowser;\n";
+    assert!(parse_desktop_file(valid_desktop, "unicore-google-chrome").is_some());
+}
+
+#[test]
+fn v220_chrome_cdemu_and_retro_suite_work() {
+    use unicore_center::cli::{parse_args, LaunchMode};
+    use unicore_center::gamehub::{parse_cdemu_status, parse_retro_suite_status};
+    use unicore_center::i18n::UiLang;
+    use unicore_center::start_emoji::builtin_gamehub_apps;
+    use unicore_center::store::store_icon_meta;
+    use uniload::catalog::parse_catalog_json;
+
+    // 1. CLI launch flags for Retro PC & Virtual CD (CDEmu) Suite
+    assert_eq!(parse_args(&["--retro-suite".to_string()]).unwrap().unwrap().mode, LaunchMode::GameHub(3));
+    assert_eq!(parse_args(&["--cdemu".to_string()]).unwrap().unwrap().mode, LaunchMode::GameHub(3));
+
+    // 2. Native CDEmu status parser
+    let cd = parse_cdemu_status(
+        "cdemu_installed=1\nvhba_installed=1\nvhba_loaded=1\ndaemon_running=1\nslot0_image=/home/unicore/Games/7thLegion.cue\nslot0_dev=/dev/sr0\nslot0_mount=/media/unicore/cd0\n",
+    );
+    assert!(cd.cdemu_installed && cd.vhba_installed && cd.vhba_loaded && cd.daemon_running);
+    assert_eq!(cd.slot0_dev, "/dev/sr0");
+    assert_eq!(cd.slot0_mount, "/media/unicore/cd0");
+    assert!(cd.slot0_image.ends_with("7thLegion.cue"));
+
+    // 3. Retro PC Suite status parser (86Box ROMs, DOSBox-X, Lutris, Bottles, Chrome)
+    let rs = parse_retro_suite_status(
+        "roms_installed=1\nroms_count=412\nroms_dir=/usr/share/86Box/roms\nbox86_installed=1\ndosbox_x_installed=1\nlutris_installed=1\nbottles_installed=1\nchrome_installed=1\nwin98_vm_dir=/home/unicore/RetroPC/Win98SE\nwin98_iso_path=/home/unicore/Downloads/win98se.iso\narch=x86_64\n",
+    );
+    assert!(rs.roms_installed && rs.roms_count == 412);
+    assert!(rs.box86_installed && rs.dosbox_x_installed && rs.lutris_installed && rs.bottles_installed && rs.chrome_installed);
+    assert!(rs.win98_iso_path.ends_with("win98se.iso"));
+
+    // 4. Start Menu Retro Suite entry in EN & BM
+    let gh_en = builtin_gamehub_apps(UiLang::En);
+    let gh_ms = builtin_gamehub_apps(UiLang::Ms);
+    assert_eq!(gh_en.len(), 2);
+    assert_eq!(gh_en[1].exec_cmd, "/usr/bin/unicore-center --retro-suite");
+    assert_ne!(gh_en[1].name, gh_ms[1].name);
+
+    // 5. Curated catalog.json contains Google Chrome, 86Box, DOSBox-X, Lutris & Bottles and zero Firefox
+    let raw_cat = include_str!("../../../os-builder/overlay/usr/share/unicore/catalog.json");
+    assert!(!raw_cat.to_ascii_lowercase().contains("firefox"));
+    let cat = parse_catalog_json(raw_cat).expect("catalog.json must parse cleanly");
+    for required_id in ["google-chrome", "86box", "dosbox-x", "lutris", "bottles"] {
+        assert!(
+            cat.apps.iter().any(|e| e.id == required_id),
+            "Missing required v2.2.0 app '{required_id}' in catalog.json"
+        );
+        let (badge, rgb) = store_icon_meta(required_id, required_id, "retro");
+        assert!(!badge.is_empty() && (rgb.0 > 0 || rgb.1 > 0 || rgb.2 > 0));
+    }
 }

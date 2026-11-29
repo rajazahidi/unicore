@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Action
+Name=Eject Virtual CD (CDEmu)
+Name[ms]=Keluarkan CD Maya (CDEmu)
+Tooltip=Unmount virtual CD drive and stop cdemu-daemon (0 MB idle RAM)
+Icon=media-eject
+Profiles=profile-cdemu-eject;
+
+[X-Action-Profile profile-cdemu-eject]
+Basenames=*.cue;*.CUE;*.bin;*.BIN;*.mdf;*.MDF;*.mds;*.MDS;*.nrg;*.NRG;*.ccd;*.CCD;*.cdi;*.CDI;*.iso;*.ISO;*.toc;*.TOC;RetroCD;cd0;
+SelectionCount==1
+Exec=/bin/sh -c 'msg="$(/usr/libexec/unicore-cdemu unload all 2>&1)" && notify-send "CDEmu Virtual CD" "${msg}"'

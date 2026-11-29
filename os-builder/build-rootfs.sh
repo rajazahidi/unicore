@@ -106,7 +106,13 @@ DESKTOP_PKGS=(
     font-awesome
     font-carlito
     font-liberation
+    chromium
     epiphany
+    libao
+    libao-pulse
+    libsndfile
+    libsamplerate
+    py3-gobject3
     xdg-utils
     gnome-keyring
     linux-firmware
@@ -388,7 +394,11 @@ mkdir -p \
     "${ROOTFS_DIR}/usr/share/unicore"
 
 cp -a "${SCRIPT_DIR}/overlay/." "${ROOTFS_DIR}/"
-rm -f "${ROOTFS_DIR}"/usr/share/applications/*dosbox*.desktop "${ROOTFS_DIR}"/usr/share/applications/*cups*.desktop "${ROOTFS_DIR}"/usr/share/applications/xfce4-about.desktop
+rm -f "${ROOTFS_DIR}"/usr/share/applications/dosbox-staging.desktop \
+    "${ROOTFS_DIR}"/usr/share/applications/*cups*.desktop \
+    "${ROOTFS_DIR}"/usr/share/applications/xfce4-about.desktop \
+    "${ROOTFS_DIR}"/usr/share/applications/*firefox*.desktop \
+    "${ROOTFS_DIR}"/usr/share/applications/chromium.desktop
 ln -snf /etc/xdg/mimeapps.list "${ROOTFS_DIR}/usr/share/applications/mimeapps.list"
 ln -snf unicore-center.desktop "${ROOTFS_DIR}/usr/share/applications/unicore_center.desktop"
 rm -rf \
@@ -517,6 +527,11 @@ if [[ -n "${BOOTSPLASH_BIN_OVERRIDE:-}" && -f "${BOOTSPLASH_BIN_OVERRIDE}" ]]; t
 fi
 chmod 0755 \
     "${ROOTFS_DIR}/usr/bin/unicore-browser" \
+    "${ROOTFS_DIR}/usr/bin/google-chrome" \
+    "${ROOTFS_DIR}/usr/bin/unicore-86box" \
+    "${ROOTFS_DIR}/usr/bin/unicore-dosbox-x" \
+    "${ROOTFS_DIR}/usr/bin/unicore-lutris" \
+    "${ROOTFS_DIR}/usr/bin/unicore-bottles" \
     "${ROOTFS_DIR}/usr/bin/unicore-setup-data" \
     "${ROOTFS_DIR}/usr/bin/unicore-diag" \
     "${ROOTFS_DIR}/usr/sbin/unicore-install" \
@@ -571,6 +586,8 @@ chmod 0755 \
     "${ROOTFS_DIR}/usr/libexec/unicore-aegis-ctl" \
     "${ROOTFS_DIR}/usr/libexec/unicore-resonance-ctl" \
     "${ROOTFS_DIR}/usr/libexec/unicore-bootsplash-ctl" \
+    "${ROOTFS_DIR}/usr/libexec/unicore-cdemu" \
+    "${ROOTFS_DIR}/usr/libexec/unicore-retro-suite" \
     "${ROOTFS_DIR}/etc/local.d/unicore-binfmt.start" \
     "${ROOTFS_DIR}/etc/local.d/unicore-android.start" \
     "${ROOTFS_DIR}/etc/local.d/unicore-hwprofile.start" \
@@ -651,13 +668,120 @@ if [[ -n "${WINETRICKS_SCRIPT_OVERRIDE:-}" && -f "${WINETRICKS_SCRIPT_OVERRIDE}"
     install -m 0755 "${WINETRICKS_SCRIPT_OVERRIDE}" "${ROOTFS_DIR}/usr/bin/winetricks"
 fi
 
+if [[ -n "${BOX86_ROMS_TARBALL_OVERRIDE:-}" && -f "${BOX86_ROMS_TARBALL_OVERRIDE}" ]]; then
+    echo "==> Embedding official 86Box v6.0 hardware ROM pack into /usr/share/86Box/roms"
+    rm -rf "${ROOTFS_DIR}/usr/share/86Box/roms"
+    mkdir -p "${ROOTFS_DIR}/usr/share/86Box/roms"
+    tar -xzf "${BOX86_ROMS_TARBALL_OVERRIDE}" -C "${ROOTFS_DIR}/usr/share/86Box/roms" --strip-components=1
+    rm -rf "${ROOTFS_DIR}/usr/share/86Box/roms/.git"* "${ROOTFS_DIR}/usr/share/86Box/roms/.github" 2>/dev/null || true
+    rom_count="$(find "${ROOTFS_DIR}/usr/share/86Box/roms" -type f | wc -l)"
+    echo "==> Embedded ${rom_count} official 86Box hardware ROM files"
+    if [[ "${rom_count}" -lt 50 ]]; then
+        echo "[ERROR] Expected >50 official 86Box ROM files, found ${rom_count}" >&2
+        exit 1
+    fi
+fi
+
+if [[ -n "${CDEMU_TARBALL_OVERRIDE:-}" && -f "${CDEMU_TARBALL_OVERRIDE}" ]]; then
+    echo "==> Building native CDEmu (vhba.ko kernel module + libmirage + cdemu-daemon + cdemu-client) for ${ARCH}"
+    run_apk_add false --virtual .cdemu-build \
+        build-base linux-edge-dev linux-headers elfutils-dev openssl-dev perl \
+        cmake pkgconf intltool gettext gettext-dev glib-dev \
+        libsndfile-dev libsamplerate-dev libao-dev zlib-dev bzip2-dev xz-dev
+
+    rm -rf "${ROOTFS_DIR}/tmp/cdemu"
+    mkdir -p "${ROOTFS_DIR}/tmp/cdemu" "${ROOTFS_DIR}/proc" "${ROOTFS_DIR}/dev"
+    tar -xzf "${CDEMU_TARBALL_OVERRIDE}" -C "${ROOTFS_DIR}/tmp/cdemu" --strip-components=1
+    [ -e "${ROOTFS_DIR}/dev/null" ] || mknod -m 666 "${ROOTFS_DIR}/dev/null" c 1 3 2>/dev/null || true
+    [ -e "${ROOTFS_DIR}/dev/zero" ] || mknod -m 666 "${ROOTFS_DIR}/dev/zero" c 1 5 2>/dev/null || true
+    [ -e "${ROOTFS_DIR}/dev/urandom" ] || mknod -m 666 "${ROOTFS_DIR}/dev/urandom" c 1 9 2>/dev/null || true
+
+    CDEMU_JOBS="$(nproc 2>/dev/null || echo 2)"
+    CDEMU_PROC_MOUNTED=0
+    if mount -t proc proc "${ROOTFS_DIR}/proc" 2>/dev/null; then
+        CDEMU_PROC_MOUNTED=1
+    fi
+
+    cdemu_rc=0
+    chroot "${ROOTFS_DIR}" /bin/sh -c "
+        set -eu
+        KVER=\"\$(basename \"\$(find /lib/modules -mindepth 1 -maxdepth 1 -type d | head -n1)\")\"
+        echo \"==> Compiling vhba.ko against kernel \${KVER} (jobs=${CDEMU_JOBS})\"
+        make -C \"/lib/modules/\${KVER}/build\" M=/tmp/cdemu/vhba-module -j${CDEMU_JOBS} modules
+        mkdir -p \"/lib/modules/\${KVER}/extra\"
+        install -m 0644 /tmp/cdemu/vhba-module/vhba.ko \"/lib/modules/\${KVER}/extra/vhba.ko\"
+        depmod -a \"\${KVER}\"
+
+        echo \"==> Compiling & installing libmirage\"
+        cmake -S /tmp/cdemu/libmirage -B /tmp/cdemu/libmirage/build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX=/usr \
+            -DCMAKE_INSTALL_LIBDIR=lib \
+            -DGTKDOC_ENABLED=OFF \
+            -DINTROSPECTION_ENABLED=OFF \
+            -DVAPI_ENABLED=OFF \
+            -DPOST_INSTALL_HOOKS=OFF \
+            -DLIBGCRYPT_ENABLED=OFF
+        cmake --build /tmp/cdemu/libmirage/build -j${CDEMU_JOBS}
+        cmake --install /tmp/cdemu/libmirage/build
+
+        echo \"==> Compiling & installing cdemu-daemon\"
+        cmake -S /tmp/cdemu/cdemu-daemon -B /tmp/cdemu/cdemu-daemon/build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX=/usr \
+            -DCMAKE_INSTALL_LIBDIR=lib \
+            -DENABLE_LOGIND_SLEEP_HANDLER=OFF
+        cmake --build /tmp/cdemu/cdemu-daemon/build -j${CDEMU_JOBS}
+        cmake --install /tmp/cdemu/cdemu-daemon/build
+
+        echo \"==> Compiling & installing cdemu-client\"
+        cmake -S /tmp/cdemu/cdemu-client -B /tmp/cdemu/cdemu-client/build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX=/usr \
+            -DCMAKE_INSTALL_LIBDIR=lib \
+            -DPOST_INSTALL_HOOKS=OFF \
+            -DENABLE_BASH_COMPLETION=OFF
+        cmake --build /tmp/cdemu/cdemu-client/build -j${CDEMU_JOBS}
+        cmake --install /tmp/cdemu/cdemu-client/build
+    " || cdemu_rc=$?
+
+    if [[ "${CDEMU_PROC_MOUNTED}" -eq 1 ]]; then
+        umount "${ROOTFS_DIR}/proc" 2>/dev/null || true
+    fi
+    rm -rf "${ROOTFS_DIR}/tmp/cdemu"
+    "${APK_BIN}" --root "${ROOTFS_DIR}" del --purge .cdemu-build
+
+    if [[ "${cdemu_rc}" -ne 0 ]]; then
+        echo "[ERROR] Native CDEmu compilation failed (rc=${cdemu_rc})" >&2
+        exit "${cdemu_rc}"
+    fi
+
+    echo "==> Verifying installed native CDEmu & zero-Firefox browser stack"
+    chroot "${ROOTFS_DIR}" /bin/sh -c '
+        set -eu
+        KVER="$(basename "$(find /lib/modules -mindepth 1 -maxdepth 1 -type d | head -n1)")"
+        test -f "/lib/modules/${KVER}/extra/vhba.ko"
+        test -x /usr/bin/cdemu
+        test -x /usr/bin/cdemu-daemon
+        test -x /usr/bin/google-chrome
+        command -v chromium >/dev/null 2>&1
+        ! command -v firefox >/dev/null 2>&1
+        if ldd /usr/bin/cdemu-daemon | grep -qi "not found"; then
+            ldd /usr/bin/cdemu-daemon >&2
+            exit 1
+        fi
+        python3 -c "import gi; from gi.repository import GLib, Gio"
+        /usr/bin/cdemu --help >/dev/null
+    '
+fi
+
 # Create non-root desktop user `unicore` inside rootfs image
 chroot "${ROOTFS_DIR}" /bin/sh -c '
     set -eu
     if ! id -u unicore >/dev/null 2>&1; then
         adduser -D -s /bin/sh unicore
     fi
-    for grp in video input seat audio users plugdev netdev bluetooth lp lpadmin scanner; do
+    for grp in video input seat audio users plugdev netdev bluetooth lp lpadmin scanner cdrom; do
         addgroup "${grp}" 2>/dev/null || true
         addgroup unicore "${grp}" 2>/dev/null || true
     done
@@ -953,7 +1077,7 @@ fi
 echo "==> Packing immutable SquashFS root image (comp=${SQUASH_COMP}): ${SQUASH_IMG}"
 mksquashfs "${ROOTFS_DIR}" "${SQUASH_IMG}" -comp "${SQUASH_COMP}" -noappend
 
-OS_VERSION="2.1.0"
+OS_VERSION="2.2.0"
 if [[ -r "${ROOTFS_DIR}/etc/os-release" ]]; then
     parsed_ver="$(awk -F= '$1=="VERSION_ID"{gsub(/["'\'']/, "", $2); print $2; exit}' "${ROOTFS_DIR}/etc/os-release" 2>/dev/null || true)"
     [[ -n "${parsed_ver}" ]] && OS_VERSION="${parsed_ver}"

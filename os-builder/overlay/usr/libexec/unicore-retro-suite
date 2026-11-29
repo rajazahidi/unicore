@@ -1,0 +1,197 @@
+#!/bin/sh
+# UniCore OS Essential Retro PC & Chrome Suite Manager (0 MB idle RAM).
+# Manages built-in 86Box v6.0 ROMs, Win98 SE + 3dfx VM profile, DOSBox-X 3dfx profile,
+# Lutris & Bottles (with CDEmu CD-ROM passthrough), and Google Chrome (com.google.Chrome).
+set -eu
+
+ARCH="$(uname -m 2>/dev/null || echo x86_64)"
+USER_HOME="${HOME:-/home/unicore}"
+export FLATPAK_USER_DIR="${UNICORE_FLATPAK_DIR:-/data/flatpak}"
+export XDG_DATA_DIRS="${FLATPAK_USER_DIR}/exports/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+
+ROMS_DIR="/usr/share/86Box/roms"
+TMPL_DIR="/usr/share/unicore/retro-templates"
+VM_WIN98_DIR="${USER_HOME}/RetroPC/Win98SE"
+DOSBOX_X_DIR="${USER_HOME}/RetroPC/DOSBox-X"
+WIN98_ISO_CONF="${USER_HOME}/.config/unicore/win98se-iso.path"
+
+has_flatpak_app() {
+    command -v flatpak >/dev/null 2>&1 && flatpak --user info "$1" >/dev/null 2>&1
+}
+
+configure_flatpak_overrides() {
+    app_id="$1"
+    command -v flatpak >/dev/null 2>&1 || return 0
+    case "${app_id}" in
+        net._86box._86Box)
+            flatpak --user override --filesystem="${ROMS_DIR}:ro" --filesystem=home --filesystem=/media/unicore:ro net._86box._86Box 2>/dev/null || true
+            mkdir -p "${USER_HOME}/.var/app/net._86box._86Box/data/86Box" "${USER_HOME}/.local/share/86Box"
+            [ -d "${ROMS_DIR}" ] && ln -snf "${ROMS_DIR}" "${USER_HOME}/.var/app/net._86box._86Box/data/86Box/roms" 2>/dev/null || true
+            [ -d "${ROMS_DIR}" ] && ln -snf "${ROMS_DIR}" "${USER_HOME}/.local/share/86Box/roms" 2>/dev/null || true
+            ;;
+        com.dosbox_x.DOSBox-X)
+            flatpak --user override --filesystem=home --filesystem=/media/unicore:ro --filesystem="${TMPL_DIR}:ro" com.dosbox_x.DOSBox-X 2>/dev/null || true
+            ;;
+        net.lutris.Lutris|com.usebottles.bottles)
+            flatpak --user override --filesystem=home --filesystem=/media/unicore:ro --filesystem=/run/media:ro --device=all "${app_id}" 2>/dev/null || true
+            ;;
+    esac
+}
+
+prepare_win98_vm() {
+    iso_path="${1:-}"
+    mkdir -p "${VM_WIN98_DIR}" "$(dirname "${WIN98_ISO_CONF}")"
+    if [ ! -f "${VM_WIN98_DIR}/86box.cfg" ] && [ -f "${TMPL_DIR}/win98se-3dfx/86box.cfg" ]; then
+        cp "${TMPL_DIR}/win98se-3dfx/86box.cfg" "${VM_WIN98_DIR}/86box.cfg"
+    fi
+    if [ ! -f "${VM_WIN98_DIR}/win98se.img" ]; then
+        # Sparse 4 GB IDE hard disk image (occupies ~0 KB until Win98 SE writes files)
+        truncate -s 4294967296 "${VM_WIN98_DIR}/win98se.img" 2>/dev/null || dd if=/dev/zero of="${VM_WIN98_DIR}/win98se.img" bs=1M count=0 seek=4096 2>/dev/null || true
+    fi
+    if [ -n "${iso_path}" ] && [ -f "${iso_path}" ]; then
+        iso_abs="$(readlink -f "${iso_path}" 2>/dev/null || printf '%s' "${iso_path}")"
+        printf '%s\n' "${iso_abs}" > "${WIN98_ISO_CONF}"
+        if [ -f "${VM_WIN98_DIR}/86box.cfg" ]; then
+            awk -v iso="${iso_abs}" '
+                BEGIN { done = 0 }
+                /^cdrom_01_image_path[[:space:]]*=/ { print "cdrom_01_image_path = " iso; done = 1; next }
+                { print }
+                END { if (!done) print "cdrom_01_image_path = " iso }
+            ' "${VM_WIN98_DIR}/86box.cfg" > "${VM_WIN98_DIR}/86box.cfg.tmp" && mv -f "${VM_WIN98_DIR}/86box.cfg.tmp" "${VM_WIN98_DIR}/86box.cfg"
+        fi
+    fi
+}
+
+prepare_dosbox_x() {
+    mkdir -p "${DOSBOX_X_DIR}/C_Drive"
+    if [ ! -f "${DOSBOX_X_DIR}/dosbox-x-3dfx.conf" ] && [ -f "${TMPL_DIR}/dosbox-x-3dfx.conf" ]; then
+        cp "${TMPL_DIR}/dosbox-x-3dfx.conf" "${DOSBOX_X_DIR}/dosbox-x-3dfx.conf"
+    fi
+}
+
+cmd="${1:-status}"
+shift || true
+
+case "${cmd}" in
+    status)
+        ri=0; rc=0
+        if [ -d "${ROMS_DIR}" ]; then
+            rc="$(find "${ROMS_DIR}" -type f 2>/dev/null | wc -l | tr -d ' ')"
+            [ "${rc:-0}" -gt 10 ] && ri=1
+        fi
+        b86=0; has_flatpak_app net._86box._86Box && b86=1
+        dbx=0; has_flatpak_app com.dosbox_x.DOSBox-X && dbx=1
+        lut=0; has_flatpak_app net.lutris.Lutris && lut=1
+        bot=0; has_flatpak_app com.usebottles.bottles && bot=1
+        chr=0; has_flatpak_app com.google.Chrome && chr=1
+        win98_iso=""
+        [ -r "${WIN98_ISO_CONF}" ] && win98_iso="$(head -n1 "${WIN98_ISO_CONF}" 2>/dev/null || true)"
+        printf 'roms_installed=%s\nroms_count=%s\nroms_dir=%s\nbox86_installed=%s\ndosbox_x_installed=%s\nlutris_installed=%s\nbottles_installed=%s\nchrome_installed=%s\nwin98_vm_dir=%s\nwin98_iso_path=%s\narch=%s\n' \
+            "${ri}" "${rc:-0}" "${ROMS_DIR}" "${b86}" "${dbx}" "${lut}" "${bot}" "${chr}" "${VM_WIN98_DIR}" "${win98_iso}" "${ARCH}"
+        ;;
+
+    install)
+        target="${1:-}"
+        case "${target}" in
+            86box)
+                /usr/libexec/unicore-flatpak install net._86box._86Box
+                configure_flatpak_overrides net._86box._86Box
+                prepare_win98_vm ""
+                ;;
+            dosbox-x)
+                /usr/libexec/unicore-flatpak install com.dosbox_x.DOSBox-X
+                configure_flatpak_overrides com.dosbox_x.DOSBox-X
+                prepare_dosbox_x
+                ;;
+            lutris)
+                /usr/libexec/unicore-flatpak install net.lutris.Lutris
+                configure_flatpak_overrides net.lutris.Lutris
+                ;;
+            bottles)
+                /usr/libexec/unicore-flatpak install com.usebottles.bottles
+                configure_flatpak_overrides com.usebottles.bottles
+                ;;
+            chrome)
+                /usr/libexec/unicore-browser-mgr install chrome
+                ;;
+            all)
+                if [ "${ARCH}" = "x86_64" ]; then
+                    /usr/libexec/unicore-browser-mgr install chrome
+                fi
+                /usr/libexec/unicore-flatpak install net._86box._86Box
+                configure_flatpak_overrides net._86box._86Box
+                prepare_win98_vm ""
+                /usr/libexec/unicore-flatpak install com.dosbox_x.DOSBox-X
+                configure_flatpak_overrides com.dosbox_x.DOSBox-X
+                prepare_dosbox_x
+                if [ "${ARCH}" = "x86_64" ]; then
+                    /usr/libexec/unicore-flatpak install net.lutris.Lutris
+                    configure_flatpak_overrides net.lutris.Lutris
+                    /usr/libexec/unicore-flatpak install com.usebottles.bottles
+                    configure_flatpak_overrides com.usebottles.bottles
+                fi
+                echo "==> Essential Chrome + Retro PC Suite (86Box, DOSBox-X, Lutris, Bottles) installed!"
+                ;;
+            *)
+                echo "Unknown target '${target}'. Use 86box|dosbox-x|lutris|bottles|chrome|all." >&2
+                exit 2
+                ;;
+        esac
+        ;;
+
+    prepare-win98)
+        prepare_win98_vm "${1:-}"
+        echo "Prepared 86Box Win98 SE + 3dfx Voodoo3 VM at ${VM_WIN98_DIR}"
+        ;;
+
+    launch-86box-win98)
+        prepare_win98_vm "${1:-}"
+        configure_flatpak_overrides net._86box._86Box
+        if ! has_flatpak_app net._86box._86Box; then
+            echo "86Box is not installed yet. Click 'Install 86Box' first." >&2
+            exit 1
+        fi
+        exec flatpak --user run net._86box._86Box --roms "${ROMS_DIR}" --vmpath "${VM_WIN98_DIR}"
+        ;;
+
+    launch-dosbox-x)
+        prepare_dosbox_x
+        configure_flatpak_overrides com.dosbox_x.DOSBox-X
+        if ! has_flatpak_app com.dosbox_x.DOSBox-X; then
+            echo "DOSBox-X is not installed yet. Click 'Install DOSBox-X' first." >&2
+            exit 1
+        fi
+        exec flatpak --user run com.dosbox_x.DOSBox-X -conf "${DOSBOX_X_DIR}/dosbox-x-3dfx.conf" "$@"
+        ;;
+
+    launch)
+        target="${1:-}"
+        shift || true
+        case "${target}" in
+            86box)
+                configure_flatpak_overrides net._86box._86Box
+                exec flatpak --user run net._86box._86Box --roms "${ROMS_DIR}" "$@"
+                ;;
+            dosbox-x)
+                exec "$0" launch-dosbox-x "$@"
+                ;;
+            lutris)
+                configure_flatpak_overrides net.lutris.Lutris
+                exec flatpak --user run net.lutris.Lutris "$@"
+                ;;
+            bottles)
+                configure_flatpak_overrides com.usebottles.bottles
+                exec flatpak --user run com.usebottles.bottles "$@"
+                ;;
+            *)
+                echo "Unknown launch target: ${target}" >&2
+                exit 2
+                ;;
+        esac
+        ;;
+
+    *)
+        echo "Usage: unicore-retro-suite <status|install <86box|dosbox-x|lutris|bottles|chrome|all>|prepare-win98 [iso]|launch-86box-win98 [iso]|launch-dosbox-x|launch <86box|dosbox-x|lutris|bottles>>" >&2
+        exit 2
+        ;;
+esac

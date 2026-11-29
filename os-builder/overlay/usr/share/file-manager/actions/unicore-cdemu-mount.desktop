@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Action
+Name=Mount Virtual CD (CDEmu)
+Name[ms]=Lekap CD Maya (CDEmu)
+Tooltip=Mount .bin/.cue, .mdf/.mds, .nrg, .ccd or .iso in virtual SCSI CD-ROM drive (with CD audio tracks)
+Icon=media-optical
+Profiles=profile-cdemu-mount;
+
+[X-Action-Profile profile-cdemu-mount]
+Basenames=*.cue;*.CUE;*.bin;*.BIN;*.mdf;*.MDF;*.mds;*.MDS;*.nrg;*.NRG;*.ccd;*.CCD;*.cdi;*.CDI;*.iso;*.ISO;*.toc;*.TOC;
+SelectionCount==1
+Exec=/bin/sh -c 'msg="$(/usr/libexec/unicore-cdemu load "$1" 0 2>&1)" && notify-send "CDEmu Virtual CD" "${msg}" || notify-send -u critical "CDEmu Virtual CD" "${msg}"' _ %f

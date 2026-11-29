@@ -4,6 +4,22 @@ All notable changes to **UniCore OS** are documented in this file following [Kee
 
 ---
 
+## [2.2.0] — Google Chrome & Ultimate Retro PC Gaming Suite Edition
+
+### Added
+- **Google Chrome & Pre-Installed Native Wayland Chromium (`x86_64` & `aarch64`):**
+  - Completely removed Firefox across OS wrappers, Store, OOBE, desktop entries, and documentation.
+  - Pre-installed native Wayland `chromium` offline out-of-the-box alongside `/usr/bin/google-chrome` smart launcher and 1-click Official Google Chrome (`com.google.Chrome` Wayland) Flatpak integration in App Store & OOBE.
+- **Native CDEmu Virtual Optical CD-ROM (`vhba.ko`, `libmirage`, `cdemu-daemon`, `cdemu-client`, `libao-pulse` — `0 MB` Idle RAM):**
+  - Compiled directly against Alpine 3.22 `linux-edge 6.15` on both `x86_64` and `aarch64` with genuine SCSI `/dev/sr0` virtual optical drives and Red Book CD-DA background music support for classic PC games (*7th Legion*, *Jane's*, *MechWarrior 2*).
+  - Supports `.bin/.cue`, `.mdf/.mds`, `.nrg`, `.ccd/.img`, `.cdi`, `.iso`, `.toc` via PCManFM right-click Mount/Eject actions, `/usr/libexec/unicore-cdemu`, and the graphical **Game Hub → Retro PC & CD-ROM (`--retro-suite`)** panel; daemon stops automatically when ejected (`0 MB` idle RAM).
+- **86Box + Official `v6.0` Hardware ROM Pack + Win98 SE 3dfx VM Template:**
+  - Embedded official `86Box/roms v6.0` offline inside `/usr/share/86Box/roms` plus pre-tuned `win98se-3dfx/86box.cfg` (Pentium II 350 MHz, 128 MB RAM, **3dfx Voodoo3 3000 AGP**, **Sound Blaster 16**, sparse 4 GB IDE disk persisted in `~/RetroPC/Win98SE`) and 1-click attachment for the user's own legal Windows 98 SE `.iso`.
+- **DOSBox-X (3dfx Glide), Lutris & Bottles Suite (`--retro-suite`):**
+  - Pre-tuned `dosbox-x-3dfx.conf` (Pentium MMX + 3dfx Voodoo Glide for *EF2000*, *Archimedean Dynasty*, *MechWarrior 2*), Start Menu & Store entries, and automatic Flatpak `--filesystem=/usr/share/86Box/roms:ro --filesystem=/media/unicore:ro --device=all` overrides so Lutris, Bottles, 86Box, and DOSBox-X immediately see CDEmu mounted discs and built-in ROMs.
+
+---
+
 ## [2.1.0] — Authentic Windows 11 Desktop Redesign & 30 FPS Animated Boot Splash Edition
 
 ### Added

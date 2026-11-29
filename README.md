@@ -1,6 +1,6 @@
-# UniCore OS (`2.1.0` — Authentic Windows 11 Desktop Redesign & 30 FPS Animated Boot Splash Edition)
+# UniCore OS (`2.2.0` — Google Chrome & Ultimate Retro PC Gaming Suite Edition)
 
-**UniCore OS** is a lightweight, immutable, zero-trust desktop operating system (`Alpine 3.22` + `linux-edge 6.15` + `Mesa 25.1` + `PipeWire` + `Wine 10.7`) built to run **native Linux (`Flatpak` / `ELF`)**, **Classic & Modern PC (`.exe`/`.msi`/16-bit `NE`, plus `Box64` + `Wine 11.0 WoW64` on `aarch64`)**, **DOS (`.exe`/`.com`/`.bat`)**, **Web Apps (PWA)**, and **Mobile (`.apk` via Waydroid)** applications alongside embedded **AegisTunnel Post-Quantum VPN** and **ResonanceFX PipeWire 10-Band Equalizer** across **2005-era (`512 MB RAM`, no SSE4.2/AVX)** to **2026 modern Intel/AMD/NVIDIA `x86_64` & `ARM64` PCs and laptops**.
+**UniCore OS** is a lightweight, immutable, zero-trust desktop operating system (`Alpine 3.22` + `linux-edge 6.15` + `Mesa 25.1` + `PipeWire` + `Wine 10.7` + `Chromium Wayland` + `Native CDEmu`) built to run **Google Chrome / Chromium**, **native Linux (`Flatpak` / `ELF`)**, **Classic & Modern PC (`86Box` + official `v6.0` hardware ROM pack, `DOSBox-X` 3dfx Glide, `Lutris`, `Bottles`, `.exe`/`.msi`/16-bit `NE`, plus `Box64` + `Wine 11.0 WoW64` on `aarch64`)**, **DOS (`.exe`/`.com`/`.bat`)**, **Web Apps (PWA)**, and **Mobile (`.apk` via Waydroid)** applications alongside embedded **AegisTunnel Post-Quantum VPN** and **ResonanceFX PipeWire 10-Band Equalizer** across **2005-era (`512 MB RAM`, no SSE4.2/AVX)** to **2026 modern Intel/AMD/NVIDIA `x86_64` & `ARM64` PCs and laptops**.
 
 ## Industry-Standard Documentation Suite (`v2.0.0`)
 
@@ -16,6 +16,12 @@
 | **[Offline Quick Guide](docs/user-guide.md)** & **[CHANGELOG](CHANGELOG.md)** | Built-in offline OS handbook (`unicore-center --help-guide`) and semantic release history |
 
 ## Key Capabilities
+
+* **Google Chrome / Chromium Wayland & Ultimate Retro PC Gaming Suite (`v2.2.0`)**:
+  * **Google Chrome & Pre-Installed Chromium Wayland (Zero Firefox)**: Firefox is completely removed across the OS; native Wayland Chromium ships pre-installed offline on both `x86_64` and `aarch64`, paired with `/usr/bin/google-chrome` and 1-click Official Google Chrome (`com.google.Chrome` Wayland) installation in Store & OOBE.
+  * **Native CDEmu Virtual CD-ROM (`vhba.ko` + `libmirage` + `cdemu-daemon` + `cdemu-client`, `0 MB` Idle RAM)**: Compiled natively against Alpine `linux-edge 6.15` on both `x86_64` & `aarch64` with `libao-pulse` Red Book CD-DA audio support, genuine `/dev/sr0` SCSI CD presence for *Jane's* & *7th Legion*, PCManFM right-click Mount/Eject actions, and automatic daemon shutdown when empty (`0 MB` idle).
+  * **86Box + Pre-Embedded Official `v6.0` Hardware ROM Pack + Win98 SE 3dfx VM Template**: Ships official `86Box/roms v6.0` offline inside `/usr/share/86Box/roms`, a pre-tuned Pentium II 350 MHz + **3dfx Voodoo3 3000 AGP** + **Sound Blaster 16** + 4 GB sparse IDE disk profile (`~/RetroPC/Win98SE`), and 1-click user legal Windows 98 SE `.iso` attachment inside **Game Hub → Retro PC & CD-ROM (`--retro-suite`)**.
+  * **DOSBox-X (3dfx Voodoo Glide), Lutris & Bottles**: Pre-tuned DOSBox-X 3dfx config (*EF2000*, *Archimedean Dynasty*, *MechWarrior 2*), Start Menu & Game Hub launchers, and automated Flatpak `/media/unicore:ro` + `/usr/share/86Box/roms:ro` + `--device=all` overrides so Lutris/Bottles/86Box/DOSBox-X directly read CDEmu virtual CDs.
 
 * **Native AegisTunnel Post-Quantum VPN & ResonanceFX PipeWire Equalizer (`v1.6.0`)**:
   * **AegisTunnel VPN (`--vpn`, `/usr/bin/unicore-aegis-vpn`, `0 MB` Idle RAM)**: Pure-Rust static musl WireGuard engine embedded natively with **AmneziaWG Anti-DPI obfuscation**, **REALITY TLS 1.3 TCP/443 stealth fallback (Happy Eyeballs)**, **Hybrid Post-Quantum ML-KEM-768 + X25519 key rotation**, **Local DNS Ad/Tracker Sinkhole**, and **Zero-Drop Handover** — all managed via strictly whitelisted `doas` helpers (`chmod 0600` keys) and a clean graphical studio in Control Panel & Start Menu.

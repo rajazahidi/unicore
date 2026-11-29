@@ -1,0 +1,180 @@
+#!/bin/sh
+# UniCore OS Native CDEmu Virtual Optical CD-ROM Controller (0 MB idle RAM when empty).
+# Supports .bin/.cue, .mdf/.mds, .nrg, .ccd/.img, .cdi, .iso, .toc with full CD-DA audio tracks
+# & genuine SCSI /dev/sr0 disc presence for classic PC games (7th Legion, Jane's, MechWarrior 2, etc.).
+set -eu
+
+USER_UID="$(id -u)"
+USER_HOME="${HOME:-/home/unicore}"
+if [ -z "${XDG_RUNTIME_DIR:-}" ] && [ -d "/run/user/${USER_UID}" ]; then
+    export XDG_RUNTIME_DIR="/run/user/${USER_UID}"
+fi
+if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && [ -S "/run/user/${USER_UID}/bus" ]; then
+    export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/${USER_UID}/bus"
+fi
+STATE_DIR="${XDG_RUNTIME_DIR:-/tmp}"
+STATE_FILE="${STATE_DIR}/unicore-cdemu-slot0.env"
+MNT_BASE="/media/unicore"
+
+is_cdemu_installed() {
+    command -v cdemu >/dev/null 2>&1 && command -v cdemu-daemon >/dev/null 2>&1
+}
+
+is_vhba_installed() {
+    modinfo vhba >/dev/null 2>&1 || ls /lib/modules/*/extra/vhba.ko* >/dev/null 2>&1
+}
+
+is_daemon_running() {
+    pgrep -x cdemu-daemon >/dev/null 2>&1
+}
+
+ensure_daemon() {
+    if [ -x /usr/libexec/unicore-sys-helper ] && command -v doas >/dev/null 2>&1; then
+        doas /usr/libexec/unicore-sys-helper cdemu-prepare >/dev/null 2>&1 || true
+    fi
+    [ -c /dev/vhba_ctl ] || {
+        echo "Virtual SCSI device /dev/vhba_ctl is not available (vhba kernel module not loaded)." >&2
+        return 1
+    }
+    if ! is_daemon_running; then
+        # Start on-demand session daemon with PulseAudio/PipeWire CD-DA audio output when available
+        audio_drv="null"
+        if [ -S "/run/user/${USER_UID}/pulse/native" ]; then
+            audio_drv="pulse"
+        fi
+        cdemu-daemon --bus=session --num-devices=2 --audio-driver="${audio_drv}" --ctl-device=/dev/vhba_ctl >/tmp/unicore-cdemu-daemon.log 2>&1 &
+        tries=0
+        while [ "${tries}" -lt 40 ]; do
+            if cdemu status >/dev/null 2>&1; then
+                break
+            fi
+            sleep 0.1
+            tries=$((tries + 1))
+        done
+    fi
+    cdemu status >/dev/null 2>&1
+}
+
+resolve_sr_device() {
+    slot="${1:-0}"
+    if command -v cdemu >/dev/null 2>&1 && is_daemon_running; then
+        dev="$(cdemu device-mapping 2>/dev/null | awk -v s="${slot}" '$1 == s { for (i=2; i<=NF; i++) if ($i ~ /^\/dev\/sr[0-9]+$/) { print $i; exit } }')"
+        if [ -n "${dev}" ] && [ -b "${dev}" ]; then
+            printf '%s\n' "${dev}"
+            return 0
+        fi
+    fi
+    [ -b "/dev/sr${slot}" ] && printf '/dev/sr%s\n' "${slot}" && return 0
+    return 1
+}
+
+cmd="${1:-status}"
+shift || true
+
+case "${cmd}" in
+    status)
+        ci=0; is_cdemu_installed && ci=1
+        vi=0; is_vhba_installed && vi=1
+        vl=0; [ -c /dev/vhba_ctl ] && vl=1
+        dr=0; is_daemon_running && dr=1
+        s0_img=""
+        s0_dev=""
+        s0_mnt=""
+        if [ -r "${STATE_FILE}" ]; then
+            # shellcheck disable=SC1090
+            . "${STATE_FILE}" 2>/dev/null || true
+            s0_img="${CDEMU_IMAGE:-}"
+            s0_dev="${CDEMU_DEV:-}"
+            s0_mnt="${CDEMU_MOUNT:-}"
+        fi
+        if [ "${dr}" -eq 0 ]; then
+            s0_img=""
+            s0_dev=""
+            s0_mnt=""
+        fi
+        printf 'cdemu_installed=%s\nvhba_installed=%s\nvhba_loaded=%s\ndaemon_running=%s\nslot0_image=%s\nslot0_dev=%s\nslot0_mount=%s\n' \
+            "${ci}" "${vi}" "${vl}" "${dr}" "${s0_img}" "${s0_dev}" "${s0_mnt}"
+        ;;
+
+    load)
+        img="${1:-}"
+        slot="${2:-0}"
+        case "${slot}" in
+            0|1) ;;
+            *) echo "Invalid CDEmu slot '${slot}' (use 0 or 1)." >&2; exit 2 ;;
+        esac
+        [ -n "${img}" ] && [ -f "${img}" ] || { echo "CD image file not found: ${img}" >&2; exit 2; }
+        img_abs="$(readlink -f "${img}" 2>/dev/null || printf '%s' "${img}")"
+        if ! is_cdemu_installed; then
+            echo "CDEmu is not installed in this image." >&2
+            exit 1
+        fi
+        ensure_daemon
+        cdemu unload "${slot}" >/dev/null 2>&1 || true
+        cdemu load "${slot}" "${img_abs}"
+        sr_dev=""
+        tries=0
+        while [ "${tries}" -lt 25 ]; do
+            sr_dev="$(resolve_sr_device "${slot}" || true)"
+            [ -n "${sr_dev}" ] && [ -b "${sr_dev}" ] && break
+            sleep 0.1
+            tries=$((tries + 1))
+        done
+        mnt_dir="${MNT_BASE}/cd${slot}"
+        mounted_ok=0
+        if [ -n "${sr_dev}" ] && [ -x /usr/libexec/unicore-sys-helper ] && command -v doas >/dev/null 2>&1; then
+            if doas /usr/libexec/unicore-sys-helper cdemu-mount "${sr_dev}" "${mnt_dir}" >/dev/null 2>&1; then
+                mounted_ok=1
+            fi
+        fi
+        if [ "${slot}" = "0" ]; then
+            cat <<EOF > "${STATE_FILE}"
+CDEMU_IMAGE='${img_abs}'
+CDEMU_DEV='${sr_dev}'
+CDEMU_MOUNT='$([ "${mounted_ok}" -eq 1 ] && printf '%s' "${mnt_dir}" || true)'
+EOF
+            if [ "${mounted_ok}" -eq 1 ]; then
+                ln -snf "${mnt_dir}" "${USER_HOME}/RetroCD" 2>/dev/null || true
+            fi
+        fi
+        echo "Mounted $(basename "${img_abs}") in virtual CD drive ${sr_dev:-slot ${slot}}$([ "${mounted_ok}" -eq 1 ] && printf ' -> %s' "${mnt_dir}" || printf ' (CD-DA / raw optical ready)')"
+        ;;
+
+    unload)
+        slot="${1:-all}"
+        if [ "${slot}" = "all" ]; then
+            slots="0 1"
+        else
+            case "${slot}" in
+                0|1) slots="${slot}" ;;
+                *) echo "Invalid slot '${slot}'" >&2; exit 2 ;;
+            esac
+        fi
+        for s in ${slots}; do
+            if [ -x /usr/libexec/unicore-sys-helper ] && command -v doas >/dev/null 2>&1; then
+                doas /usr/libexec/unicore-sys-helper cdemu-umount "${MNT_BASE}/cd${s}" >/dev/null 2>&1 || true
+            fi
+            if is_cdemu_installed && is_daemon_running; then
+                cdemu unload "${s}" >/dev/null 2>&1 || true
+            fi
+        done
+        rm -f "${STATE_FILE}" "${USER_HOME}/RetroCD" 2>/dev/null || true
+        # Stop daemon cleanly when no disc remains loaded (preserves 0 MB idle RAM)
+        if is_daemon_running; then
+            still_loaded=0
+            if cdemu status 2>/dev/null | grep -qiE '^[[:space:]]*[0-9]+[[:space:]]+True'; then
+                still_loaded=1
+            fi
+            if [ "${still_loaded}" -eq 0 ]; then
+                pkill -TERM -x cdemu-daemon 2>/dev/null || true
+                sleep 0.2
+            fi
+        fi
+        echo "Virtual CD drive ejected (0 MB idle)."
+        ;;
+
+    *)
+        echo "Usage: unicore-cdemu <status|load <image_path> [0|1]|unload [0|1|all]>" >&2
+        exit 2
+        ;;
+esac

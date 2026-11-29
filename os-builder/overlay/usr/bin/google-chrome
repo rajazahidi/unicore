@@ -1,0 +1,13 @@
+#!/bin/sh
+# UniCore OS Google Chrome Launcher (official Flathub com.google.Chrome on Wayland, with built-in Chromium fallback).
+set -eu
+
+export FLATPAK_USER_DIR="${UNICORE_FLATPAK_DIR:-/data/flatpak}"
+export XDG_DATA_DIRS="${FLATPAK_USER_DIR}/exports/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+
+if command -v flatpak >/dev/null 2>&1 && flatpak --user info com.google.Chrome >/dev/null 2>&1; then
+    exec flatpak --user run com.google.Chrome --enable-features=UseOzonePlatform --ozone-platform=wayland "$@"
+elif command -v chromium >/dev/null 2>&1; then
+    exec chromium --ozone-platform=wayland --enable-features=UseOzonePlatform "$@"
+fi
+exec /usr/bin/unicore-browser "$@"

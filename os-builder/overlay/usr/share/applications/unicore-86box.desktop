@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=86Box (Win98 SE / 3dfx PC)
+Name[ms]=86Box (PC Retro Win98 SE / 3dfx)
+Comment=Cycle-accurate x86 PC emulator with built-in 86Box v6.0 ROMs & Win98 SE 3dfx VM profile
+Exec=/usr/bin/unicore-86box
+Icon=applications-games
+Terminal=false
+Categories=Game;Emulator;
+StartupNotify=true

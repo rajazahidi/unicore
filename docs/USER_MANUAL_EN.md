@@ -70,9 +70,14 @@ Transform speakers or headphones with the built-in C++17 **ResonanceFX Audio DSP
 
 ## 5. Apps, Web Apps, Mobile Subsystem & Classic PC Games
 
+- **Google Chrome & Chromium Wayland:** Native Wayland `chromium` ships pre-installed offline out-of-the-box alongside `/usr/bin/google-chrome` and 1-click Official Google Chrome (`com.google.Chrome`) installation in **App Store** (zero Firefox).
 - **Universal App Store (`Start Menu → App Store`):** Install verified Linux (Flatpak), Desktop PC, Productivity, Media, and Gaming apps in 1 click with full sandbox permissions control (Network, GPU, Documents, Camera, Microphone).
 - **1-Click Web Apps (`--webapps`):** Turn everyday websites into clean standalone Start Menu apps with isolated browser profiles (`0 MB` idle RAM).
 - **Mobile App Subsystem (`UniCore Center → System → Mobile Subsystem`):** Run `.apk` apps natively in multi-window mode via Waydroid (`0 MB` idle until launched), with 1-click **Device GSF Certification Helper** (`google.com/android/uncertified`) and **Open App Market (Aurora)** installation.
+- **Retro PC & Virtual CD-ROM Suite (`Game Hub → Retro PC & CD-ROM` / `--retro-suite`):**
+  - **Native CDEmu (`vhba.ko` + `libmirage` + `cdemu`, `0 MB` idle):** Right-click any `.bin/.cue`, `.mdf/.mds`, `.nrg`, `.ccd`, or `.iso` in Computer Explorer (or use Game Hub) to mount genuine `/dev/sr0` virtual optical discs with full Red Book CD-DA background music for classics like *Jane's* and *7th Legion*.
+  - **86Box + Embedded Official `v6.0` Hardware ROM Pack:** Official motherboard/VGA/3dfx/sound ROMs are pre-embedded at `/usr/share/86Box/roms` with a pre-tuned Pentium II 350 + **3dfx Voodoo3 3000 AGP** + **Sound Blaster 16** Win98 SE VM (`~/RetroPC/Win98SE`) and 1-click attachment for your own legal Windows 98 SE `.iso`.
+  - **DOSBox-X (3dfx Glide), Lutris & Bottles:** Pre-tuned DOSBox-X 3dfx config (*EF2000*, *Archimedean Dynasty*, *MechWarrior 2*) plus Lutris & Bottles auto-configured with CDEmu `/media/unicore` & `/dev/sr*` access for Windows XP and 2D RTS titles.
 - **Simplified Classic & Legacy PC Games (`Start Menu → Classic Games` / `--retro-game`):**
   1. Select any `.exe`, `.msi`, Game CD `.iso`, `.zip`/`.7z`, or game folder.
   2. Pick 1 of **5 plain-language Auto-Tune cards**: **Smart Auto**, **90s 2D Classic**, **2000s 3D Classic**, **Retro DOS / 16-Bit**, or **Ultra-Safe Legacy** (automatically locks 1 CPU core, caps 60 FPS, and uses a safe `800×600` window to prevent speed bugs & crashes on modern CPUs!).

@@ -70,9 +70,14 @@ Tingkatkan kualiti bunyi pembesar suara dan fon kepala dengan studio C++17 **Res
 
 ## 5. Aplikasi, Aplikasi Web, Subsistem Mudah Alih & Game PC Klasik
 
+- **Google Chrome & Chromium Wayland:** Pelayar `chromium` Wayland natif terbenam siap luar talian bersama `/usr/bin/google-chrome` serta pemasangan 1-klik Google Chrome Rasmi (`com.google.Chrome`) melalui **Kedai Aplikasi** (tanpa Firefox).
 - **Kedai Aplikasi Universal (`Menu Mula → Kedai Aplikasi`):** Pasang aplikasi Linux (Flatpak), PC Desktop, Pejabat, Media, dan Permainan dengan kawalan kebenaran *sandbox* terperinci (Rangkaian, GPU, Dokumen, Kamera, Mikrofon).
 - **Aplikasi Web 1-Klik (`--webapps`):** Jadikan laman web harian sebagai aplikasi desktop kendiri dengan profil terasing (`0 MB` RAM melahu).
 - **Subsistem Aplikasi Mudah Alih (`Pusat UniCore → Sistem → Subsistem Mudah Alih`):** Jalankan aplikasi `.apk` dalam mod berbilang tetingkap (`0 MB` RAM sebelum dibuka), dilengkapi pembantu 1-klik **Pengesahan GSF Peranti** (`google.com/android/uncertified`) serta pemasangan **Pasaran Aplikasi Terbuka (Aurora)**.
+- **Suite Retro PC & Pemacu CD Maya (`Hab Permainan → Retro PC & CD-ROM` / `--retro-suite`):**
+  - **CDEmu Natif (`vhba.ko` + `libmirage` + `cdemu`, `0 MB` melahu):** Klik kanan mana-mana fail `.bin/.cue`, `.mdf/.mds`, `.nrg`, `.ccd`, atau `.iso` dalam Penjelajah Komputer (atau guna Hab Permainan) untuk melekap pemacu CD optik maya `/dev/sr0` sebenar lengkap dengan muzik latar CD-DA Red Book untuk game klasik seperti *Jane's* dan *7th Legion*.
+  - **86Box + Pek ROM Perkakasan Rasmi `v6.0` Terbenam:** Pek ROM papan induk/VGA/3dfx/audio rasmi sedia terbenam di `/usr/share/86Box/roms` bersama templat VM Win98 SE Pentium II 350 + **3dfx Voodoo3 3000 AGP** + **Sound Blaster 16** (`~/RetroPC/Win98SE`) serta pemilih 1-klik untuk memasang fail `.iso` Windows 98 SE sah milik anda.
+  - **DOSBox-X (3dfx Glide), Lutris & Bottles:** Konfigurasi DOSBox-X 3dfx siap ditala (*EF2000*, *Archimedean Dynasty*, *MechWarrior 2*) serta Lutris & Bottles yang dikonfigurasi automatik dengan akses CD maya CDEmu `/media/unicore` untuk game zaman XP & RTS 2D.
 - **Auto-Talaan Permainan PC Klasik Dipermudahkan (`Menu Mula → Game Klasik` / `--retro-game`):**
   1. Pilih fail `.exe`, `.msi`, CD `.iso`, arkib `.zip`/`.7z`, atau folder permainan anda.
   2. Pilih 1 daripada **5 kad Auto-Talaan ringkas**: **Pintar Automatik**, **Klasik 2D 90-an**, **Klasik 3D 2000-an**, **Retro DOS / 16-Bit**, atau **Mod Ultra-Selamat** (mengunci 1 teras CPU, mengehadkan 60 FPS, dan menetapkan tetingkap selamat `800×600` secara automatik supaya permainan lama tidak ranap pada PC moden!).

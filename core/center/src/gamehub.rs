@@ -10,6 +10,8 @@ use uniload::sandbox::AppSandbox;
 
 pub const GAMEPAD_HELPER_BIN: &str = "/usr/libexec/unicore-gamepad";
 pub const GAMESAVE_HELPER_BIN: &str = "/usr/libexec/unicore-gamesave";
+pub const CDEMU_HELPER_BIN: &str = "/usr/libexec/unicore-cdemu";
+pub const RETRO_SUITE_HELPER_BIN: &str = "/usr/libexec/unicore-retro-suite";
 
 // ============================================================================
 // 1. Unified Game Library Hub (98/XP + DOS + Steam + Heroic/Lutris + Android)
@@ -233,11 +235,14 @@ pub fn discover_unified_games(
         }
     }
 
-    // Include installed Flatpak game launchers (Steam, Heroic, Lutris, Prism, RetroArch)
+    // Include installed Flatpak game launchers (Steam, Heroic, Lutris, Bottles, 86Box, DOSBox-X, Prism, RetroArch)
     const FLATPAK_LAUNCHERS: &[(&str, &str, &str, &str, &str)] = &[
         ("com.valvesoftware.Steam", "Steam Library", "Steam", "modern", "#1e3a8a"),
         ("com.heroicgameslauncher.hgl", "Heroic (Epic / GOG)", "Heroic", "modern", "#0369a1"),
-        ("net.lutris.Lutris", "Lutris Games", "Lutris", "modern", "#d97706"),
+        ("net.lutris.Lutris", "Lutris (XP & 2D RTS)", "Lutris", "classic", "#d97706"),
+        ("com.usebottles.bottles", "Bottles (Win32 / XP)", "Bottles", "classic", "#ea580c"),
+        ("net._86box._86Box", "86Box (Win98 SE + 3dfx)", "86Box", "classic", "#7c3aed"),
+        ("com.dosbox_x.DOSBox-X", "DOSBox-X (DOS / 3dfx)", "DOSBox-X", "classic", "#b45309"),
         ("org.prismlauncher.PrismLauncher", "Prism (Minecraft)", "Minecraft", "modern", "#15803d"),
         ("org.libretro.RetroArch", "RetroArch Consoles", "Retro", "classic", "#9333ea"),
     ];
@@ -503,4 +508,170 @@ pub fn gamesave_backup_app(app_id: &str) -> Result<String, String> {
 
 pub fn gamesave_sync_cloud() -> Result<String, String> {
     run_helper(GAMESAVE_HELPER_BIN, &["sync-cloud"])
+}
+
+// ============================================================================
+// 4. v2.2.0 Native CDEmu Virtual CD-ROM & Essential Retro PC Suite
+// ============================================================================
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct CdemuOverview {
+    pub cdemu_installed: bool,
+    pub vhba_installed: bool,
+    pub vhba_loaded: bool,
+    pub daemon_running: bool,
+    pub slot0_image: String,
+    pub slot0_dev: String,
+    pub slot0_mount: String,
+}
+
+pub fn parse_cdemu_status(raw: &str) -> CdemuOverview {
+    let mut out = CdemuOverview::default();
+    for line in raw.lines() {
+        let Some((k, v)) = line.split_once('=') else {
+            continue;
+        };
+        let val = v.trim();
+        match k.trim() {
+            "cdemu_installed" => out.cdemu_installed = val == "1",
+            "vhba_installed" => out.vhba_installed = val == "1",
+            "vhba_loaded" => out.vhba_loaded = val == "1",
+            "daemon_running" => out.daemon_running = val == "1",
+            "slot0_image" => out.slot0_image = val.to_string(),
+            "slot0_dev" => out.slot0_dev = val.to_string(),
+            "slot0_mount" => out.slot0_mount = val.to_string(),
+            _ => {}
+        }
+    }
+    out
+}
+
+pub fn read_cdemu_overview() -> CdemuOverview {
+    run_helper(CDEMU_HELPER_BIN, &["status"])
+        .map(|s| parse_cdemu_status(&s))
+        .unwrap_or_default()
+}
+
+pub fn cdemu_load_image(image_path: &str) -> Result<String, String> {
+    let clean = image_path.trim();
+    if clean.is_empty() {
+        return Err("Please choose a CD image (.bin/.cue, .mdf/.mds, .nrg, .ccd, .iso).".to_string());
+    }
+    run_helper(CDEMU_HELPER_BIN, &["load", clean, "0"])
+}
+
+pub fn cdemu_unload_all() -> Result<String, String> {
+    run_helper(CDEMU_HELPER_BIN, &["unload", "all"])
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RetroSuiteOverview {
+    pub roms_installed: bool,
+    pub roms_count: u32,
+    pub roms_dir: String,
+    pub box86_installed: bool,
+    pub dosbox_x_installed: bool,
+    pub lutris_installed: bool,
+    pub bottles_installed: bool,
+    pub chrome_installed: bool,
+    pub win98_vm_dir: String,
+    pub win98_iso_path: String,
+    pub arch: String,
+}
+
+impl Default for RetroSuiteOverview {
+    fn default() -> Self {
+        Self {
+            roms_installed: false,
+            roms_count: 0,
+            roms_dir: "/usr/share/86Box/roms".to_string(),
+            box86_installed: false,
+            dosbox_x_installed: false,
+            lutris_installed: false,
+            bottles_installed: false,
+            chrome_installed: false,
+            win98_vm_dir: "/home/unicore/RetroPC/Win98SE".to_string(),
+            win98_iso_path: String::new(),
+            arch: std::env::consts::ARCH.to_string(),
+        }
+    }
+}
+
+pub fn parse_retro_suite_status(raw: &str) -> RetroSuiteOverview {
+    let mut out = RetroSuiteOverview::default();
+    for line in raw.lines() {
+        let Some((k, v)) = line.split_once('=') else {
+            continue;
+        };
+        let val = v.trim();
+        match k.trim() {
+            "roms_installed" => out.roms_installed = val == "1",
+            "roms_count" => out.roms_count = val.parse().unwrap_or(0),
+            "roms_dir" if !val.is_empty() => out.roms_dir = val.to_string(),
+            "box86_installed" => out.box86_installed = val == "1",
+            "dosbox_x_installed" => out.dosbox_x_installed = val == "1",
+            "lutris_installed" => out.lutris_installed = val == "1",
+            "bottles_installed" => out.bottles_installed = val == "1",
+            "chrome_installed" => out.chrome_installed = val == "1",
+            "win98_vm_dir" if !val.is_empty() => out.win98_vm_dir = val.to_string(),
+            "win98_iso_path" => out.win98_iso_path = val.to_string(),
+            "arch" if !val.is_empty() => out.arch = val.to_string(),
+            _ => {}
+        }
+    }
+    out
+}
+
+pub fn read_retro_suite_overview() -> RetroSuiteOverview {
+    run_helper(RETRO_SUITE_HELPER_BIN, &["status"])
+        .map(|s| parse_retro_suite_status(&s))
+        .unwrap_or_default()
+}
+
+pub fn retro_suite_install(target: &str) -> Result<String, String> {
+    let clean = target.trim();
+    match clean {
+        "86box" | "dosbox-x" | "lutris" | "bottles" | "chrome" | "all" => {
+            run_helper(RETRO_SUITE_HELPER_BIN, &["install", clean])
+        }
+        _ => Err(format!("Unknown retro suite target '{clean}'.")),
+    }
+}
+
+pub fn retro_suite_prepare_win98(iso_path: &str) -> Result<String, String> {
+    let clean = iso_path.trim();
+    if clean.is_empty() {
+        run_helper(RETRO_SUITE_HELPER_BIN, &["prepare-win98"])
+    } else {
+        run_helper(RETRO_SUITE_HELPER_BIN, &["prepare-win98", clean])
+    }
+}
+
+pub fn retro_suite_launch_detached(target: &str, extra_arg: &str) -> Result<String, String> {
+    if !cfg!(target_os = "linux") || !Path::new(RETRO_SUITE_HELPER_BIN).is_file() {
+        return Err("Retro PC Suite helper is only available on UniCore OS Linux.".to_string());
+    }
+    let clean = target.trim();
+    let mut cmd = Command::new(RETRO_SUITE_HELPER_BIN);
+    match clean {
+        "86box-win98" => {
+            cmd.arg("launch-86box-win98");
+            if !extra_arg.trim().is_empty() {
+                cmd.arg(extra_arg.trim());
+            }
+        }
+        "dosbox-x" => {
+            cmd.arg("launch-dosbox-x");
+        }
+        "86box" | "lutris" | "bottles" => {
+            cmd.args(["launch", clean]);
+        }
+        _ => return Err(format!("Unsupported retro launcher '{clean}'.")),
+    }
+    cmd.stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|e| format!("Failed launching {clean}: {e}"))?;
+    Ok(format!("Launched {clean}."))
 }

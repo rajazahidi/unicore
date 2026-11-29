@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=Web Browser
-Name[ms]=Pelayar Web
-Comment=Open UniCore OS Default Web Browser (Epiphany / Firefox / Chromium)
+Name=Google Chrome / Web Browser
+Name[ms]=Google Chrome / Pelayar Web
+Comment=Open UniCore OS Default Web Browser (Google Chrome / Wayland Chromium)
 Exec=/usr/bin/unicore-browser %U
 Icon=web-browser
 Terminal=false

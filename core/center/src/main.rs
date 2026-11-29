@@ -43,10 +43,12 @@ use unicore_center::family::{
     reset_parental_usage, save_parental_policy, slugify_webapp_id,
 };
 use unicore_center::gamehub::{
-    default_gamehub_conf_dir, discover_unified_games, filter_games, gamepad_open_tester,
-    gamepad_start_mapper, gamepad_stop_mapper, gamesave_backup_app, gamesave_set_config,
-    gamesave_sync_cloud, mapper_profile_from_index, mapper_profile_to_index,
-    read_gamepad_overview, read_gamesave_overview, toggle_favorite, GameHubEntry,
+    cdemu_load_image, cdemu_unload_all, default_gamehub_conf_dir, discover_unified_games,
+    filter_games, gamepad_open_tester, gamepad_start_mapper, gamepad_stop_mapper,
+    gamesave_backup_app, gamesave_set_config, gamesave_sync_cloud, mapper_profile_from_index,
+    mapper_profile_to_index, read_cdemu_overview, read_gamepad_overview, read_gamesave_overview,
+    read_retro_suite_overview, retro_suite_install, retro_suite_launch_detached,
+    retro_suite_prepare_win98, toggle_favorite, GameHubEntry,
 };
 use unicore_center::gaming::{
     apply_cpu_governor, default_gaming_dir, load_gaming_config, read_host_cpu_governor,
@@ -1146,7 +1148,7 @@ fn refresh_settings(ui: &MainWindow, state: &mut SettingsUiState) {
 
     let br = read_browser_overview();
     ui.set_store_browser_default(SharedString::from(br.default_browser.as_str()));
-    ui.set_store_firefox_installed(br.firefox_installed);
+    ui.set_store_chrome_installed(br.chrome_installed);
     ui.set_store_chromium_installed(br.chromium_installed);
 
     let pr = read_printers_overview();
@@ -1417,6 +1419,47 @@ fn refresh_gamehub(ui: &MainWindow, sandbox_apps: &[AppSandbox], cache: &mut Vec
         })
         .collect();
     ui.set_gh_save_archives(ModelRc::new(VecModel::from(arc_rows)));
+
+    refresh_retro_cdemu_state(ui);
+}
+
+fn refresh_retro_cdemu_state(ui: &MainWindow) {
+    let cd = read_cdemu_overview();
+    ui.set_gh_cdemu_ready(cd.cdemu_installed && cd.vhba_installed);
+    let active = cd.daemon_running && !cd.slot0_image.is_empty();
+    ui.set_gh_cdemu_active(active);
+    let summary = if active {
+        let fname = Path::new(&cd.slot0_image)
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or(&cd.slot0_image);
+        let dev = if cd.slot0_dev.is_empty() {
+            "slot 0".to_string()
+        } else {
+            cd.slot0_dev.clone()
+        };
+        if cd.slot0_mount.is_empty() {
+            format!("Mounted: {fname} ({dev} — CD-DA / raw optical ready)")
+        } else {
+            format!("Mounted: {fname} ({dev} -> {})", cd.slot0_mount)
+        }
+    } else if cd.cdemu_installed && cd.vhba_installed {
+        "Ready / Idle (0 MB RAM) — Supports .bin/.cue, .mdf/.mds, .nrg, .ccd, .iso".to_string()
+    } else {
+        "Native CDEmu (vhba.ko) ready on UniCore OS Linux".to_string()
+    };
+    ui.set_gh_cdemu_summary(SharedString::from(summary.as_str()));
+
+    let rs = read_retro_suite_overview();
+    ui.set_gh_retro_roms_count(rs.roms_count as i32);
+    ui.set_gh_retro_box86_ok(rs.box86_installed);
+    ui.set_gh_retro_dosbox_x_ok(rs.dosbox_x_installed);
+    ui.set_gh_retro_lutris_ok(rs.lutris_installed);
+    ui.set_gh_retro_bottles_ok(rs.bottles_installed);
+    ui.set_gh_retro_chrome_ok(rs.chrome_installed);
+    if ui.get_gh_retro_win98_iso().is_empty() && !rs.win98_iso_path.is_empty() {
+        ui.set_gh_retro_win98_iso(SharedString::from(rs.win98_iso_path.as_str()));
+    }
 }
 
 fn refresh_gaming_store_banners(ui: &MainWindow) {
@@ -3977,7 +4020,7 @@ fn main() {
                         ui.set_store_busy(false);
                         let br = read_browser_overview();
                         ui.set_store_browser_default(SharedString::from(br.default_browser.as_str()));
-                        ui.set_store_firefox_installed(br.firefox_installed);
+                        ui.set_store_chrome_installed(br.chrome_installed);
                         ui.set_store_chromium_installed(br.chromium_installed);
                         match res {
                             Ok(ok) => {
@@ -4129,6 +4172,12 @@ fn main() {
                 }
                 "sel-retro-iso" => {
                     ui.set_sel_retro_cd_iso(SharedString::from(entry.path.as_str()))
+                }
+                "cdemu-img" => {
+                    ui.set_gh_cdemu_image_input(SharedString::from(entry.path.as_str()))
+                }
+                "win98-iso" => {
+                    ui.set_gh_retro_win98_iso(SharedString::from(entry.path.as_str()))
                 }
                 _ => {}
             }
@@ -5764,6 +5813,133 @@ fn main() {
                     }
                 });
             });
+        });
+    }
+
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_gh_cdemu_mount(move |img_path| {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            let path_s = img_path.to_string();
+            ui.set_gh_busy(true);
+            ui.set_gh_status(SharedString::from(format!("Mounting virtual CD via CDEmu: {path_s}...")));
+            let thread_ui = ui.as_weak();
+            std::thread::spawn(move || {
+                let res = cdemu_load_image(&path_s);
+                let _ = slint::invoke_from_event_loop(move || {
+                    if let Some(ui) = thread_ui.upgrade() {
+                        ui.set_gh_busy(false);
+                        refresh_retro_cdemu_state(&ui);
+                        match res {
+                            Ok(msg) => {
+                                ui.set_gh_status(SharedString::from(msg.as_str()));
+                                set_status(&ui, msg, false);
+                            }
+                            Err(err) => {
+                                ui.set_gh_status(SharedString::from(err.as_str()));
+                                set_status(&ui, err, true);
+                            }
+                        }
+                    }
+                });
+            });
+        });
+    }
+
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_gh_cdemu_eject(move || {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            ui.set_gh_busy(true);
+            ui.set_gh_status(SharedString::from("Ejecting virtual CD & stopping CDEmu daemon (0 MB idle)..."));
+            let thread_ui = ui.as_weak();
+            std::thread::spawn(move || {
+                let res = cdemu_unload_all();
+                let _ = slint::invoke_from_event_loop(move || {
+                    if let Some(ui) = thread_ui.upgrade() {
+                        ui.set_gh_busy(false);
+                        refresh_retro_cdemu_state(&ui);
+                        match res {
+                            Ok(msg) => {
+                                ui.set_gh_status(SharedString::from(msg.as_str()));
+                                set_status(&ui, msg, false);
+                            }
+                            Err(err) => {
+                                ui.set_gh_status(SharedString::from(err.as_str()));
+                                set_status(&ui, err, true);
+                            }
+                        }
+                    }
+                });
+            });
+        });
+    }
+
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_gh_retro_prepare_win98(move |iso_path| {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            match retro_suite_prepare_win98(iso_path.as_str()) {
+                Ok(msg) => {
+                    refresh_retro_cdemu_state(&ui);
+                    ui.set_gh_status(SharedString::from(msg.as_str()));
+                    set_status(&ui, msg, false);
+                }
+                Err(err) => {
+                    ui.set_gh_status(SharedString::from(err.as_str()));
+                    set_status(&ui, err, true);
+                }
+            }
+        });
+    }
+
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_gh_retro_install(move |target| {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            let target_s = target.to_string();
+            ui.set_gh_busy(true);
+            ui.set_gh_status(SharedString::from(format!(
+                "Installing '{target_s}' into /data/flatpak (Flathub)..."
+            )));
+            let thread_ui = ui.as_weak();
+            std::thread::spawn(move || {
+                let res = retro_suite_install(&target_s);
+                let _ = slint::invoke_from_event_loop(move || {
+                    if let Some(ui) = thread_ui.upgrade() {
+                        ui.set_gh_busy(false);
+                        refresh_retro_cdemu_state(&ui);
+                        match res {
+                            Ok(msg) => {
+                                let brief = msg.lines().last().unwrap_or("Installed successfully.").to_string();
+                                ui.set_gh_status(SharedString::from(brief.as_str()));
+                                set_status(&ui, brief, false);
+                            }
+                            Err(err) => {
+                                ui.set_gh_status(SharedString::from(err.as_str()));
+                                set_status(&ui, err, true);
+                            }
+                        }
+                    }
+                });
+            });
+        });
+    }
+
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_gh_retro_launch(move |target, extra| {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            match retro_suite_launch_detached(target.as_str(), extra.as_str()) {
+                Ok(msg) => {
+                    ui.set_gh_status(SharedString::from(msg.as_str()));
+                    set_status(&ui, msg, false);
+                }
+                Err(err) => {
+                    ui.set_gh_status(SharedString::from(err.as_str()));
+                    set_status(&ui, err, true);
+                }
+            }
         });
     }
 

@@ -80,6 +80,10 @@ impl Default for ProtonOverview {
 /// Derive a crisp monogram icon label and accent RGB color for a Store app tile.
 pub fn store_icon_meta(id: &str, name: &str, category: &str) -> (String, (u8, u8, u8)) {
     match id {
+        "google-chrome" => ("CHR".to_string(), (37, 99, 235)),
+        "86box" => ("86B".to_string(), (14, 165, 233)),
+        "dosbox-x" => ("3FX".to_string(), (124, 58, 237)),
+        "bottles" => ("BTL".to_string(), (225, 29, 72)),
         "steam" => ("STM".to_string(), (29, 78, 216)),
         "heroic" => ("HGL".to_string(), (3, 105, 161)),
         "lutris" => ("LUT".to_string(), (217, 119, 6)),
@@ -462,17 +466,17 @@ pub fn sync_store_catalog_blocking(url: &str) -> Result<(usize, String), String>
 pub struct BrowserOverview {
     pub default_browser: String,
     pub epiphany_installed: bool,
-    pub firefox_installed: bool,
+    pub chrome_installed: bool,
     pub chromium_installed: bool,
 }
 
 impl Default for BrowserOverview {
     fn default() -> Self {
         Self {
-            default_browser: "epiphany".to_string(),
+            default_browser: "chromium".to_string(),
             epiphany_installed: true,
-            firefox_installed: false,
-            chromium_installed: false,
+            chrome_installed: false,
+            chromium_installed: true,
         }
     }
 }
@@ -486,7 +490,7 @@ pub fn parse_browser_status(raw: &str) -> BrowserOverview {
         match k.trim() {
             "default_browser" if !v.trim().is_empty() => ov.default_browser = v.trim().to_string(),
             "epiphany_installed" => ov.epiphany_installed = v.trim() == "1",
-            "firefox_installed" => ov.firefox_installed = v.trim() == "1",
+            "chrome_installed" => ov.chrome_installed = v.trim() == "1",
             "chromium_installed" => ov.chromium_installed = v.trim() == "1",
             _ => {}
         }
@@ -511,28 +515,37 @@ pub fn read_browser_overview() -> BrowserOverview {
 }
 
 pub fn install_native_browser_blocking(browser: &str) -> Result<String, String> {
-    if !matches!(browser, "firefox" | "chromium") {
-        return Err(format!("Unsupported browser '{browser}'. Choose firefox or chromium."));
+    if !matches!(browser, "chrome" | "chromium") {
+        return Err(format!("Unsupported browser '{browser}'. Choose chrome or chromium."));
     }
     if !cfg!(target_os = "linux") {
-        return Err("Native browser installation is only available inside UniCore OS".to_string());
+        return Err("Browser installation is only available inside UniCore OS".to_string());
     }
-    let out = Command::new("doas")
-        .args([SYS_HELPER_BIN, "browser-install", browser])
-        .stdin(Stdio::null())
-        .output()
-        .map_err(|e| format!("Failed to invoke browser installer: {e}"))?;
+    let out = if browser == "chrome" {
+        Command::new("/usr/libexec/unicore-browser-mgr")
+            .args(["install", "chrome"])
+            .stdin(Stdio::null())
+            .output()
+            .map_err(|e| format!("Failed to invoke Google Chrome installer: {e}"))?
+    } else {
+        Command::new("doas")
+            .args([SYS_HELPER_BIN, "browser-install", browser])
+            .stdin(Stdio::null())
+            .output()
+            .map_err(|e| format!("Failed to invoke browser installer: {e}"))?
+    };
     let stdout = String::from_utf8_lossy(&out.stdout).trim().to_string();
     let stderr = String::from_utf8_lossy(&out.stderr).trim().to_string();
     if !out.status.success() {
         return Err(if !stderr.is_empty() { stderr } else { stdout });
     }
     let _ = set_default_browser(browser);
-    Ok(format!("Installed {browser} (native Wayland) and set as default browser"))
+    let label = if browser == "chrome" { "Google Chrome" } else { "Chromium" };
+    Ok(format!("Installed {label} (Wayland) and set as default browser"))
 }
 
 pub fn set_default_browser(browser: &str) -> Result<String, String> {
-    if !matches!(browser, "epiphany" | "firefox" | "chromium") {
+    if !matches!(browser, "epiphany" | "chrome" | "chromium") {
         return Err(format!("Unsupported default browser '{browser}'"));
     }
     const MGR: &str = "/usr/libexec/unicore-browser-mgr";

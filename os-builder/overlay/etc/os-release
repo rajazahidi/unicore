@@ -1,6 +1,6 @@
 NAME="UniCore OS"
 ID=unicore
 ID_LIKE=alpine
-VERSION_ID="2.1.0"
-PRETTY_NAME="UniCore OS 2.1.0 (Windows 11 Desktop & Animated Boot Edition)"
+VERSION_ID="2.2.0"
+PRETTY_NAME="UniCore OS 2.2.0 (Chrome & Retro PC Gaming Suite Edition)"
 HOME_URL="https://github.com/rajazahidi/unicore"

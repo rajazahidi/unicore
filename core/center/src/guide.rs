@@ -87,8 +87,10 @@ pub fn bilingual_guide_chapters(lang: UiLang) -> Vec<GuideChapter> {
                 subtitle: "Unified Game Hub, Simplified Legacy Auto-Tune, Gamepad & Cloud Saves".to_string(),
                 body: "\
 • Double-click any desktop .exe/.msi, MS-DOS .exe, CD .iso, .zip, or mobile .apk package to run it cleanly inside an isolated UniCore sandbox.\n\
-• Open Unified Game Hub (--games) to launch all Classic 2D/3D, DOS, Steam, Heroic, Lutris, RetroArch, and mobile games from one place.\n\
-• For vintage 1995–2008 titles, simply choose one plain-language Auto-Tune preset (Smart Auto, 90s 2D Classic, 2000s 3D Classic, Retro DOS, or Ultra-Safe Legacy) — UniCore configures 60 FPS cap, 1-Core CPU lock, sharp 4:3 scaling, and CD .iso mounting automatically.\n\
+• Open Unified Game Hub (--games) or Retro PC & Virtual CD Suite (--retro-suite) to launch 86Box (with pre-embedded official v6.0 hardware ROM pack & Win98 SE 3dfx VM profile), DOSBox-X (3dfx Voodoo Glide for EF2000 / Archimedean Dynasty / MechWarrior 2), Lutris & Bottles (WinXP & 2D RTS such as 7th Legion), Steam, RetroArch, and mobile games from one place.\n\
+• Mount vintage optical CD images (.bin/.cue, .mdf/.mds, .nrg, .ccd, .iso) with full Red Book CD-DA background music and SCSI /dev/sr0 presence using built-in Native CDEmu (right-click any CD image in Computer Explorer or use Game Hub -> Retro PC & CD-ROM; 0 MB idle RAM when ejected).\n\
+• Browse the web with pre-installed Chromium Wayland or 1-click Official Google Chrome (com.google.Chrome).\n\
+• For vintage 1995–2008 titles, simply choose one plain-language Auto-Tune preset (Smart Auto, 90s 2D Classic, 2000s 3D Classic, Retro DOS, or Ultra-Safe Legacy) — UniCore configures 60 FPS cap, 1-Core CPU lock, sharp 4:3 scaling, and CD mounting automatically.\n\
 • Plug in standard USB/Bluetooth gamepads in Gamepad Hub (--gamepad) and enable the Pure-Rust uinput Keyboard/Mouse Mapper for older games.\n\
 • Enable Auto-Backup Game Saves (--saves) to keep 5 local snapshots per game and sync them to your Cloud Drive.".to_string(),
                 tip: "Tip: Game Mode & MangoHud FPS overlay can be toggled right inside Unified Game Hub.".to_string(),
@@ -156,8 +158,10 @@ pub fn bilingual_guide_chapters(lang: UiLang) -> Vec<GuideChapter> {
                 subtitle: "Hab Game Bersepadu, Auto-Talaan Game Lama 1-Klik, Gamepad & Cloud Save".to_string(),
                 body: "\
 • Klik dua kali mana-mana fail desktop .exe/.msi, MS-DOS, CD .iso, .zip atau pakej mudah alih .apk untuk menjalankannya dalam sandbox terasing.\n\
-• Buka Hab Permainan (--games) untuk melihat dan melancarkan semua game klasik 2D/3D, DOS, Steam, Heroic, Lutris, RetroArch, dan mudah alih di satu tempat.\n\
-• Untuk game klasik 1995–2008, pilih satu profil Auto-Talaan mudah (Auto Pintar, Klasik 2D 90-an, Klasik 3D 2000-an, Retro DOS, atau Mod Selamat) — had 60 FPS, kunci 1 teras CPU, nisbah 4:3 & lekap CD .iso dilaras secara automatik.\n\
+• Buka Hab Permainan (--games) atau Suite Retro PC & CD Maya (--retro-suite) untuk melancarkan 86Box (bersama pek ROM perkakasan rasmi v6.0 terbenam & templat Win98 SE 3dfx), DOSBox-X (3dfx Voodoo Glide untuk EF2000 / Archimedean Dynasty / MechWarrior 2), Lutris & Bottles (game zaman XP & RTS 2D seperti 7th Legion), Steam, RetroArch dan mudah alih di satu tempat.\n\
+• Lekap imej CD lama (.bin/.cue, .mdf/.mds, .nrg, .ccd, .iso) lengkap dengan muzik latar CD-DA Red Book dan pemacu SCSI /dev/sr0 melalui CDEmu Natif terbenam (klik kanan fail CD dalam Penjelajah Komputer atau melalui Hab Permainan -> Retro PC & CD-ROM; 0 MB RAM terbiar selepas dikeluarkan).\n\
+• Layari web dengan Chromium Wayland terbenam atau Google Chrome Rasmi 1-klik (com.google.Chrome).\n\
+• Untuk game klasik 1995–2008, pilih satu profil Auto-Talaan mudah (Auto Pintar, Klasik 2D 90-an, Klasik 3D 2000-an, Retro DOS, atau Mod Selamat) — had 60 FPS, kunci 1 teras CPU, nisbah 4:3 & lekap CD dilaras secara automatik.\n\
 • Sambungkan pengawal USB/Bluetooth di Panel Gamepad (--gamepad) dan hidupkan Pemeta Kekunci/Tetikus Rust (uinput) bagi game lama.\n\
 • Aktifkan Auto-Sandar Save (--saves) untuk menyimpan 5 salinan tempatan setiap game serta sync terus ke Pemacu Awan anda.".to_string(),
                 tip: "Tip: Mod Permainan & paparan FPS MangoHud boleh dihidupkan terus di dalam Hab Permainan.".to_string(),

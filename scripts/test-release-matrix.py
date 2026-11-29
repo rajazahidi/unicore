@@ -683,7 +683,63 @@ grep -q '^XKB_DEFAULT_LAYOUT=my$' /home/unicore/.config/labwc/environment
 grep -q '#f1f5f9' /home/unicore/.config/waybar/style.css
 grep -q 'border-radius: 14px' /home/unicore/.config/waybar/style.css
 
-echo "[4/5] Capturing 25 clean unstacked live Wayland & Boot Splash screenshots across all menus & hubs..."
+echo "[4/5] Verifying v2.2.0 Chrome/Chromium (Zero Firefox), Native CDEmu (vhba.ko) & 86Box v6.0 ROMs + Capturing 27 Screenshots..."
+# Verify zero Firefox & pre-installed Chromium Wayland + Google Chrome smart launcher
+if command -v firefox >/dev/null 2>&1; then
+    echo "ERROR: Firefox binary must not exist in UniCore OS v2.2.0+"
+    exit 1
+fi
+command -v chromium >/dev/null 2>&1
+chromium --version
+test -x /usr/bin/google-chrome
+test -x /usr/bin/unicore-browser
+/usr/libexec/unicore-browser-mgr status | grep -q '^chromium_installed=1$'
+if /usr/libexec/unicore-browser-mgr status | grep -q 'firefox_installed'; then
+    echo "ERROR: unicore-browser-mgr still emits firefox_installed"
+    exit 1
+fi
+! grep -qi 'firefox' /usr/share/unicore/catalog.json
+grep -q '"com.google.Chrome"' /usr/share/unicore/catalog.json
+grep -q '"net._86box._86Box"' /usr/share/unicore/catalog.json
+grep -q '"com.dosbox_x.DOSBox-X"' /usr/share/unicore/catalog.json
+grep -q '"com.usebottles.bottles"' /usr/share/unicore/catalog.json
+grep -q '"net.lutris.Lutris"' /usr/share/unicore/catalog.json
+
+# Verify official 86Box v6.0 hardware ROM pack & pre-tuned Win98 SE 3dfx / DOSBox-X 3dfx templates
+test -d /usr/share/86Box/roms
+ROM_CNT="$(find /usr/share/86Box/roms -type f | wc -l)"
+echo "Embedded 86Box hardware ROM files: ${ROM_CNT}"
+[ "${ROM_CNT}" -gt 50 ]
+test -f /usr/share/unicore/retro-templates/win98se-3dfx/86box.cfg
+test -f /usr/share/unicore/retro-templates/dosbox-x-3dfx.conf
+su -s /bin/sh unicore -c '/usr/libexec/unicore-retro-suite status' | grep -q '^roms_installed=1$'
+su -s /bin/sh unicore -c '/usr/libexec/unicore-retro-suite prepare-win98'
+test -f /home/unicore/RetroPC/Win98SE/86box.cfg
+test -f /home/unicore/RetroPC/Win98SE/win98se.img
+
+# Verify Real Native CDEmu Virtual CD-ROM (vhba.ko + libmirage + cdemu-daemon + cdemu + 0 MB idle)
+test -x /usr/bin/cdemu
+test -x /usr/bin/cdemu-daemon
+modinfo vhba >/dev/null
+mkdir -p /tmp/qa_cd
+dd if=/dev/zero of=/tmp/qa_cd/test_disc.bin bs=2352 count=16 >/dev/null 2>&1
+cat <<'EOF_CUE' > /tmp/qa_cd/test_disc.cue
+FILE "test_disc.bin" BINARY
+  TRACK 01 MODE1/2352
+    INDEX 01 00:00:00
+EOF_CUE
+chown -R unicore:unicore /tmp/qa_cd
+su -s /bin/sh unicore -c '/usr/libexec/unicore-cdemu load /tmp/qa_cd/test_disc.cue 0'
+su -s /bin/sh unicore -c 'DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus cdemu status' | grep -qiE '^[[:space:]]*0[[:space:]]+True'
+ls /dev/sr* >/dev/null 2>&1
+su -s /bin/sh unicore -c '/usr/libexec/unicore-cdemu status' | grep -q '^daemon_running=1$'
+su -s /bin/sh unicore -c '/usr/libexec/unicore-cdemu unload all'
+if pgrep -x cdemu-daemon >/dev/null 2>&1; then
+    echo "ERROR: cdemu-daemon still running after unload all (violates 0 MB idle)"
+    exit 1
+fi
+rm -rf /tmp/qa_cd
+
 # Verify v2.1.0 30 FPS Animated Boot Logo Splash binary, 0-MB idle handoff & headless frame render
 test -x /usr/sbin/unicore-bootsplash
 test -x /usr/libexec/unicore-bootsplash-ctl
@@ -792,11 +848,15 @@ su -s /bin/sh unicore -c 'export HOME=/home/unicore XDG_RUNTIME_DIR=/run/user/10
 su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v210_start_dark.png --start-menu'
 su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v210_quick_dark.png --quick-settings'
 su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v210_center.png --tab apps'
+su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v220_retro_suite.png --retro-suite'
+su -s /bin/sh unicore -c '/tmp/qa_snap.sh /tmp/v220_store.png --tab store'
 rm -f /tmp/qa_snap.sh
 test -s /tmp/v210_clean_desktop.png
 test -s /tmp/v210_start_dark.png
 test -s /tmp/v210_quick_dark.png
 test -s /tmp/v210_center.png
+test -s /tmp/v220_retro_suite.png
+test -s /tmp/v220_store.png
 # Verify Start Menu & Quick Settings visibly rendered (must differ substantially in PNG byte size from bare desktop!)
 CLEAN_SZ="$(wc -c < /tmp/v210_clean_desktop.png)"
 START_SZ="$(wc -c < /tmp/v210_start_dark.png)"
@@ -900,6 +960,12 @@ echo "===PNG_QUICK_DARK_B64_END==="
 echo "===PNG_CENTER_B64_START==="
 base64 /tmp/v210_center.png
 echo "===PNG_CENTER_B64_END==="
+echo "===PNG_RETRO_SUITE_B64_START==="
+base64 /tmp/v220_retro_suite.png
+echo "===PNG_RETRO_SUITE_B64_END==="
+echo "===PNG_STORE_B64_START==="
+base64 /tmp/v220_store.png
+echo "===PNG_STORE_B64_END==="
 
 echo "[5/5] Testing Ed25519 Release Manifest Signing & Tamper Rejection..."
 mkdir -p /tmp/ed25519_qa
@@ -1033,6 +1099,8 @@ printf '\n===GATE1_OK===\n'
             ("START_DARK", "desktop_v210_start_dark.png", "v2.1.0 Frameless Windows 11 Start Menu"),
             ("QUICK_DARK", "desktop_v210_quick_dark.png", "v2.1.0 Frameless Quick Settings"),
             ("CENTER", "desktop_v210_center.png", "v2.1.0 Main Center Left Sidebar"),
+            ("RETRO_SUITE", "desktop_v220_retro_suite.png", "v2.2.0 Retro PC & CDEmu Suite"),
+            ("STORE", "desktop_v220_store.png", "v2.2.0 Store (Chrome & Retro Apps)"),
         ]:
             mm = re.search(
                 rf"===PNG_{tag_key}_B64_START===\s*(.*?)\s*===PNG_{tag_key}_B64_END===",
@@ -1043,7 +1111,7 @@ printf '\n===GATE1_OK===\n'
                 raise RuntimeError(f"Missing {label} screenshot payload in Gate 1 output")
             with open(os.path.join(os.path.dirname(SCREENSHOT_DEST), fname), "wb") as f:
                 f.write(base64.b64decode(re.sub(r"\s+", "", mm.group(1))))
-        print(f"    [PASS] Gate 1 passed! 25 Screenshots saved in {os.path.dirname(SCREENSHOT_DEST)}")
+        print(f"    [PASS] Gate 1 passed! 27 Screenshots saved in {os.path.dirname(SCREENSHOT_DEST)}")
     finally:
         h.close()
 

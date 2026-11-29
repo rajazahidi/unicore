@@ -1475,6 +1475,18 @@ export component MainWindow inherits Window {
     in-out property <bool> gh-save-auto: false;
     in-out property <string> gh-save-cloud-remote: "";
     in-out property <[GameSaveRow]> gh-save-archives: [];
+    // v2.2.0 Native CDEmu Virtual CD-ROM & Essential Retro PC Suite (86Box + ROMs, DOSBox-X, Lutris, Bottles)
+    in-out property <bool> gh-cdemu-ready: false;
+    in-out property <bool> gh-cdemu-active: false;
+    in-out property <string> gh-cdemu-summary: "Idle (0 MB RAM) — Supports .bin/.cue, .mdf/.mds, .nrg, .ccd, .iso";
+    in-out property <string> gh-cdemu-image-input: "";
+    in-out property <int> gh-retro-roms-count: 0;
+    in-out property <bool> gh-retro-box86-ok: false;
+    in-out property <bool> gh-retro-dosbox-x-ok: false;
+    in-out property <bool> gh-retro-lutris-ok: false;
+    in-out property <bool> gh-retro-bottles-ok: false;
+    in-out property <bool> gh-retro-chrome-ok: false;
+    in-out property <string> gh-retro-win98-iso: "";
 
     // App Catalog / Store state (Tab 4)
     in-out property <[StoreEntry]> store-entries: [];
@@ -1489,9 +1501,9 @@ export component MainWindow inherits Window {
     in-out property <bool> store-busy: false;
     in-out property <string> store-status: "";
     in-out property <string> store-sync-url: "";
-    in-out property <string> store-browser-default: "epiphany";
-    in-out property <bool> store-firefox-installed: false;
-    in-out property <bool> store-chromium-installed: false;
+    in-out property <string> store-browser-default: "chromium";
+    in-out property <bool> store-chrome-installed: false;
+    in-out property <bool> store-chromium-installed: true;
 
     // Callbacks handled by Rust backend
     callback select-app(int);
@@ -1584,6 +1596,11 @@ export component MainWindow inherits Window {
     callback gh-open-tester();
     callback gh-save-policy(bool, string);
     callback gh-sync-cloud();
+    callback gh-cdemu-mount(string);
+    callback gh-cdemu-eject();
+    callback gh-retro-install(string);
+    callback gh-retro-launch(string, string);
+    callback gh-retro-prepare-win98(string);
     callback guide-select-chapter(int);
     callback guide-run-security-audit();
     callback fam-refresh();
@@ -3817,7 +3834,7 @@ export component MainWindow inherits Window {
                             overflow: elide;
                         }
                         Text {
-                            text: "Win98/XP • MS-DOS • Steam • Heroic • Lutris • RetroArch • Android • Gamepad Mapper • Cloud Saves";
+                            text: "86Box + ROMs • DOSBox-X 3dfx • Lutris & Bottles • CDEmu Virtual CD • Steam • Gamepad • Cloud Saves";
                             color: #fae8ff;
                             font-size: 11px;
                             overflow: elide;
@@ -3837,6 +3854,11 @@ export component MainWindow inherits Window {
                     label: root.tr.gh-tab-library;
                     active: root.gh-subtab == 0;
                     clicked => { root.gh-subtab = 0; root.gh-refresh(); }
+                }
+                TabPill {
+                    label: "Retro PC & CD-ROM";
+                    active: root.gh-subtab == 3;
+                    clicked => { root.gh-subtab = 3; root.gh-refresh(); }
                 }
                 TabPill {
                     label: root.tr.gh-tab-gamepad;
@@ -3929,6 +3951,13 @@ export component MainWindow inherits Window {
                                         clicked => {
                                             root.gamehub-dialog-only = false;
                                             root.retro-wizard-only = true;
+                                        }
+                                    }
+                                    Button {
+                                        text: "Retro PC & CDEmu";
+                                        clicked => {
+                                            root.gh-subtab = 3;
+                                            root.gh-refresh();
                                         }
                                     }
                                     Button {
@@ -4207,6 +4236,267 @@ export component MainWindow inherits Window {
                                         overflow: elide;
                                     }
                                 }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Tab 3: v2.2.0 Retro PC & Native CDEmu Virtual CD-ROM Suite
+            if root.gh-subtab == 3 : ScrollView {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    spacing: 10px;
+                    alignment: start;
+
+                    // Card 1: Native CDEmu Virtual Optical CD-ROM Drive (0 MB Idle)
+                    Card {
+                        VerticalLayout {
+                            padding: 12px;
+                            spacing: 8px;
+                            Text {
+                                text: "CDEmu Virtual CD-ROM Drive (.bin/.cue, .mdf/.mds, .nrg, .ccd, .iso — Red Book CD-DA Music)";
+                                color: UiTheme.text-primary;
+                                font-size: 13px;
+                                font-weight: 700;
+                                overflow: elide;
+                            }
+                            InfoRow {
+                                label: "Drive Status:";
+                                value: root.gh-cdemu-summary;
+                                value-color: root.gh-cdemu-active ? UiTheme.text-ok : (root.gh-cdemu-ready ? UiTheme.text-accent : UiTheme.text-muted);
+                            }
+                            HorizontalLayout {
+                                spacing: 8px;
+                                LineEdit {
+                                    text <=> root.gh-cdemu-image-input;
+                                    placeholder-text: "Select game CD image (.cue, .bin, .mds, .mdf, .nrg, .iso) for Jane's / 7th Legion...";
+                                    horizontal-stretch: 1;
+                                }
+                                Button {
+                                    text: "Browse CD...";
+                                    enabled: !root.gh-busy;
+                                    clicked => { root.open-file-picker("cdemu-img"); }
+                                }
+                            }
+                            HorizontalLayout {
+                                spacing: 8px;
+                                Button {
+                                    text: "Mount Virtual CD (CDEmu)";
+                                    primary: true;
+                                    enabled: !root.gh-busy && root.gh-cdemu-image-input != "";
+                                    clicked => { root.gh-cdemu-mount(root.gh-cdemu-image-input); }
+                                }
+                                Button {
+                                    text: "Eject Virtual CD (0 MB Idle)";
+                                    enabled: !root.gh-busy && root.gh-cdemu-active;
+                                    clicked => { root.gh-cdemu-eject(); }
+                                }
+                                Rectangle { horizontal-stretch: 1; }
+                            }
+                        }
+                    }
+
+                    // Card 2: 86Box + Pre-Embedded Official v6.0 Hardware ROM Pack + Win98 SE 3dfx VM
+                    Card {
+                        VerticalLayout {
+                            padding: 12px;
+                            spacing: 8px;
+                            Text {
+                                text: "86Box Classic PC Emulator + Official v6.0 ROM Pack + Win98 SE (3dfx Voodoo3 AGP + SB16)";
+                                color: UiTheme.text-primary;
+                                font-size: 13px;
+                                font-weight: 700;
+                                overflow: elide;
+                            }
+                            InfoRow {
+                                label: "Built-In ROM Pack:";
+                                value: root.gh-retro-roms-count > 0 ? (root.gh-retro-roms-count + " official hardware ROMs embedded offline (/usr/share/86Box/roms)") : "Ready at /usr/share/86Box/roms";
+                                value-color: root.gh-retro-roms-count > 0 ? UiTheme.text-ok : UiTheme.text-accent;
+                            }
+                            InfoRow {
+                                label: "86Box Runtime:";
+                                value: root.gh-retro-box86-ok ? "Installed (net._86box._86Box) — Win98 SE 3dfx profile ready" : "Not installed yet (1-click Flathub install, 0 MB idle)";
+                                value-color: root.gh-retro-box86-ok ? UiTheme.text-ok : UiTheme.text-muted;
+                            }
+                            HorizontalLayout {
+                                spacing: 8px;
+                                LineEdit {
+                                    text <=> root.gh-retro-win98-iso;
+                                    placeholder-text: "Attach your own legal Windows 98 SE .iso image (optional, never pirated)...";
+                                    horizontal-stretch: 1;
+                                }
+                                Button {
+                                    text: "Browse Win98 ISO...";
+                                    enabled: !root.gh-busy;
+                                    clicked => { root.open-file-picker("win98-iso"); }
+                                }
+                            }
+                            HorizontalLayout {
+                                spacing: 8px;
+                                Button {
+                                    text: "Attach ISO & Prepare 4 GB VM";
+                                    enabled: !root.gh-busy;
+                                    clicked => { root.gh-retro-prepare-win98(root.gh-retro-win98-iso); }
+                                }
+                                if !root.gh-retro-box86-ok : Button {
+                                    text: "Install 86Box";
+                                    primary: true;
+                                    enabled: !root.gh-busy;
+                                    clicked => { root.gh-retro-install("86box"); }
+                                }
+                                if root.gh-retro-box86-ok : Button {
+                                    text: "Launch 86Box (Win98 SE 3dfx)";
+                                    primary: true;
+                                    enabled: !root.gh-busy;
+                                    clicked => { root.gh-retro-launch("86box-win98", root.gh-retro-win98-iso); }
+                                }
+                                Rectangle { horizontal-stretch: 1; }
+                            }
+                        }
+                    }
+
+                    // Card 3: DOSBox-X (3dfx Glide), Lutris & Bottles (XP & 2D RTS)
+                    Card {
+                        VerticalLayout {
+                            padding: 12px;
+                            spacing: 8px;
+                            Text {
+                                text: "DOSBox-X (3dfx Glide), Lutris & Bottles (WinXP / 2D RTS — 7th Legion, EF2000, MechWarrior 2)";
+                                color: UiTheme.text-primary;
+                                font-size: 13px;
+                                font-weight: 700;
+                                overflow: elide;
+                            }
+                            // Row: DOSBox-X
+                            Rectangle {
+                                height: 42px;
+                                border-radius: 6px;
+                                background: UiTheme.surface-subtle;
+                                HorizontalLayout {
+                                    padding-left: 10px;
+                                    padding-right: 8px;
+                                    spacing: 8px;
+                                    VerticalLayout {
+                                        alignment: center;
+                                        horizontal-stretch: 1;
+                                        Text {
+                                            text: "DOSBox-X (DOS / Early Win95 + 3dfx Voodoo Glide)";
+                                            color: UiTheme.text-primary;
+                                            font-size: 12px;
+                                            font-weight: 700;
+                                            overflow: elide;
+                                        }
+                                        Text {
+                                            text: "Pre-tuned for EF2000, Archimedean Dynasty & MechWarrior 2";
+                                            color: UiTheme.text-muted;
+                                            font-size: 10px;
+                                            overflow: elide;
+                                        }
+                                    }
+                                    Button {
+                                        text: root.gh-retro-dosbox-x-ok ? "Launch DOSBox-X" : "Install DOSBox-X";
+                                        primary: root.gh-retro-dosbox-x-ok;
+                                        enabled: !root.gh-busy;
+                                        clicked => {
+                                            if (root.gh-retro-dosbox-x-ok) {
+                                                root.gh-retro-launch("dosbox-x", "");
+                                            } else {
+                                                root.gh-retro-install("dosbox-x");
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            // Row: Lutris
+                            Rectangle {
+                                height: 42px;
+                                border-radius: 6px;
+                                background: UiTheme.surface-subtle;
+                                HorizontalLayout {
+                                    padding-left: 10px;
+                                    padding-right: 8px;
+                                    spacing: 8px;
+                                    VerticalLayout {
+                                        alignment: center;
+                                        horizontal-stretch: 1;
+                                        Text {
+                                            text: "Lutris (Windows XP & 2D RTS Game Manager)";
+                                            color: UiTheme.text-primary;
+                                            font-size: 12px;
+                                            font-weight: 700;
+                                            overflow: elide;
+                                        }
+                                        Text {
+                                            text: "Auto-configured with CDEmu CD-ROM passthrough for 7th Legion & Jane's";
+                                            color: UiTheme.text-muted;
+                                            font-size: 10px;
+                                            overflow: elide;
+                                        }
+                                    }
+                                    Button {
+                                        text: root.gh-retro-lutris-ok ? "Launch Lutris" : "Install Lutris";
+                                        primary: root.gh-retro-lutris-ok;
+                                        enabled: !root.gh-busy;
+                                        clicked => {
+                                            if (root.gh-retro-lutris-ok) {
+                                                root.gh-retro-launch("lutris", "");
+                                            } else {
+                                                root.gh-retro-install("lutris");
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            // Row: Bottles
+                            Rectangle {
+                                height: 42px;
+                                border-radius: 6px;
+                                background: UiTheme.surface-subtle;
+                                HorizontalLayout {
+                                    padding-left: 10px;
+                                    padding-right: 8px;
+                                    spacing: 8px;
+                                    VerticalLayout {
+                                        alignment: center;
+                                        horizontal-stretch: 1;
+                                        Text {
+                                            text: "Bottles (Isolated Win32 / WinXP / DXVK Sandboxes)";
+                                            color: UiTheme.text-primary;
+                                            font-size: 12px;
+                                            font-weight: 700;
+                                            overflow: elide;
+                                        }
+                                        Text {
+                                            text: "Manage dedicated classic game environments with custom DLLs & CDEmu access";
+                                            color: UiTheme.text-muted;
+                                            font-size: 10px;
+                                            overflow: elide;
+                                        }
+                                    }
+                                    Button {
+                                        text: root.gh-retro-bottles-ok ? "Launch Bottles" : "Install Bottles";
+                                        primary: root.gh-retro-bottles-ok;
+                                        enabled: !root.gh-busy;
+                                        clicked => {
+                                            if (root.gh-retro-bottles-ok) {
+                                                root.gh-retro-launch("bottles", "");
+                                            } else {
+                                                root.gh-retro-install("bottles");
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            HorizontalLayout {
+                                spacing: 8px;
+                                Button {
+                                    text: "1-Click Install All Essential Suite (Chrome + 86Box + DOSBox-X + Lutris + Bottles)";
+                                    primary: true;
+                                    enabled: !root.gh-busy;
+                                    clicked => { root.gh-retro-install("all"); }
+                                }
+                                Rectangle { horizontal-stretch: 1; }
                             }
                         }
                     }
@@ -6398,7 +6688,7 @@ export component MainWindow inherits Window {
                             horizontal-stretch: 1;
                             spacing: 0px;
                             Text { text: "UniCore"; color: UiTheme.text-primary; font-size: 13px; font-weight: 800; }
-                            Text { text: "v2.1.0"; color: UiTheme.text-muted; font-size: 10px; }
+                            Text { text: "v2.2.0"; color: UiTheme.text-muted; font-size: 10px; }
                         }
                         Rectangle {
                             width: 30px; height: 24px; y: 4px; border-radius: 5px;
@@ -9447,37 +9737,32 @@ export component MainWindow inherits Window {
                         spacing: 12px;
                         alignment: start;
 
-                        // 1-Click Native Wayland Web Browsers Strip (Epiphany / Firefox / Chromium)
+                        // 1-Click Web Browsers Strip (Google Chrome / Built-in Chromium / Epiphany Lite)
                         if root.store-category == "all" && root.store-search-query == "" : Card {
                             HorizontalLayout {
                                 padding: 10px;
                                 spacing: 8px;
                                 Text {
-                                    text: "Web Browsers (Native Wayland):";
+                                    text: "Web Browsers (Wayland):";
                                     color: UiTheme.text-primary;
                                     font-size: 12px;
                                     font-weight: 700;
                                     vertical-alignment: center;
                                 }
                                 Button {
-                                    text: root.store-browser-default == "epiphany" ? "Epiphany (Default)" : "Use Epiphany";
-                                    enabled: !root.store-busy && root.store-browser-default != "epiphany";
-                                    clicked => { root.set-default-browser("epiphany"); }
-                                }
-                                Button {
-                                    text: root.store-firefox-installed ? (root.store-browser-default == "firefox" ? "Firefox (Default)" : "Use Firefox") : "1-Click Install Firefox";
-                                    primary: !root.store-firefox-installed;
-                                    enabled: !root.store-busy && !(root.store-firefox-installed && root.store-browser-default == "firefox");
+                                    text: root.store-chrome-installed ? (root.store-browser-default == "chrome" ? "Google Chrome (Default)" : "Use Google Chrome") : "1-Click Install Google Chrome";
+                                    primary: !root.store-chrome-installed;
+                                    enabled: !root.store-busy && !(root.store-chrome-installed && root.store-browser-default == "chrome");
                                     clicked => {
-                                        if (root.store-firefox-installed) {
-                                            root.set-default-browser("firefox");
+                                        if (root.store-chrome-installed) {
+                                            root.set-default-browser("chrome");
                                         } else {
-                                            root.install-native-browser("firefox");
+                                            root.install-native-browser("chrome");
                                         }
                                     }
                                 }
                                 Button {
-                                    text: root.store-chromium-installed ? (root.store-browser-default == "chromium" ? "Chromium (Default)" : "Use Chromium") : "1-Click Install Chromium";
+                                    text: root.store-chromium-installed ? (root.store-browser-default == "chromium" ? "Chromium (Default)" : "Use Chromium") : "Install Chromium";
                                     enabled: !root.store-busy && !(root.store-chromium-installed && root.store-browser-default == "chromium");
                                     clicked => {
                                         if (root.store-chromium-installed) {
@@ -9486,6 +9771,11 @@ export component MainWindow inherits Window {
                                             root.install-native-browser("chromium");
                                         }
                                     }
+                                }
+                                Button {
+                                    text: root.store-browser-default == "epiphany" ? "Epiphany Lite (Default)" : "Epiphany Lite";
+                                    enabled: !root.store-busy && root.store-browser-default != "epiphany";
+                                    clicked => { root.set-default-browser("epiphany"); }
                                 }
                             }
                         }

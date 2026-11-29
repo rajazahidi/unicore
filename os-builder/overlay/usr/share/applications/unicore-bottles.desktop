@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Bottles (XP & Classic Win32)
+Name[ms]=Bottles (Game XP & Win32 Klasik)
+Comment=Isolated Wine/DXVK/cnc-ddraw runner for XP games & 2D RTS classics like 7th Legion
+Exec=/usr/bin/unicore-bottles
+Icon=applications-games
+Terminal=false
+Categories=Game;
+StartupNotify=true

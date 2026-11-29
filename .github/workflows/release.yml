@@ -258,6 +258,16 @@ jobs:
               fi
             '
 
+      - name: Fetch CDEmu upstream source & official 86Box v6.0 hardware ROM pack (${{ matrix.arch }})
+        run: |
+          set -eu
+          mkdir -p /tmp/retro-assets
+          curl -fsSL --retry 3 --retry-delay 2 -o /tmp/retro-assets/cdemu.tar.gz \
+            https://github.com/cdemu/cdemu/archive/refs/heads/master.tar.gz
+          curl -fsSL --retry 3 --retry-delay 2 -o /tmp/retro-assets/86box-roms-v6.0.tar.gz \
+            https://github.com/86Box/roms/archive/refs/tags/v6.0.tar.gz
+          ls -lh /tmp/retro-assets/
+
       - name: Build UniCore OS image, Secure Boot MOK signing & signed OTA manifest (${{ matrix.arch }})
         env:
           UNICORE_RELEASE_KEY: ${{ secrets.UNICORE_RELEASE_KEY }}
@@ -267,7 +277,7 @@ jobs:
         run: |
           set -eu
           TARGET_ARCH="${{ matrix.arch }}"
-          mkdir -p /tmp/unicore-keys /tmp/win32-assets /tmp/arm64-rt os-builder/out
+          mkdir -p /tmp/unicore-keys /tmp/win32-assets /tmp/arm64-rt /tmp/retro-assets os-builder/out
           EXTRA_ENV=""
           if [ -n "${UNICORE_RELEASE_PUB}" ]; then
             printf '%s\n' "${UNICORE_RELEASE_PUB}" | tr -d '\r' > /tmp/unicore-keys/update.pub
@@ -300,6 +310,7 @@ jobs:
             -v "/tmp/unicore-shim:/work/shim:ro" \
             -v "/tmp/win32-assets:/work/win32-assets:ro" \
             -v "/tmp/arm64-rt:/work/arm64-rt:ro" \
+            -v "/tmp/retro-assets:/work/retro-assets:ro" \
             -e "TARGET_ARCH=${TARGET_ARCH}" \
             -e "FIRMWARE_PROFILE_OVERRIDE=${{ github.event.inputs.firmware_profile || 'slim' }}" \
             -e "UNILOAD_BIN_OVERRIDE=/work/target/${TARGET_ARCH}-unknown-linux-musl/release/uniload" \
@@ -309,6 +320,8 @@ jobs:
             -e "RESONANCE_TEST_OVERRIDE=/work/os-builder/out/ci-bins/unicore-resonance-test" \
             -e "BOOTSPLASH_BIN_OVERRIDE=/work/os-builder/out/ci-bins/unicore-bootsplash" \
             -e "WINETRICKS_SCRIPT_OVERRIDE=/work/win32-assets/winetricks" \
+            -e "CDEMU_TARBALL_OVERRIDE=/work/retro-assets/cdemu.tar.gz" \
+            -e "BOX86_ROMS_TARBALL_OVERRIDE=/work/retro-assets/86box-roms-v6.0.tar.gz" \
             -e "SHIM_DIR_OVERRIDE=/work/shim" \
             ${EXTRA_ENV} \
             alpine:3.22 /bin/sh -c "

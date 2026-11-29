@@ -1,6 +1,6 @@
 [package]
 name = "unicore-aegis-vpn"
-version = "2.1.0"
+version = "2.2.0"
 edition = "2021"
 description = "UniCore OS native AegisTunnel VPN daemon & CLI (WireGuard + AmneziaWG Anti-DPI + REALITY TCP/443 + Hybrid Post-Quantum ML-KEM-768 + Local DNS Sinkhole)"
 

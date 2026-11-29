@@ -1,12 +1,13 @@
 #!/bin/sh
-# UniCore OS 1-Click Native Mainstream Browser Manager (Epiphany / Firefox / Chromium).
-# Keeps the base ISO lightweight (~1.2 GB) while enabling 1-click native Wayland Firefox/Chromium.
+# UniCore OS 1-Click Web Browser Manager (Google Chrome Official / Native Wayland Chromium / Epiphany Lite).
+# Firefox is completely removed from UniCore OS v2.2.0+.
 set -eu
 
 ARCH="$(uname -m 2>/dev/null || echo x86_64)"
 CACHE_DIR="/data/browsers/apk-cache"
 EXTRA_CONF="/data/unicore/extra-browsers.conf"
 USER_HOME="${HOME:-/home/unicore}"
+export FLATPAK_USER_DIR="${UNICORE_FLATPAK_DIR:-/data/flatpak}"
 if [ -d /data/home ]; then
     DEFAULT_CONF="/data/home/.config/unicore/default-browser"
     APPS_DIR="/data/home/applications"
@@ -18,7 +19,17 @@ fi
 is_installed() {
     case "$1" in
         epiphany) command -v epiphany >/dev/null 2>&1 ;;
-        firefox) command -v firefox >/dev/null 2>&1 ;;
+        chrome)
+            if command -v flatpak >/dev/null 2>&1; then
+                if [ "$(id -u)" -eq 0 ] && id -u unicore >/dev/null 2>&1; then
+                    su -s /bin/sh unicore -c "FLATPAK_USER_DIR='${FLATPAK_USER_DIR}' flatpak --user info com.google.Chrome" >/dev/null 2>&1
+                else
+                    flatpak --user info com.google.Chrome >/dev/null 2>&1
+                fi
+            else
+                return 1
+            fi
+            ;;
         chromium) command -v chromium >/dev/null 2>&1 || command -v chromium-browser >/dev/null 2>&1 ;;
         *) return 1 ;;
     esac
@@ -32,14 +43,20 @@ current_default() {
             return 0
         fi
     fi
-    printf 'epiphany\n'
+    if is_installed chrome; then
+        printf 'chrome\n'
+    elif is_installed chromium; then
+        printf 'chromium\n'
+    else
+        printf 'epiphany\n'
+    fi
 }
 
 ensure_apk_repos() {
     if [ ! -f /etc/apk/repositories ] || ! grep -q '/community' /etc/apk/repositories 2>/dev/null; then
         cat <<'EOF' > /etc/apk/repositories
-http://dl-cdn.alpinelinux.org/alpine/v3.20/main
-http://dl-cdn.alpinelinux.org/alpine/v3.20/community
+https://dl-cdn.alpinelinux.org/alpine/v3.22/main
+https://dl-cdn.alpinelinux.org/alpine/v3.22/community
 EOF
     fi
 }
@@ -48,15 +65,15 @@ write_shortcut() {
     b="$1"
     mkdir -p "${APPS_DIR}"
     case "${b}" in
-        firefox)
-            cat <<'EOF' > "${APPS_DIR}/unicore-browser-firefox.desktop"
+        chrome)
+            cat <<'EOF' > "${APPS_DIR}/unicore-browser-chrome.desktop"
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=Firefox Web Browser
-Comment=Fast native Wayland web browser (installed via UniCore OS)
-Exec=env MOZ_ENABLE_WAYLAND=1 firefox %U
-Icon=firefox
+Name=Google Chrome
+Comment=Official Google Chrome Web Browser on Wayland (Widevine DRM + Google Sync)
+Exec=/usr/bin/google-chrome %U
+Icon=web-browser
 Terminal=false
 Categories=Network;WebBrowser;
 MimeType=text/html;x-scheme-handler/http;x-scheme-handler/https;
@@ -68,7 +85,7 @@ EOF
 Type=Application
 Version=1.0
 Name=Chromium Web Browser
-Comment=Modern Chromium web browser on Wayland (installed via UniCore OS)
+Comment=Built-in native Wayland Chromium engine
 Exec=chromium --ozone-platform=wayland --enable-features=UseOzonePlatform %U
 Icon=chromium
 Terminal=false
@@ -87,46 +104,93 @@ shift || true
 case "${cmd}" in
     status)
         ep=0; is_installed epiphany && ep=1
-        ff=0; is_installed firefox && ff=1
+        gc=0; is_installed chrome && gc=1
         cr=0; is_installed chromium && cr=1
         def="$(current_default)"
-        printf 'default_browser=%s\nepiphany_installed=%s\nfirefox_installed=%s\nchromium_installed=%s\narch=%s\n' \
-            "${def}" "${ep}" "${ff}" "${cr}" "${ARCH}"
+        printf 'default_browser=%s\nepiphany_installed=%s\nchrome_installed=%s\nchromium_installed=%s\narch=%s\n' \
+            "${def}" "${ep}" "${gc}" "${cr}" "${ARCH}"
         ;;
 
     install)
         target="${1:-}"
         case "${target}" in
-            firefox|chromium) ;;
-            *) echo "Unsupported browser '${target}'. Choose firefox or chromium." >&2; exit 2 ;;
+            chrome)
+                if [ "${ARCH}" != "x86_64" ]; then
+                    echo "==> Google Chrome Linux binaries are x86_64-only; ensuring native Wayland Chromium on ${ARCH}..."
+                    if ! is_installed chromium; then
+                        [ "$(id -u)" -eq 0 ] || { echo "Installing Chromium requires root privileges." >&2; exit 1; }
+                        ensure_apk_repos
+                        mkdir -p "${CACHE_DIR}"
+                        apk add --cache-dir "${CACHE_DIR}" chromium
+                    fi
+                    write_shortcut chromium
+                    mkdir -p "$(dirname "${DEFAULT_CONF}")"
+                    printf 'chromium\n' > "${DEFAULT_CONF}"
+                    chown 1000:1000 "${DEFAULT_CONF}" 2>/dev/null || true
+                    echo "==> Chromium ready as Chrome-compatible Wayland browser on ${ARCH}!"
+                    exit 0
+                fi
+                echo "==> Installing official Google Chrome (com.google.Chrome via Flathub)..."
+                if [ "$(id -u)" -eq 0 ] && id -u unicore >/dev/null 2>&1; then
+                    su -s /bin/sh unicore -c "HOME=/home/unicore FLATPAK_USER_DIR='${FLATPAK_USER_DIR}' /usr/libexec/unicore-flatpak install com.google.Chrome"
+                    su -s /bin/sh unicore -c "mkdir -p /home/unicore/.var/app/com.google.Chrome/config && printf -- '--enable-features=UseOzonePlatform\n--ozone-platform=wayland\n' > /home/unicore/.var/app/com.google.Chrome/config/chrome-flags.conf"
+                else
+                    /usr/libexec/unicore-flatpak install com.google.Chrome
+                    mkdir -p "${USER_HOME}/.var/app/com.google.Chrome/config"
+                    printf -- '--enable-features=UseOzonePlatform\n--ozone-platform=wayland\n' > "${USER_HOME}/.var/app/com.google.Chrome/config/chrome-flags.conf"
+                fi
+                write_shortcut chrome
+                mkdir -p "$(dirname "${DEFAULT_CONF}")"
+                printf 'chrome\n' > "${DEFAULT_CONF}"
+                chown 1000:1000 "${DEFAULT_CONF}" 2>/dev/null || true
+                echo "==> Installed official Google Chrome on Wayland!"
+                ;;
+            chromium)
+                [ "$(id -u)" -eq 0 ] || { echo "Installing Chromium requires root privileges." >&2; exit 1; }
+                ensure_apk_repos
+                mkdir -p "${CACHE_DIR}" /data/unicore
+                echo "==> Installing native Wayland Chromium (${ARCH})..."
+                apk add --cache-dir "${CACHE_DIR}" chromium
+                write_shortcut chromium
+                touch "${EXTRA_CONF}"
+                grep -qx "chromium" "${EXTRA_CONF}" 2>/dev/null || printf 'chromium\n' >> "${EXTRA_CONF}"
+                echo "==> Installed Chromium cleanly!"
+                ;;
+            *)
+                echo "Unsupported browser '${target}'. Choose chrome or chromium." >&2
+                exit 2
+                ;;
         esac
-        [ "$(id -u)" -eq 0 ] || { echo "Installing browsers requires root privileges." >&2; exit 1; }
-        ensure_apk_repos
-        mkdir -p "${CACHE_DIR}" /data/unicore
-        echo "==> Installing native Wayland ${target} (${ARCH})..."
-        apk add --cache-dir "${CACHE_DIR}" "${target}"
-        write_shortcut "${target}"
-        touch "${EXTRA_CONF}"
-        grep -qx "${target}" "${EXTRA_CONF}" 2>/dev/null || printf '%s\n' "${target}" >> "${EXTRA_CONF}"
-        echo "==> Installed ${target} cleanly!"
         ;;
 
     remove)
         target="${1:-}"
         case "${target}" in
-            firefox|chromium) ;;
-            *) echo "Unsupported browser '${target}'. Choose firefox or chromium." >&2; exit 2 ;;
+            chrome)
+                if [ "$(id -u)" -eq 0 ] && id -u unicore >/dev/null 2>&1; then
+                    su -s /bin/sh unicore -c "HOME=/home/unicore FLATPAK_USER_DIR='${FLATPAK_USER_DIR}' /usr/libexec/unicore-flatpak uninstall com.google.Chrome" || true
+                else
+                    /usr/libexec/unicore-flatpak uninstall com.google.Chrome || true
+                fi
+                rm -f "${APPS_DIR}/unicore-browser-chrome.desktop"
+                ;;
+            chromium)
+                [ "$(id -u)" -eq 0 ] || { echo "Removing Chromium requires root privileges." >&2; exit 1; }
+                apk del chromium || true
+                rm -f "${APPS_DIR}/unicore-browser-chromium.desktop"
+                if [ -f "${EXTRA_CONF}" ]; then
+                    grep -vx "chromium" "${EXTRA_CONF}" > "${EXTRA_CONF}.tmp" 2>/dev/null || true
+                    mv -f "${EXTRA_CONF}.tmp" "${EXTRA_CONF}"
+                fi
+                ;;
+            *)
+                echo "Unsupported browser '${target}'. Choose chrome or chromium." >&2
+                exit 2
+                ;;
         esac
-        [ "$(id -u)" -eq 0 ] || { echo "Removing browsers requires root privileges." >&2; exit 1; }
-        apk del "${target}" || true
-        rm -f "${APPS_DIR}/unicore-browser-${target}.desktop"
-        if [ -f "${EXTRA_CONF}" ]; then
-            grep -vx "${target}" "${EXTRA_CONF}" > "${EXTRA_CONF}.tmp" 2>/dev/null || true
-            mv -f "${EXTRA_CONF}.tmp" "${EXTRA_CONF}"
-        fi
         if [ "$(current_default)" = "${target}" ]; then
             mkdir -p "$(dirname "${DEFAULT_CONF}")"
-            printf 'epiphany\n' > "${DEFAULT_CONF}"
+            if is_installed chromium; then printf 'chromium\n' > "${DEFAULT_CONF}"; else printf 'epiphany\n' > "${DEFAULT_CONF}"; fi
             chown 1000:1000 "${DEFAULT_CONF}" 2>/dev/null || true
         fi
         echo "==> Removed ${target}."
@@ -135,8 +199,8 @@ case "${cmd}" in
     set-default)
         target="${1:-}"
         case "${target}" in
-            epiphany|firefox|chromium) ;;
-            *) echo "Unsupported default browser '${target}'. Choose epiphany, firefox, or chromium." >&2; exit 2 ;;
+            epiphany|chrome|chromium) ;;
+            *) echo "Unsupported default browser '${target}'. Choose chrome, chromium, or epiphany." >&2; exit 2 ;;
         esac
         if ! is_installed "${target}"; then
             echo "Browser '${target}' is not installed yet." >&2
@@ -144,11 +208,12 @@ case "${cmd}" in
         fi
         mkdir -p "$(dirname "${DEFAULT_CONF}")"
         printf '%s\n' "${target}" > "${DEFAULT_CONF}"
+        chown 1000:1000 "${DEFAULT_CONF}" 2>/dev/null || true
         echo "Default browser set to ${target}."
         ;;
 
     *)
-        echo "Usage: unicore-browser-mgr <status|install <firefox|chromium>|remove <firefox|chromium>|set-default <epiphany|firefox|chromium>>" >&2
+        echo "Usage: unicore-browser-mgr <status|install <chrome|chromium>|remove <chrome|chromium>|set-default <chrome|chromium|epiphany>>" >&2
         exit 2
         ;;
 esac
