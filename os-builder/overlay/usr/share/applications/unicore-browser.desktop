@@ -1,11 +1,11 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=Google Chrome / Web Browser
-Name[ms]=Google Chrome / Pelayar Web
-Comment=Open UniCore OS Default Web Browser (Google Chrome / Wayland Chromium)
+Name=Google Chrome
+Name[ms]=Google Chrome
+Comment=Open Fragaria OS Web Browser (Google Chrome / Wayland Chromium)
 Exec=/usr/bin/unicore-browser %U
-Icon=web-browser
+Icon=fragaria-browser
 Terminal=false
 Categories=Network;WebBrowser;
 MimeType=x-scheme-handler/http;x-scheme-handler/https;text/html;application/xhtml+xml;

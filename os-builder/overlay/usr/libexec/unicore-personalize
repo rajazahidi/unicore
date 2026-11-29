@@ -738,9 +738,10 @@ EOF
                 swaybg -i "${UNICORE_WALLPAPER}" -m fill </dev/null >/dev/null 2>&1 &
             fi
             if [ -x /usr/libexec/fragaria-desktop-icons ]; then
-                pkill -x fragaria-desktop-icons >/dev/null 2>&1 || true
+                pkill -f '[f]ragaria-desktop-icons' >/dev/null 2>&1 || true
+                sleep 0.15
                 if [ "${UNICORE_DESKTOP_ICONS}" = "yes" ]; then
-                    /usr/libexec/fragaria-desktop-icons </dev/null >/tmp/fragaria-desktop-icons.log 2>&1 &
+                    GDK_BACKEND=wayland /usr/libexec/fragaria-desktop-icons </dev/null >/tmp/fragaria-desktop-icons.log 2>&1 &
                 fi
             fi
             if command -v waybar >/dev/null 2>&1 && pgrep -x waybar >/dev/null 2>&1; then

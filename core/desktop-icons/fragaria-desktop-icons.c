@@ -14,9 +14,12 @@
 #include <gtk/gtk.h>
 #include <gtk-layer-shell/gtk-layer-shell.h>
 #include <gio/gio.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
+#include <unistd.h>
 
 typedef struct {
     GtkWidget *window;
@@ -354,7 +357,7 @@ static void reload_desktop_icons(DesktopApp *app) {
 
         GtkWidget *evbox = gtk_event_box_new();
         gtk_event_box_set_visible_window(GTK_EVENT_BOX(evbox), FALSE);
-        gtk_widget_set_size_request(evbox, 88, 90);
+        gtk_widget_set_size_request(evbox, 88, 82);
         gtk_style_context_add_class(gtk_widget_get_style_context(evbox), "fragaria-icon-tile");
         g_object_set_data_full(G_OBJECT(evbox), "fragaria-path", g_strdup(it->path), g_free);
         g_signal_connect(evbox, "button-press-event", G_CALLBACK(on_child_button_press), app);
@@ -385,6 +388,7 @@ static void reload_desktop_icons(DesktopApp *app) {
 
     g_ptr_array_free(items, TRUE);
     gtk_widget_show_all(app->flowbox);
+    gtk_flow_box_unselect_all(GTK_FLOW_BOX(app->flowbox));
 }
 
 static gboolean debounced_reload(gpointer data) {
@@ -421,6 +425,36 @@ static void on_child_activated(GtkFlowBox *box, GtkFlowBoxChild *child, gpointer
     if (path) open_desktop_path(path);
 }
 
+static gboolean clear_initial_selection(gpointer data) {
+    DesktopApp *app = (DesktopApp *)data;
+    if (app && app->flowbox) {
+        gtk_flow_box_unselect_all(GTK_FLOW_BOX(app->flowbox));
+    }
+    return G_SOURCE_REMOVE;
+}
+
+static void enforce_single_instance(void) {
+    const char *rt = getenv("XDG_RUNTIME_DIR");
+    if (!rt || !rt[0]) rt = "/tmp";
+    char *pid_path = g_build_filename(rt, "fragaria-desktop-icons.pid", NULL);
+    FILE *rf = fopen(pid_path, "r");
+    if (rf) {
+        long old_pid = 0;
+        if (fscanf(rf, "%ld", &old_pid) == 1 && old_pid > 1 && old_pid != (long)getpid()) {
+            kill((pid_t)old_pid, SIGTERM);
+            struct timespec ts = {0, 150000000L};
+            nanosleep(&ts, NULL);
+        }
+        fclose(rf);
+    }
+    FILE *wf = fopen(pid_path, "w");
+    if (wf) {
+        fprintf(wf, "%ld\n", (long)getpid());
+        fclose(wf);
+    }
+    g_free(pid_path);
+}
+
 int main(int argc, char **argv) {
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--check") == 0) {
@@ -431,6 +465,9 @@ int main(int argc, char **argv) {
             return 0;
         }
     }
+
+    setenv("GDK_BACKEND", "wayland", 0);
+    enforce_single_instance();
 
     gtk_init(&argc, &argv);
 
@@ -448,6 +485,8 @@ int main(int argc, char **argv) {
     app.window = gtk_window_new(GTK_WINDOW_TOPLEVEL);
     gtk_window_set_title(GTK_WINDOW(app.window), "Fragaria Desktop");
     gtk_window_set_decorated(GTK_WINDOW(app.window), FALSE);
+    gtk_window_set_accept_focus(GTK_WINDOW(app.window), FALSE);
+    gtk_window_set_focus_on_map(GTK_WINDOW(app.window), FALSE);
     gtk_widget_set_app_paintable(app.window, TRUE);
 
     GdkScreen *screen = gtk_widget_get_screen(app.window);
@@ -496,7 +535,7 @@ int main(int argc, char **argv) {
     gtk_flow_box_set_homogeneous(GTK_FLOW_BOX(app.flowbox), TRUE);
     gtk_flow_box_set_selection_mode(GTK_FLOW_BOX(app.flowbox), GTK_SELECTION_SINGLE);
     gtk_flow_box_set_activate_on_single_click(GTK_FLOW_BOX(app.flowbox), FALSE);
-    gtk_flow_box_set_row_spacing(GTK_FLOW_BOX(app.flowbox), 8);
+    gtk_flow_box_set_row_spacing(GTK_FLOW_BOX(app.flowbox), 6);
     gtk_flow_box_set_column_spacing(GTK_FLOW_BOX(app.flowbox), 8);
     gtk_flow_box_set_max_children_per_line(GTK_FLOW_BOX(app.flowbox), 7);
     gtk_widget_set_halign(app.flowbox, GTK_ALIGN_START);
@@ -517,6 +556,7 @@ int main(int argc, char **argv) {
 
     g_signal_connect(app.window, "destroy", G_CALLBACK(gtk_main_quit), NULL);
     gtk_widget_show_all(app.window);
+    g_idle_add(clear_initial_selection, &app);
     gtk_main();
 
     if (app.monitor) g_object_unref(app.monitor);

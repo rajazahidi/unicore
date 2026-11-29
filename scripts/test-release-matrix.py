@@ -711,7 +711,9 @@ grep -q 'NAME="Fragaria OS"' /etc/os-release
 grep -q 'ID=fragaria' /etc/os-release
 grep -q 'Raja Zahidi bin Raja Abdullah' /etc/os-release
 grep -q 'rajazahidi@aol.com' /etc/os-release
-test -f /usr/share/icons/hicolor/scalable/apps/fragaria-os.svg
+for svg_name in fragaria-os.svg fragaria-browser.svg fragaria-store.svg fragaria-games.svg; do
+    test -f "/usr/share/icons/hicolor/scalable/apps/${svg_name}"
+done
 test -x /usr/libexec/fragaria-desktop-icons
 /usr/libexec/fragaria-desktop-icons --check | grep -q '"Fragaria OS"'
 pgrep -f '[f]ragaria-desktop-icons' >/dev/null 2>&1 || { echo "ERROR: fragaria-desktop-icons is not running on Wayland!"; ps -ef | grep -i fragaria || true; cat /tmp/fragaria-desktop-icons.log 2>/dev/null || true; exit 1; }
@@ -882,6 +884,7 @@ grep -q '^UNICORE_TASKBAR_STYLE=docked$' /data/home/.config/unicore/personalize.
 grep -q '"Liberation Sans"' /home/unicore/.config/waybar/style.css
 sleep 2.0
 pgrep -f '[f]ragaria-desktop-icons' >/dev/null 2>&1 || { echo "ERROR: fragaria-desktop-icons stopped after preset restore!"; ps -ef | grep -i fragaria || true; cat /tmp/fragaria-desktop-icons.log 2>/dev/null || true; exit 1; }
+test "$(pgrep -fc '[f]ragaria-desktop-icons')" -eq 1 || { echo "ERROR: expected strictly 1 fragaria-desktop-icons instance!"; ps -ef | grep -i fragaria || true; exit 1; }
 pkill -f '[u]nicore-center' >/dev/null 2>&1 || true
 sleep 0.8
 su -s /bin/sh unicore -c 'export HOME=/home/unicore XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0; grim /tmp/v210_clean_desktop.png'

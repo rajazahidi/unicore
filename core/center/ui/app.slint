@@ -1077,7 +1077,7 @@ export component MainWindow inherits Window {
     in-out property <bool> retro-show-advanced: false;
     in-out property <[ThemePresetCard]> theme-row-1: [];
     in-out property <[ThemePresetCard]> theme-row-2: [];
-    in-out property <string> active-theme-preset-label: "UniCore Midnight";
+    in-out property <string> active-theme-preset-label: "Fragaria Midnight";
     in-out property <string> theme-studio-status: "";
     in-out property <[WebAppCard]> fam-webapps: [];
     in-out property <string> fam-custom-name: "";
@@ -1099,7 +1099,7 @@ export component MainWindow inherits Window {
     in-out property <int> login-user-idx: 0;
     in-out property <string> login-password: "";
     in-out property <string> login-error: "";
-    in-out property <string> login-clock-text: "UniCore OS v2.0.0";
+    in-out property <string> login-clock-text: "Fragaria OS v3.0.0";
     in-out property <bool> open-show-advanced: false;
     in-out property <[TaskEntry]> task-list: [];
     in-out property <int> selected-task-idx: -1;
@@ -2131,7 +2131,7 @@ export component MainWindow inherits Window {
                         horizontal-stretch: 1;
                         spacing: 2px;
                         Text {
-                            text: "UniCore AI System Assistant (Win+A)";
+                            text: "Fragaria AI Assistant (Super+A)";
                             color: #ffffff;
                             font-size: 15px;
                             font-weight: 800;
@@ -3659,7 +3659,7 @@ export component MainWindow inherits Window {
                             padding: 12px;
                             spacing: 6px;
                             Text {
-                                text: "Matching Apps Found in UniCore Store:";
+                                text: "Matching Apps Found in Fragaria Store:";
                                 color: UiTheme.text-ok;
                                 font-size: 12px;
                                 font-weight: 700;
@@ -3672,7 +3672,7 @@ export component MainWindow inherits Window {
                             }
                             HorizontalLayout {
                                 Button {
-                                    text: "Open UniCore Store";
+                                    text: "Open Fragaria Store";
                                     clicked => {
                                         root.ecosystem-dialog-only = false;
                                         root.active-tab = 4;
@@ -3941,7 +3941,7 @@ export component MainWindow inherits Window {
                                     font-weight: 700;
                                 }
                                 Text {
-                                    text: "Add any classic PC or DOS .exe, CD .iso, or .zip game in 1 click, or install Steam / Heroic / RetroArch / freeware classics from UniCore Store.";
+                                    text: "Add any classic PC or DOS .exe, CD .iso, or .zip game in 1 click, or install Steam / Heroic / RetroArch / freeware classics from Fragaria Store.";
                                     color: UiTheme.text-muted;
                                     font-size: 12px;
                                     wrap: word-wrap;
@@ -7416,8 +7416,8 @@ export component MainWindow inherits Window {
                         }
                         Text {
                             text: root.inst-mode-idx == 1
-                                ? "SAFE DUAL-BOOT: Installs A/B slots into unallocated GPT free space (>= 10 GB) without touching or resizing existing NTFS partitions, reuses the EFI System Partition, and auto-adds existing boot entries + UniCore Recovery to GRUB."
-                                : "WHOLE-DISK MODE: Creates GPT Hybrid BIOS + UEFI layout with Slot A (UNICORE_SYS_A), Slot B fallback (UNICORE_SYS_B), UniCore Recovery submenu, and persistent UNICORE_DATA. ALL existing data on the selected disk will be erased.";
+                                ? "SAFE DUAL-BOOT: Installs A/B slots into unallocated GPT free space (>= 10 GB) without touching or resizing existing NTFS partitions, reuses the EFI System Partition, and auto-adds existing boot entries + Fragaria Recovery to GRUB."
+                                : "WHOLE-DISK MODE: Creates GPT Hybrid BIOS + UEFI layout with Slot A (UNICORE_SYS_A), Slot B fallback (UNICORE_SYS_B), Fragaria Recovery submenu, and persistent UNICORE_DATA. ALL existing data on the selected disk will be erased.";
                             color: root.inst-mode-idx == 1 ? #38bdf8 : #fbbf24;
                             font-size: 12px;
                             wrap: word-wrap;
@@ -7473,7 +7473,7 @@ export component MainWindow inherits Window {
                                 horizontal-stretch: 1;
                             }
                             Button {
-                                text: root.inst-busy ? "Installing..." : (root.inst-mode-idx == 1 ? "Install Alongside Existing OS" : "Erase & Install UniCore OS");
+                                text: root.inst-busy ? "Installing..." : (root.inst-mode-idx == 1 ? "Install Alongside Existing OS" : "Erase & Install Fragaria OS");
                                 primary: true;
                                 enabled: root.inst-has-disk && !root.inst-busy;
                                 clicked => { root.start-disk-install(root.inst-disk-idx, root.inst-mode-idx, root.inst-confirm-input, root.inst-encrypt-data, root.inst-luks-pass, root.inst-luks-confirm); }
@@ -8511,7 +8511,7 @@ export component MainWindow inherits Window {
                                     vertical-alignment: center;
                                 }
                                 ComboBox {
-                                    model: ["Dark (UniCore Midnight)", "Light (UniCore Daylight)"];
+                                    model: ["Dark (Fragaria Midnight)", "Light (Fragaria Daylight)"];
                                     current-index <=> root.set-theme-idx;
                                     horizontal-stretch: 1;
                                 }
@@ -9161,7 +9161,7 @@ export component MainWindow inherits Window {
                                     horizontal-stretch: 1;
                                 }
                                 Button {
-                                    text: "Enroll UniCore MOK";
+                                    text: "Enroll Fragaria MOK";
                                     primary: true;
                                     clicked => { root.enroll-secureboot-mok(root.set-sb-mok-pass); }
                                 }
@@ -9499,7 +9499,7 @@ export component MainWindow inherits Window {
                             spacing: 8px;
                             LineEdit {
                                 text <=> root.ai-prompt-input;
-                                placeholder-text: "Ask UniCore AI Assistant (local Ollama or Gemini/OpenAI API)...";
+                                placeholder-text: "Ask Fragaria AI Assistant (local Ollama or Gemini/OpenAI API)...";
                                 enabled: (root.ai-running || (root.ai-provider-idx != 0 && root.ai-api-key-set)) && !root.ai-busy;
                                 horizontal-stretch: 1;
                             }
