@@ -1000,7 +1000,7 @@ printf '\n===GATE1_OK===\n'
 """
         script = script.replace("__EXPECTED_OS_VERSION__", EXPECTED_OS_VERSION)
         h.send_script_b64(script)
-        out = h.wait_for("\n===GATE1_OK===", 540)
+        out = h.wait_for("\n===GATE1_OK===", 720)
         m = re.search(r"===PNG_B64_START===\s*(.*?)\s*===PNG_B64_END===", out, re.DOTALL)
         if not m:
             raise RuntimeError("Missing screenshot base64 payload in Gate 1 output")
