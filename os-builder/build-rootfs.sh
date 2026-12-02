@@ -505,8 +505,9 @@ fi
 if [[ -n "${X86_64_WIN32_RUNTIME_OVERRIDE:-}" && -f "${X86_64_WIN32_RUNTIME_OVERRIDE}" ]]; then
     echo "==> Embedding isolated x86_64 glibc + Kron4ek Wine WoW64 runtime into /usr/share/unicore/x86_64-win32"
     rm -rf "${ROOTFS_DIR}/usr/share/unicore/x86_64-win32"
-    mkdir -p "${ROOTFS_DIR}/usr/share/unicore/x86_64-win32" "${ROOTFS_DIR}/usr/bin"
+    mkdir -p "${ROOTFS_DIR}/usr/share/unicore/x86_64-win32" "${ROOTFS_DIR}/usr/bin" "${ROOTFS_DIR}/lib64"
     tar --zstd -xf "${X86_64_WIN32_RUNTIME_OVERRIDE}" -C "${ROOTFS_DIR}/usr/share/unicore/x86_64-win32"
+    ln -snf /usr/share/unicore/x86_64-win32/sysroot/lib/ld-linux-x86-64.so.2 "${ROOTFS_DIR}/lib64/ld-linux-x86-64.so.2"
     if [[ -f "${ROOTFS_DIR}/usr/share/unicore/x86_64-win32/run-wine-x86_64.sh" ]]; then
         chmod 0755 "${ROOTFS_DIR}/usr/share/unicore/x86_64-win32/run-wine-x86_64.sh"
         ln -snf /usr/share/unicore/x86_64-win32/run-wine-x86_64.sh "${ROOTFS_DIR}/usr/bin/wine"
