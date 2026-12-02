@@ -1,16 +1,24 @@
-# UniCore OS (`4.2.0` — Solar Eclipse Corona Edition, 15 Wallpapers, 15 Animated Screensavers & Update Center)
+# UniCore OS (`4.2.1` — Bare-Metal Hardware, Classic Desktop UX, .NET/DirectX & Multi-Repo Market Edition)
 
-[![Status: Public Beta](https://img.shields.io/badge/Status-Public%20Beta-f59e0b?style=flat-square)](#release-stage-public-beta) [![Version: v4.2.0](https://img.shields.io/badge/Release-v4.2.0-0284c7?style=flat-square)](https://github.com/rajazahidi/unicore/releases/tag/v4.2.0) [![Arch: x86_64 & ARM64](https://img.shields.io/badge/Arch-x86__64%20%7C%20ARM64-10b981?style=flat-square)](docs/HARDWARE_COMPATIBILITY.md)
+[![Status: Public Beta](https://img.shields.io/badge/Status-Public%20Beta-f59e0b?style=flat-square)](#release-stage-public-beta) [![Version: v4.2.1](https://img.shields.io/badge/Release-v4.2.1-0284c7?style=flat-square)](https://github.com/rajazahidi/unicore/releases/tag/v4.2.1) [![Arch: x86_64 & ARM64](https://img.shields.io/badge/Arch-x86__64%20%7C%20ARM64-10b981?style=flat-square)](docs/HARDWARE_COMPATIBILITY.md)
 
 > **Developer & Architect:** Raja Zahidi bin Raja Abdullah (`rajazahidi@aol.com`)
 
 > ### Release Stage: Public Beta (*Peringkat Beta Awam*)
-> **UniCore OS `v4.2.0` is officially in Public Beta.**
-> It has graduated past Alpha — the core desktop environment, hybrid BIOS + UEFI Secure Boot (`shim` + MOK) ISOs, immutable A/B SquashFS + LUKS2 installer, Ed25519-signed OTA & OS Update Center (`--update`), 15 procedural HD wallpapers, 15-mode animated Wayland screensaver engine, **AegisTunnel VPN**, **ResonanceFX Equalizer**, native `uniload` + `CDEmu` compatibility runtime, **81 automated tests**, and **3/3 Cloud QEMU QA gates** are complete and passing.
+> **UniCore OS `v4.2.1` is officially in Public Beta.**
+> It has graduated past Alpha — the core desktop environment, hybrid BIOS + UEFI Secure Boot (`shim` + MOK) ISOs, immutable A/B SquashFS + LUKS2 4-step guided installer, Ed25519-signed OTA & OS Update Center (`--update`), 15 procedural HD wallpapers, 15-mode animated Wayland screensaver engine, **AegisTunnel VPN**, **ResonanceFX Equalizer**, isolated `x86_64` `glibc` + Kron4ek Wine 11.0 WoW64 + Wine Mono (.NET 1.1–4.8) + DirectX + `CDEmu`, multi-repo Market (UniCore Official, F-Droid, Flathub, Lutris, Archive Retro), and **81 automated tests** are complete and passing.
 >
-> **Why Public Beta (*Mengapa Beta Awam*)?** Wide bare-metal physical hardware testing across diverse laptops/desktops (Wi-Fi chipsets, hybrid dual-GPU setups, physical USB/Wi-Fi printers & scanners, and long-duration sleep/idle cycles) is ongoing via [GitHub Issues](https://github.com/rajazahidi/unicore/issues) before declaring Final Stable (`GA`).
+> **Why Public Beta (*Mengapa Beta Awam*)?** Wide bare-metal physical hardware testing across diverse legacy & modern desktops/laptops (such as 2008-era Legacy BIOS hardware, Wi-Fi chipsets, hybrid dual-GPU setups, and classic Win16/Win98/DOS titles) is ongoing via [GitHub Issues](https://github.com/rajazahidi/unicore/issues) before declaring Final Stable (`GA`).
 
 **UniCore OS** is an independent, lightweight, immutable, zero-trust universal desktop operating system (`Alpine 3.22` + `linux-edge 6.15` + `Mesa 25.1` + `PipeWire` + `Chromium Wayland` + invisible automatic multi-era execution) crafted for effortless everyday usability across **2005-era (`512 MB RAM`)** to **2026 modern Intel/AMD/NVIDIA `x86_64` & `ARM64` PCs and laptops**.
+
+## What's New in `v4.2.1` (UniCore OS)
+
+* **Legacy Hardware & Isolated `x86_64` Win32/DOS Runtime (`os-builder/x86_64-run-wine.sh`, `uniload-win32`, `uniload-dos`):** Replaced Alpine `musl` Wine segfaults with an isolated `x86_64` `glibc` + Kron4ek Wine 11.0 WoW64 runtime (`/lib64/ld-linux-x86-64.so.2`), forced `llvmpipe`/`gdi-legacy` software rendering on legacy GPUs (`GeForce 6150SE` / `nouveau`), bound `/media/unicore` & `/data/uniload/otvdm` into `bwrap`, enabled `cnc-ddraw` + single-core affinity (`taskset -c 0`) for Win98/Win16 games (*7th Legion*, *Wall Street Trader*), and tuned `uniload-dos` (`memsize=32`, `cycles=max`, explicit `C:`/`D:` mounts) for DOS4GW titles (*EF2000*).
+* **Embedded .NET Framework (1.1–4.8) & DirectX Runtimes:** Pre-bundled `wine-mono-9.4.0-x86.msi` and extracted DirectX End-User Runtimes (`d3dx9`, `d3dx10`, `d3dx11`, `d3dcompiler`, `xinput`, `xaudio2`) directly into the ISO alongside `cnc-ddraw`, `DXVK`, and `VKD3D-Proton` for offline out-of-the-box compatibility.
+* **Frame-Buffer Bootsplash Reliability (`initramfs-init`, `unicore-bootsplash-ctl`, `grub.cfg`):** Added `drm*.ko*`, `drm/client/*`, `simplefb`, `vesafb`, and `efifb` to Stage-1 `initramfs`, enabled `gfxterm`/`gfxpayload` framebuffer handoff in GRUB (BIOS & UEFI), and fixed `--max-secs 45` in `unicore-bootsplash-ctl`.
+* **Classic Desktop UX, Two-Column Start Menu & 4-Step Installer (`unicore-desktop-icons.c`, `app.slint`):** Fixed LMB/RMB context menu separation, multi-select + marquee drag, Wayland Cut/Copy/Paste, multi-root desktop icon resolution, classic two-column Start Menu (`All Programs`, bottom search, right-side Places/Control Panel/Shut down), 2-column 8-category Control Panel, left-sidebar Settings, 2-pane Device Manager, and an industry-standard 4-step guided Disk Installer.
+* **Multi-Repo App Market (`store.rs`, `catalog.json`):** Added **Lutris Game Manager** plus 1-click repository sync for **F-Droid (Android APKs)**, **Flathub (Desktop)**, and **Archive Retro (DOS/Win9x)** with SHA-256 verification.
 
 ## What's New in `v4.2.0` (UniCore OS)
 

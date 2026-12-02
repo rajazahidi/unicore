@@ -4,6 +4,25 @@ All notable changes to **UniCore OS** are documented in this file following [Kee
 
 ---
 
+## [4.2.1] — UniCore OS: Bare-Metal Compatibility, Classic Desktop UX, .NET/DirectX & Multi-Repo Market (Beta/Debug)
+
+*Developed by Raja Zahidi bin Raja Abdullah (`rajazahidi@aol.com`)*
+
+### Added & Fixed
+- **Isolated `x86_64` `glibc` + Kron4ek Wine 11.0 WoW64 & Legacy GPU Support:**
+  - Replaced Alpine `musl` Wine segfaults with an isolated `x86_64` `glibc` runtime (`/lib64/ld-linux-x86-64.so.2`, `os-builder/x86_64-run-wine.sh`), forced `gdi-legacy` / `llvmpipe` software rendering on legacy GPUs without Vulkan (`GeForce 6150SE` / `nouveau`), and bound `/media/unicore` + `/data/uniload/otvdm` into `uniload-sandbox-exec`.
+- **Embedded .NET Framework (1.1–4.8) & DirectX Runtimes:**
+  - Pre-bundled `wine-mono-9.4.0-x86.msi` and extracted DirectX End-User Runtimes (`d3dx9`, `d3dx10`, `d3dx11`, `d3dcompiler`, `xinput`, `xaudio2`) into the ISO, plus `install-dotnet` in `uniload-win32-assets`.
+- **Classic Games & User-Downloaded Software Compatibility (*EF2000*, *Wall Street Trader*, *7th Legion*):**
+  - Enabled `cnc-ddraw` + single-core affinity (`taskset -c 0`) for `win98`/`win16` titles, exposed `UNILOAD_APP_WORKDIR` for user-downloaded folders in `core/orchestrator/src/sandbox.rs`, and tuned `uniload-dos` (`memsize=32`, `cycles=max`, explicit `C:`/`D:` mounts).
+- **Bootsplash Visibility on BIOS & UEFI:**
+  - Included `drm*.ko*`, `drm/client/*`, `simplefb`, `vesafb`, and `efifb` in Stage-1 `initramfs`, added `gfxterm`/`gfxpayload` framebuffer handoff to GRUB configs, and fixed `--max-secs 45` in `unicore-bootsplash-ctl`.
+- **Desktop UX, Start Menu, Installer & Multi-Repo Market:**
+  - Fixed desktop LMB/RMB menu separation, multi-select + marquee drag (`-lm` in `core/desktop-icons/Makefile`), Wayland Cut/Copy/Paste, and multi-root icon resolution.
+  - Redesigned Start Menu into a classic two-column layout, simplified Disk Installation into a 4-step guided wizard, and added **Lutris**, **F-Droid (Android)**, **Flathub**, and **Archive Retro (DOS/Win9x)** sync to the Store.
+
+---
+
 ## [4.2.0] — UniCore OS: Sovereign Craft Edition — Strict `UniCore` Branding, 15 HD Wallpapers, 15 Animated Screensavers & System Update Center
 
 *Developed by Raja Zahidi bin Raja Abdullah (`rajazahidi@aol.com`)*
