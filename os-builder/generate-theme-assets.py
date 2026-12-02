@@ -742,12 +742,20 @@ window.inactive.label.bg: parentrelative
 window.inactive.label.text.color: {inactive_label_fg}
 window.label.text.justify: left
 
+window.button.width: 26
+window.button.height: 24
+
 window.active.button.unpressed.bg: parentrelative
 window.active.button.unpressed.image.color: {btn_fg}
+window.active.button.iconify.unpressed.image.color: {btn_fg}
+window.active.button.max.unpressed.image.color: {btn_fg}
 window.active.button.hover.bg: flat solid
 window.active.button.hover.bg.color: {t["surface_hover"]}
 window.active.button.pressed.bg: flat solid
 window.active.button.pressed.bg.color: {t["border"]}
+
+window.inactive.button.unpressed.bg: parentrelative
+window.inactive.button.unpressed.image.color: {inactive_label_fg}
 
 window.active.button.close.unpressed.bg: parentrelative
 window.active.button.close.unpressed.image.color: {t["close_fg"]}

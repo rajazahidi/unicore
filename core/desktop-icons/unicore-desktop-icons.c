@@ -103,6 +103,8 @@ static void run_wl_copy_bytes(const char *mime_type, const char *data, gssize le
 
 static void open_desktop_path(const char *full_path) {
     if (!full_path || !full_path[0]) return;
+    fprintf(stderr, "[desktop] open path=%s\n", full_path);
+    fflush(stderr);
 
     if (ends_with_ci(full_path, ".desktop")) {
         GKeyFile *kf = g_key_file_new();
@@ -475,12 +477,6 @@ static void on_menu_trash(GtkMenuItem *item, gpointer data) {
     trash_selected_items((DesktopApp *)data);
 }
 
-static void on_menu_select_all(GtkMenuItem *item, gpointer data) {
-    (void)item;
-    DesktopApp *app = (DesktopApp *)data;
-    gtk_flow_box_select_all(GTK_FLOW_BOX(app->flowbox));
-}
-
 static void on_menu_cmd(GtkMenuItem *item, gpointer data) {
     (void)item;
     const char *cmd = (const char *)data;
@@ -634,11 +630,6 @@ static void show_desktop_context_menu(DesktopApp *app, GdkEventButton *ev, gbool
             add_menu_item(menu, "Open", G_CALLBACK(on_menu_open), app, TRUE);
             add_menu_item(menu, "Manage", G_CALLBACK(on_menu_cmd), (gpointer)"/usr/bin/unicore-center --devmgr", TRUE);
             add_separator(menu);
-            add_menu_item(menu, "Map network drive...", G_CALLBACK(on_menu_cmd), (gpointer)"/usr/bin/unicore-center --tab settings", TRUE);
-            add_separator(menu);
-            add_menu_item(menu, "Create shortcut", G_CALLBACK(on_menu_create_shortcut), app, TRUE);
-            add_menu_item(menu, "Rename", G_CALLBACK(on_menu_rename), app, TRUE);
-            add_separator(menu);
             add_menu_item(menu, "Properties", G_CALLBACK(on_menu_properties), app, TRUE);
         } else {
             add_menu_item(menu, "Open", G_CALLBACK(on_menu_open), app, count > 0);
@@ -687,7 +678,6 @@ static void show_desktop_context_menu(DesktopApp *app, GdkEventButton *ev, gbool
         add_separator(menu);
         add_menu_item(menu, "Paste", G_CALLBACK(on_menu_paste), app, has_clip);
         add_menu_item(menu, "Open in Terminal", G_CALLBACK(on_menu_cmd), (gpointer)"foot", TRUE);
-        add_menu_item(menu, "Select All", G_CALLBACK(on_menu_select_all), app, TRUE);
         add_separator(menu);
 
         GtkWidget *new_mi = gtk_menu_item_new_with_label("New");
@@ -700,14 +690,6 @@ static void show_desktop_context_menu(DesktopApp *app, GdkEventButton *ev, gbool
         add_separator(menu);
         add_menu_item(menu, "Display settings", G_CALLBACK(on_menu_cmd), (gpointer)"/usr/bin/unicore-center --tab settings:display", TRUE);
         add_menu_item(menu, "Personalize", G_CALLBACK(on_menu_cmd), (gpointer)"/usr/bin/unicore-center --themes", TRUE);
-
-        GtkWidget *more_mi = gtk_menu_item_new_with_label("Show more options");
-        GtkWidget *more_sub = gtk_menu_new();
-        add_menu_item(more_sub, "Control Panel", G_CALLBACK(on_menu_cmd), (gpointer)"/usr/bin/unicore-center --control-panel", TRUE);
-        add_menu_item(more_sub, "UniCore OS Update", G_CALLBACK(on_menu_cmd), (gpointer)"/usr/bin/unicore-center --update", TRUE);
-        add_menu_item(more_sub, "About UniCore OS", G_CALLBACK(on_menu_cmd), (gpointer)"/usr/bin/unicore-center --about", TRUE);
-        gtk_menu_item_set_submenu(GTK_MENU_ITEM(more_mi), more_sub);
-        gtk_menu_shell_append(GTK_MENU_SHELL(menu), more_mi);
     }
 
     gtk_widget_show_all(menu);
@@ -723,6 +705,11 @@ static gboolean on_child_button_press(GtkWidget *widget, GdkEventButton *ev, gpo
     GtkFlowBoxChild *fc = GTK_FLOW_BOX_CHILD(parent);
     int clicked_idx = find_child_index(app, fc);
     gtk_widget_grab_focus(app->bg_ev);
+
+    if (ev->button == 1 && ev->type == GDK_2BUTTON_PRESS && path) {
+        open_desktop_path(path);
+        return TRUE;
+    }
 
     if (ev->button == 1 && ev->type == GDK_BUTTON_PRESS) {
         if (ev->state & GDK_CONTROL_MASK) {
@@ -742,12 +729,11 @@ static gboolean on_child_button_press(GtkWidget *widget, GdkEventButton *ev, gpo
         return TRUE;
     }
 
-    if (ev->button == 1 && ev->type == GDK_2BUTTON_PRESS && path) {
-        open_desktop_path(path);
-        return TRUE;
-    }
-
     if (ev->button == 3 && ev->type == GDK_BUTTON_PRESS) {
+        fprintf(stderr, "[desktop] click btn=3 on_icon=0 x=%.0f y=%.0f\n", ev->x, ev->y);
+        fflush(stderr);
+        fprintf(stderr, "[desktop] click btn=3 on_icon=1 path=%s\n", path ? path : "");
+        fflush(stderr);
         if (!gtk_flow_box_child_is_selected(fc)) {
             gtk_flow_box_unselect_all(GTK_FLOW_BOX(app->flowbox));
             gtk_flow_box_select_child(GTK_FLOW_BOX(app->flowbox), fc);
@@ -780,6 +766,8 @@ static gboolean on_bg_button_press(GtkWidget *widget, GdkEventButton *ev, gpoint
     }
 
     if (ev->button == 3 && ev->type == GDK_BUTTON_PRESS) {
+        fprintf(stderr, "[desktop] click btn=3 on_icon=0 x=%.0f y=%.0f\n", ev->x, ev->y);
+        fflush(stderr);
         gtk_flow_box_unselect_all(GTK_FLOW_BOX(app->flowbox));
         show_desktop_context_menu(app, ev, FALSE);
         return TRUE;
@@ -1151,7 +1139,9 @@ static void reload_desktop_icons(DesktopApp *app) {
         DesktopEntryItem *it = (DesktopEntryItem *)g_ptr_array_index(items, i);
 
         GtkWidget *evbox = gtk_event_box_new();
-        gtk_event_box_set_visible_window(GTK_EVENT_BOX(evbox), FALSE);
+        gtk_event_box_set_visible_window(GTK_EVENT_BOX(evbox), TRUE);
+        gtk_event_box_set_above_child(GTK_EVENT_BOX(evbox), TRUE);
+        gtk_widget_add_events(evbox, GDK_BUTTON_PRESS_MASK | GDK_BUTTON_RELEASE_MASK);
         gtk_widget_set_size_request(evbox, tile_w, tile_h);
         gtk_style_context_add_class(gtk_widget_get_style_context(evbox), "unicore-icon-tile");
         g_object_set_data_full(G_OBJECT(evbox), "unicore-path", g_strdup(it->path), g_free);
@@ -1313,6 +1303,8 @@ int main(int argc, char **argv) {
 
     static const char *kCss =
         "window, window.background { background-color: transparent; background-image: none; }\n"
+        ".unicore-desktop-bg { background-color: rgba(0, 0, 0, 0.004); }\n"
+        ".unicore-icon-tile { background-color: rgba(0, 0, 0, 0.004); border-radius: 10px; }\n"
         "flowbox { background: transparent; }\n"
         "flowboxchild { border-radius: 10px; padding: 2px; background: transparent; transition: background 120ms ease; }\n"
         "flowboxchild:hover { background: rgba(255, 255, 255, 0.14); }\n"
@@ -1325,7 +1317,9 @@ int main(int argc, char **argv) {
     g_object_unref(css);
 
     app.bg_ev = gtk_event_box_new();
-    gtk_event_box_set_visible_window(GTK_EVENT_BOX(app.bg_ev), FALSE);
+    gtk_event_box_set_visible_window(GTK_EVENT_BOX(app.bg_ev), TRUE);
+    gtk_event_box_set_above_child(GTK_EVENT_BOX(app.bg_ev), FALSE);
+    gtk_style_context_add_class(gtk_widget_get_style_context(app.bg_ev), "unicore-desktop-bg");
     gtk_widget_set_can_focus(app.bg_ev, TRUE);
     gtk_widget_add_events(app.bg_ev, GDK_BUTTON_PRESS_MASK | GDK_BUTTON_RELEASE_MASK | GDK_POINTER_MOTION_MASK);
     gtk_widget_set_hexpand(app.bg_ev, TRUE);

@@ -10,6 +10,80 @@ ANDROID_ROOT="${UNILOAD_ANDROID_ROOT:-/data/waydroid}"
 BINDER_NODE="${UNILOAD_BINDER_NODE:-/dev/binderfs/binder}"
 MULTI_WINDOW="${UNILOAD_MULTI_WINDOW:-1}"
 HOST_ARCH="$(uname -m 2>/dev/null || echo x86_64)"
+LEGACY_VM_DIR="${ANDROID_ROOT}/legacy-vm"
+LEGACY_ISO_URL="${UNICORE_ANDROID_LEGACY_ISO_URL:-https://sourceforge.net/projects/android-x86/files/Release%209.0/android-x86_64-9.0-r2.iso/download}"
+
+has_ssse3() {
+    if [ "${HOST_ARCH}" = "aarch64" ] || [ "${HOST_ARCH}" = "arm64" ]; then
+        return 0
+    fi
+    grep -qw ssse3 /proc/cpuinfo 2>/dev/null
+}
+
+ensure_legacy_vm_tools() {
+    if ! command -v qemu-system-x86_64 >/dev/null 2>&1; then
+        echo "==> Installing QEMU x86_64 CPU emulator (SSSE3/SSE4.2 emulation for legacy CPUs)..."
+        if [ "$(id -u)" = "0" ]; then
+            apk add --no-cache qemu-system-x86_64 qemu-img
+        elif command -v doas >/dev/null 2>&1; then
+            doas apk add --no-cache qemu-system-x86_64 qemu-img
+        else
+            echo "[uniload-art] Root privileges required to install qemu-system-x86_64." >&2
+            exit 1
+        fi
+    fi
+}
+
+legacy_vm_init() {
+    ensure_legacy_vm_tools
+    mkdir -p "${LEGACY_VM_DIR}"
+    if [ ! -f "${LEGACY_VM_DIR}/data.qcow2" ]; then
+        qemu-img create -f qcow2 "${LEGACY_VM_DIR}/data.qcow2" 16G >/dev/null
+    fi
+    if [ ! -f "${LEGACY_VM_DIR}/android.iso" ]; then
+        echo "==> Downloading Android-x86 9.0-r2 image for Legacy CPU VM (${LEGACY_VM_DIR}/android.iso)..."
+        curl -fL --connect-timeout 20 --max-time 1800 -o "${LEGACY_VM_DIR}/android.iso.tmp" "${LEGACY_ISO_URL}"
+        mv -f "${LEGACY_VM_DIR}/android.iso.tmp" "${LEGACY_VM_DIR}/android.iso"
+    fi
+    echo "==> Legacy CPU Android VM initialized cleanly at ${LEGACY_VM_DIR}"
+}
+
+ensure_legacy_vm_running() {
+    ensure_legacy_vm_tools
+    if [ ! -f "${LEGACY_VM_DIR}/android.iso" ]; then
+        echo "[uniload-art] Legacy Android VM image not initialized yet. Run: uniload android init" >&2
+        exit 2
+    fi
+    if ! pgrep -f "qemu-system-x86_64.*${LEGACY_VM_DIR}" >/dev/null 2>&1; then
+        if [ -r /run/unicore/hw.env ]; then
+            # shellcheck disable=SC1091
+            . /run/unicore/hw.env
+        fi
+        if [ "${UNILOAD_HW_WIN32_MODE:-}" = "gdi-legacy" ]; then
+            export LIBGL_ALWAYS_SOFTWARE=1
+            export SDL_RENDER_DRIVER=software
+        fi
+        echo "==> Starting UniCore Android Legacy VM (QEMU TCG + SSSE3 emulation)..."
+        qemu-system-x86_64 \
+            -cpu qemu64,+ssse3,+sse4.1,+sse4.2,+popcnt \
+            -m 1024 -smp 2 \
+            -vga std -display sdl \
+            -nic user,model=e1000,hostfwd=tcp:127.0.0.1:5555-:5555 \
+            -cdrom "${LEGACY_VM_DIR}/android.iso" \
+            -drive "file=${LEGACY_VM_DIR}/data.qcow2,format=qcow2,if=virtio" \
+            >/tmp/unicore-android-vm.log 2>&1 &
+    fi
+    if command -v adb >/dev/null 2>&1; then
+        i=0
+        while [ "${i}" -lt 45 ]; do
+            if adb connect 127.0.0.1:5555 >/dev/null 2>&1 && adb -s 127.0.0.1:5555 get-state 2>/dev/null | grep -q "device"; then
+                break
+            fi
+            sleep 2
+            i=$((i + 1))
+        done
+    fi
+}
 
 ensure_storage_and_binder() {
     mkdir -p "${ANDROID_ROOT}/images" "${ANDROID_ROOT}/overlay/system/lib64"
@@ -241,11 +315,21 @@ case "${cmd}" in
         waydroid_ok=false
         command -v waydroid >/dev/null 2>&1 && waydroid_ok=true
         img_ok=false
-        [ -f "${ANDROID_ROOT}/images/system.img" ] && img_ok=true
+        ssse3_ok=false
+        legacy_vm=false
+        if has_ssse3; then
+            ssse3_ok=true
+            [ -f "${ANDROID_ROOT}/images/system.img" ] && img_ok=true
+        else
+            legacy_vm=true
+            [ -f "${LEGACY_VM_DIR}/android.iso" ] && img_ok=true
+        fi
         arm_ok=false
         has_arm_translator && arm_ok=true
         active=false
-        pgrep -f "waydroid.*container" >/dev/null 2>&1 && active=true
+        if pgrep -f "waydroid.*container" >/dev/null 2>&1 || pgrep -f "qemu-system-x86_64.*${LEGACY_VM_DIR}" >/dev/null 2>&1; then
+            active=true
+        fi
 
         cat <<EOF
 {
@@ -256,7 +340,9 @@ case "${cmd}" in
   "container_active": ${active},
   "dry_run": false,
   "image_ready": ${img_ok},
+  "legacy_cpu_vm": ${legacy_vm},
   "multi_window": true,
+  "ssse3_supported": ${ssse3_ok},
   "waydroid_installed": ${waydroid_ok}
 }
 EOF
@@ -275,6 +361,11 @@ EOF
                     ;;
             esac
         done
+        if ! has_ssse3; then
+            echo "==> CPU lacks SSSE3; switching automatically to Legacy CPU Android VM mode (QEMU SSSE3 emulation)."
+            legacy_vm_init
+            exit 0
+        fi
         if ! command -v waydroid >/dev/null 2>&1; then
             echo "[uniload-art] Waydroid runtime not installed." >&2
             exit 127
@@ -314,6 +405,22 @@ EOF
             echo "[uniload-art] APK file not found: ${apk_path}" >&2
             exit 1
         fi
+        if ! has_ssse3; then
+            ensure_legacy_vm_running
+            if ! command -v adb >/dev/null 2>&1; then
+                echo "[uniload-art] adb is required for Legacy Android VM APK install." >&2
+                exit 1
+            fi
+            before_pkgs="$(adb -s 127.0.0.1:5555 shell pm list packages -3 2>/dev/null | tr -d '\r' | sort || true)"
+            echo "==> Installing APK into Legacy Android VM via ADB: ${apk_path}"
+            adb -s 127.0.0.1:5555 install -r "${apk_path}"
+            after_pkgs="$(adb -s 127.0.0.1:5555 shell pm list packages -3 2>/dev/null | tr -d '\r' | sort || true)"
+            new_pkg="$(printf '%s\n%s\n' "${before_pkgs}" "${after_pkgs}" | sort | uniq -u | sed 's/^package://' | head -n1 || true)"
+            if [ -n "${new_pkg}" ]; then
+                adb -s 127.0.0.1:5555 shell monkey -p "${new_pkg}" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 || true
+            fi
+            exit 0
+        fi
         if [ ! -f "${ANDROID_ROOT}/images/system.img" ]; then
             echo "[uniload-art] Android system image is not initialized yet at ${ANDROID_ROOT}/images/system.img." >&2
             echo "Run once (requires internet): uniload android init --profile microg" >&2
@@ -343,6 +450,10 @@ EOF
         ;;
 
     ui)
+        if ! has_ssse3; then
+            ensure_legacy_vm_running
+            exit 0
+        fi
         if [ ! -f "${ANDROID_ROOT}/images/system.img" ]; then
             echo "[uniload-art] Android image not initialized. Run: uniload android init" >&2
             if command -v notify-send >/dev/null 2>&1; then

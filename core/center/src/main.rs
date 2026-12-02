@@ -2367,6 +2367,40 @@ fn main() {
         });
     }
 
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_submit_diagnostics_github(move || {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            set_status(&ui, "Preparing redacted diagnostic report for GitHub Issues...", false);
+            let thread_ui = ui.as_weak();
+            std::thread::spawn(move || {
+                let res = std::process::Command::new("/usr/bin/unicore-diag")
+                    .arg("--submit-github")
+                    .output()
+                    .map_err(|e| format!("Failed to run unicore-diag: {e}"))
+                    .and_then(|out| {
+                        if out.status.success() {
+                            Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
+                        } else {
+                            Err(String::from_utf8_lossy(&out.stderr).trim().to_string())
+                        }
+                    });
+                let _ = slint::invoke_from_event_loop(move || {
+                    if let Some(ui) = thread_ui.upgrade() {
+                        match res {
+                            Ok(path) => set_status(
+                                &ui,
+                                format!("Diagnostic report ready ({path}) — browser opened for GitHub submission."),
+                                false,
+                            ),
+                            Err(err) => set_status(&ui, err, true),
+                        }
+                    }
+                });
+            });
+        });
+    }
+
     // Regenerate .desktop shortcuts for selected app
     {
         let ui_weak = ui.as_weak();
@@ -3790,7 +3824,6 @@ fn main() {
                         match res {
                             Ok(msg) => {
                                 ui.set_inst_done(true);
-                                ui.set_inst_confirm_input(SharedString::new());
                                 ui.set_inst_luks_pass(SharedString::new());
                                 ui.set_inst_luks_confirm(SharedString::new());
                                 ui.set_inst_status(SharedString::from(msg.as_str()));

@@ -306,6 +306,19 @@ provision_directx_redist() {
     touch "${dx_marker}" 2>/dev/null || true
 }
 
+provision_wine_mono() {
+    mono_marker="${WINEPREFIX}/.unicore_mono_ok"
+    [ -f "${mono_marker}" ] && return 0
+    for msi in /usr/share/unicore/x86_64-win32/opt/wine/share/wine/mono/*.msi /usr/share/wine/mono/*.msi; do
+        if [ -f "${msi}" ]; then
+            /usr/libexec/uniload-sandbox-exec "${WINE_CMD}" msiexec /i "${msi}" /qn >/dev/null 2>&1 || true
+            touch "${mono_marker}" 2>/dev/null || true
+            break
+        fi
+    done
+}
+
+provision_wine_mono
 provision_directx_redist
 provision_dxvk_vkd3d
 provision_cnc_ddraw
@@ -325,6 +338,15 @@ if [ -n "${UNILOAD_APP_WORKDIR:-}" ] && [ -d "${UNILOAD_APP_WORKDIR}" ]; then
 elif [ -f "${1:-}" ]; then
     cd "$(dirname "$1")" || true
 fi
+
+{
+    printf '[%s] win32 target=%s era=%s backend=%s win16=%s\n' \
+        "$(date -u '+%Y-%m-%dT%H:%M:%SZ' 2>/dev/null || echo now)" \
+        "${1:-}" "${ERA}" "${VK_BACKEND}" "${UNILOAD_WIN16_MODE:-0}" >> /tmp/unicore-apps.log 2>/dev/null || true
+    if [ -f /tmp/unicore-apps.log ] && [ "$(wc -l < /tmp/unicore-apps.log 2>/dev/null || echo 0)" -gt 400 ]; then
+        tail -n 300 /tmp/unicore-apps.log > /tmp/unicore-apps.log.tmp 2>/dev/null && mv -f /tmp/unicore-apps.log.tmp /tmp/unicore-apps.log 2>/dev/null || true
+    fi
+} 2>/dev/null || true
 
 if [ "${ERA}" = "win98" ] || [ "${UNILOAD_WIN16_MODE:-0}" = "1" ]; then
     unset WINEFSYNC

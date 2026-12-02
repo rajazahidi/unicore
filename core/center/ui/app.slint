@@ -1122,8 +1122,8 @@ component WinEraRow inherits HorizontalLayout {
 
 export component MainWindow inherits Window {
     title: root.update-dialog-only ? root.tr.title-update-center : (root.aegis-vpn-dialog-only ? root.tr.title-aegis-vpn : (root.resonance-dialog-only ? root.tr.title-resonance-fx : (root.control-panel-only ? root.tr.title-control-panel : (root.devmgr-dialog-only ? root.tr.title-devmgr : (root.storage-dialog-only ? root.tr.title-storage : (root.region-dialog-only ? root.tr.title-region : (root.themes-dialog-only ? root.tr.title-theme-studio : (root.family-dialog-only ? root.tr.title-family-hub : (root.guide-dialog-only ? root.tr.title-guide : (root.gamehub-dialog-only ? root.tr.title-gamehub : (root.ecosystem-dialog-only ? root.tr.title-ecosystem : (root.retro-wizard-only ? root.tr.title-retro-wizard : (root.repair-dialog-only ? root.tr.title-repair : (root.retro-pick-only ? root.tr.title-retro-pick : (root.start-menu-only ? root.tr.title-start-menu : (root.emoji-dialog-only ? root.tr.title-emoji : (root.capture-dialog-only ? root.tr.title-capture : (root.ai-dialog-only ? root.tr.title-ai : (root.login-dialog-only ? root.tr.title-login : (root.quick-settings-only ? root.tr.title-quick : (root.power-dialog-only ? root.tr.title-power : (root.taskmgr-dialog-only ? root.tr.title-taskmgr : (root.oobe-dialog-only ? root.tr.title-oobe : (root.open-dialog-only ? root.tr.title-open : root.tr.title-center))))))))))))))))))))))));
-    preferred-width: root.update-dialog-only ? 900px : (root.aegis-vpn-dialog-only ? 840px : (root.resonance-dialog-only ? 880px : (root.control-panel-only ? 780px : (root.devmgr-dialog-only ? 780px : (root.storage-dialog-only ? 780px : (root.region-dialog-only ? 680px : (root.themes-dialog-only ? 880px : (root.family-dialog-only ? 760px : (root.guide-dialog-only ? 780px : (root.gamehub-dialog-only ? 760px : (root.ecosystem-dialog-only ? 740px : (root.retro-wizard-only ? 680px : (root.repair-dialog-only ? 520px : (root.retro-pick-only ? 560px : (root.start-menu-only ? 620px : (root.emoji-dialog-only ? 430px : (root.capture-dialog-only ? 520px : (root.ai-dialog-only ? 640px : (root.login-dialog-only ? 460px : (root.quick-settings-only ? 376px : (root.power-dialog-only ? 440px : (root.open-dialog-only ? 600px : (root.taskmgr-dialog-only ? 680px : 1120px)))))))))))))))))))))));
-    preferred-height: root.update-dialog-only ? 660px : (root.aegis-vpn-dialog-only ? 610px : (root.resonance-dialog-only ? 650px : (root.control-panel-only ? 580px : (root.devmgr-dialog-only ? 580px : (root.storage-dialog-only ? 560px : (root.region-dialog-only ? 490px : (root.themes-dialog-only ? 580px : (root.family-dialog-only ? 600px : (root.guide-dialog-only ? 600px : (root.gamehub-dialog-only ? 600px : (root.ecosystem-dialog-only ? 660px : (root.retro-wizard-only ? (root.retro-show-advanced ? 590px : 460px) : (root.repair-dialog-only ? 340px : (root.retro-pick-only ? 420px : (root.start-menu-only ? 556px : (root.emoji-dialog-only ? 430px : (root.capture-dialog-only ? 400px : (root.ai-dialog-only ? 560px : (root.login-dialog-only ? 410px : (root.quick-settings-only ? 456px : (root.power-dialog-only ? 320px : (root.open-dialog-only ? (root.open-show-advanced ? 590px : 390px) : (root.taskmgr-dialog-only ? 520px : 620px)))))))))))))))))))))));
+    preferred-width: root.update-dialog-only ? 860px : (root.aegis-vpn-dialog-only ? 820px : (root.resonance-dialog-only ? 840px : (root.control-panel-only ? 760px : (root.devmgr-dialog-only ? 780px : (root.storage-dialog-only ? 760px : (root.region-dialog-only ? 680px : (root.themes-dialog-only ? 840px : (root.family-dialog-only ? 760px : (root.guide-dialog-only ? 760px : (root.gamehub-dialog-only ? 760px : (root.ecosystem-dialog-only ? 740px : (root.retro-wizard-only ? 680px : (root.repair-dialog-only ? 520px : (root.retro-pick-only ? 560px : (root.start-menu-only ? 600px : (root.emoji-dialog-only ? 430px : (root.capture-dialog-only ? 520px : (root.ai-dialog-only ? 640px : (root.login-dialog-only ? 460px : (root.quick-settings-only ? 376px : (root.power-dialog-only ? 440px : (root.open-dialog-only ? 600px : (root.taskmgr-dialog-only ? 680px : 980px)))))))))))))))))))))));
+    preferred-height: root.update-dialog-only ? 580px : (root.aegis-vpn-dialog-only ? 560px : (root.resonance-dialog-only ? 580px : (root.control-panel-only ? 540px : (root.devmgr-dialog-only ? 540px : (root.storage-dialog-only ? 540px : (root.region-dialog-only ? 500px : (root.themes-dialog-only ? 560px : (root.family-dialog-only ? 560px : (root.guide-dialog-only ? 560px : (root.gamehub-dialog-only ? 560px : (root.ecosystem-dialog-only ? 580px : (root.retro-wizard-only ? (root.retro-show-advanced ? 560px : 460px) : (root.repair-dialog-only ? 340px : (root.retro-pick-only ? 420px : (root.start-menu-only ? 540px : (root.emoji-dialog-only ? 430px : (root.capture-dialog-only ? 400px : (root.ai-dialog-only ? 540px : (root.login-dialog-only ? 410px : (root.quick-settings-only ? 456px : (root.power-dialog-only ? 320px : (root.open-dialog-only ? (root.open-show-advanced ? 560px : 390px) : (root.taskmgr-dialog-only ? 500px : 580px)))))))))))))))))))))));
     min-width: (root.power-dialog-only || root.quick-settings-only || root.login-dialog-only || root.capture-dialog-only || root.emoji-dialog-only || root.repair-dialog-only) ? 350px : 520px;
     min-height: (root.power-dialog-only || root.quick-settings-only || root.login-dialog-only || root.capture-dialog-only || root.emoji-dialog-only || root.repair-dialog-only) ? 280px : 360px;
     background: UiTheme.bg;
@@ -1378,7 +1378,6 @@ export component MainWindow inherits Window {
     in-out property <[string]> inst-disk-labels: ["No eligible disk (>= 8 GB) found"];
     in-out property <int> inst-disk-idx: 0;
     in-out property <bool> inst-has-disk: false;
-    in-out property <string> inst-confirm-input: "";
     in-out property <bool> inst-encrypt-data: false;
     in-out property <string> inst-luks-pass: "";
     in-out property <string> inst-luks-confirm: "";
@@ -1731,6 +1730,7 @@ export component MainWindow inherits Window {
     callback uninstall-selected();
     callback refresh-all();
     callback export-diagnostics();
+    callback submit-diagnostics-github();
     callback reclaim-ram();
 
     callback inspect-path(string);
@@ -2172,12 +2172,6 @@ export component MainWindow inherits Window {
                         HorizontalLayout {
                             spacing: 4px;
                             alignment: start;
-                            Rectangle {
-                                width: 64px; height: 30px; y: 8px; border-radius: 6px;
-                                background: qf-th.has-hover ? UiTheme.surface-hover : transparent;
-                                qf-th := TouchArea { clicked => { root.quick-settings-only = false; root.themes-dialog-only = true; } }
-                                Text { text: "Themes"; color: UiTheme.text-primary; font-size: 11px; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; }
-                            }
                             Rectangle {
                                 width: 64px; height: 30px; y: 8px; border-radius: 6px;
                                 background: qf-set.has-hover ? UiTheme.surface-hover : transparent;
@@ -2909,34 +2903,18 @@ export component MainWindow inherits Window {
 
                         Rectangle { vertical-stretch: 1; }
 
-                        // Bottom-Right Emoji + Shut down
-                        HorizontalLayout {
-                            spacing: 6px;
-                            Rectangle {
-                                width: 48px; height: 32px; border-radius: 6px;
-                                background: sf-emo.has-hover ? UiTheme.surface-hover : UiTheme.surface-subtle;
-                                border-width: 1px; border-color: UiTheme.card-border;
-                                sf-emo := TouchArea {
-                                    clicked => {
-                                        root.start-menu-only = false;
-                                        root.emoji-dialog-only = true;
-                                        root.emoji-filter-changed("all", "");
-                                    }
+                        // Bottom-Right Shut down
+                        Rectangle {
+                            height: 32px; border-radius: 6px;
+                            background: sf-pwr.has-hover ? #991b1b : UiTheme.surface-subtle;
+                            border-width: 1px; border-color: sf-pwr.has-hover ? #ef4444 : UiTheme.card-border;
+                            sf-pwr := TouchArea {
+                                clicked => {
+                                    root.start-menu-only = false;
+                                    root.power-dialog-only = true;
                                 }
-                                Text { text: "Emoji"; color: UiTheme.text-secondary; font-size: 11px; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; }
                             }
-                            Rectangle {
-                                horizontal-stretch: 1; height: 32px; border-radius: 6px;
-                                background: sf-pwr.has-hover ? #991b1b : UiTheme.surface-subtle;
-                                border-width: 1px; border-color: sf-pwr.has-hover ? #ef4444 : UiTheme.card-border;
-                                sf-pwr := TouchArea {
-                                    clicked => {
-                                        root.start-menu-only = false;
-                                        root.power-dialog-only = true;
-                                    }
-                                }
-                                Text { text: "Shut down"; color: sf-pwr.has-hover ? #ffffff : UiTheme.text-primary; font-size: 12px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
-                            }
+                            Text { text: "Shut down"; color: sf-pwr.has-hover ? #ffffff : UiTheme.text-primary; font-size: 12px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
                         }
                     }
                 }
@@ -6133,10 +6111,11 @@ export component MainWindow inherits Window {
 
             Card {
                 vertical-stretch: 1;
-                VerticalLayout {
-                    padding: 16px;
-                    spacing: 12px;
-                    alignment: start;
+                ScrollView {
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 12px;
+                        alignment: start;
 
                     HorizontalLayout {
                         spacing: 10px;
@@ -6258,6 +6237,7 @@ export component MainWindow inherits Window {
                         color: UiTheme.text-ok;
                         font-size: 12px;
                         wrap: word-wrap;
+                    }
                     }
                 }
             }
@@ -6868,9 +6848,11 @@ export component MainWindow inherits Window {
             vertical-stretch: 1;
 
             Card {
-                VerticalLayout {
-                    padding: 14px;
-                    spacing: 10px;
+                vertical-stretch: 1;
+                ScrollView {
+                    VerticalLayout {
+                        padding: 14px;
+                        spacing: 10px;
 
                     HorizontalLayout {
                         spacing: 10px;
@@ -6917,6 +6899,7 @@ export component MainWindow inherits Window {
                         if root.open-supports-era : WinEraRow {
                             current-index <=> root.open-win-era-idx;
                         }
+                    }
                     }
                 }
             }
@@ -6971,10 +6954,11 @@ export component MainWindow inherits Window {
 
             Card {
                 vertical-stretch: 1;
-                VerticalLayout {
-                    padding: 18px;
-                    spacing: 12px;
-                    alignment: start;
+                ScrollView {
+                    VerticalLayout {
+                        padding: 18px;
+                        spacing: 12px;
+                        alignment: start;
 
                     Text {
                         text: root.oobe-step == 0 ? root.tr.oobe-step1 : (root.oobe-step == 1 ? root.tr.oobe-step-look : (root.oobe-step == 2 ? root.tr.oobe-step2 : root.tr.oobe-step3));
@@ -7175,6 +7159,7 @@ export component MainWindow inherits Window {
                         InfoRow { label: "Boot Mode:"; value: root.sys-boot-mode; value-color: UiTheme.text-ok; }
                         InfoRow { label: root.tr.oobe-hostname; value: root.oobe-hostname; }
                     }
+                    }
                 }
             }
 
@@ -7286,26 +7271,6 @@ export component MainWindow inherits Window {
                     Rectangle { height: 1px; background: UiTheme.card-border; }
                     Rectangle { height: 2px; }
 
-                    StoreNavItem {
-                        label: "OS Update";
-                        active: false;
-                        clicked => { root.update-dialog-only = true; root.refresh-update-status(); }
-                    }
-                    StoreNavItem {
-                        label: "Control Panel";
-                        active: false;
-                        clicked => { root.control-panel-only = true; }
-                    }
-                    StoreNavItem {
-                        label: "Themes & Screens";
-                        active: false;
-                        clicked => { root.themes-dialog-only = true; }
-                    }
-                    StoreNavItem {
-                        label: root.tr.tab-tasks;
-                        active: false;
-                        clicked => { root.taskmgr-dialog-only = true; root.refresh-tasks(); }
-                    }
                     Rectangle {
                         height: 34px;
                         border-radius: 7px;
@@ -7942,6 +7907,11 @@ export component MainWindow inherits Window {
                             Button {
                                 text: "Export Diagnostics";
                                 clicked => { root.export-diagnostics(); }
+                            }
+                            Button {
+                                text: "Submit to GitHub";
+                                primary: true;
+                                clicked => { root.submit-diagnostics-github(); }
                             }
                             Rectangle { horizontal-stretch: 1; }
                         }

@@ -12,7 +12,6 @@
   ],
   "modules-center": [
     "custom/start",
-    "custom/search",
     "custom/files",
     "custom/browser",
     "custom/center",
@@ -40,11 +39,6 @@
     "tooltip-format": "Start (Super)",
     "on-click": "/usr/libexec/unicore-toggle --start-menu"
   },
-  "custom/search": {
-    "format": "\uf002",
-    "tooltip-format": "Search Apps & Settings (Alt+Space)",
-    "on-click": "fuzzel &"
-  },
   "custom/files": {
     "format": "\uf07b",
     "tooltip-format": "Computer Explorer (Super+E)",
@@ -59,11 +53,6 @@
     "format": "\uf290",
     "tooltip-format": "UniCore App Store & Center (Super+C)",
     "on-click": "/usr/libexec/unicore-toggle --tab store"
-  },
-  "custom/taskmgr": {
-    "format": "\uf080",
-    "tooltip-format": "Task Manager (Ctrl+Shift+Esc)",
-    "on-click": "/usr/libexec/unicore-toggle --taskmgr"
   },
   "wlr/taskbar": {
     "format": "{icon}",

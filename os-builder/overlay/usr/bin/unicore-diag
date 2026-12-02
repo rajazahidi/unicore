@@ -14,20 +14,25 @@ else
     OUT_FILE="/tmp/unicore-diag.txt"
 fi
 SAVE_USB=0
+SUBMIT_GITHUB=0
 
 while [ "$#" -gt 0 ]; do
     case "$1" in
         --output)
             OUT_FILE="${2:-}"
-            [ -n "${OUT_FILE}" ] || { echo "Usage: unicore-diag [--output <PATH>] [--save-usb]" >&2; exit 2; }
+            [ -n "${OUT_FILE}" ] || { echo "Usage: unicore-diag [--output <PATH>] [--save-usb] [--submit-github]" >&2; exit 2; }
             shift 2
             ;;
         --save-usb)
             SAVE_USB=1
             shift
             ;;
+        --submit-github)
+            SUBMIT_GITHUB=1
+            shift
+            ;;
         -h|--help)
-            echo "Usage: unicore-diag [--output <PATH>] [--save-usb]"
+            echo "Usage: unicore-diag [--output <PATH>] [--save-usb] [--submit-github]"
             exit 0
             ;;
         *)
@@ -106,11 +111,11 @@ mkdir -p "$(dirname "${OUT_FILE}")"
     echo "--- Audio (wpctl / pactl / ALSA) ---"
     wpctl status 2>/dev/null || pactl info 2>/dev/null || cat /proc/asound/cards 2>/dev/null || echo "PipeWire session inactive in current shell"
     echo ""
-    echo "--- Wayland / App Center Session Logs ---"
-    for lf in /tmp/unicore-labwc.log /tmp/unicore-center.log /tmp/unicore-dbus.log /tmp/unicore-greeter.log; do
+    echo "--- Wayland / App Center / Desktop & App Session Logs ---"
+    for lf in /tmp/unicore-labwc.log /tmp/unicore-desktop-icons.log /tmp/unicore-center.log /tmp/unicore-apps.log /tmp/unicore-dbus.log /tmp/unicore-greeter.log; do
         if [ -f "${lf}" ]; then
             echo "[${lf}]"
-            tail -n 30 "${lf}" 2>/dev/null || true
+            tail -n 35 "${lf}" 2>/dev/null | sed -E 's/(PASSWORD|PASSPHRASE|SECRET|TOKEN|PRIVATE_KEY|API_KEY)=.*/\1=[REDACTED]/Ig' || true
         fi
     done
     echo ""
@@ -118,7 +123,23 @@ mkdir -p "$(dirname "${OUT_FILE}")"
     dmesg 2>/dev/null | grep -iE 'error|fail|warn|firmware|drm|nouveau|i915|amdgpu|ath9k|iwlwifi|rtw|forcedeth|sata|ahci|nvme|xhci|ehci|ohci|hda|exfat|ntfs' | tail -n 80 || true
 } > "${OUT_FILE}"
 
-if [ "${SAVE_USB}" = "1" ]; then
+if [ "${SUBMIT_GITHUB}" = "1" ]; then
+    if command -v wl-copy >/dev/null 2>&1; then
+        wl-copy < "${OUT_FILE}" 2>/dev/null || true
+    fi
+    ISSUE_URL="$(python3 -c '
+import sys, urllib.parse, pathlib
+raw = pathlib.Path(sys.argv[1]).read_text(errors="replace")
+snippet = raw[:2800]
+title = "Diagnostic Report: " + sys.argv[2]
+body = "### UniCore OS Diagnostic Report (Redacted)\nFull report saved to `" + sys.argv[1] + "` (and copied to clipboard if available).\n\n```\n" + snippet + "\n```\n"
+print("https://github.com/rajazahidi/unicore/issues/new?" + urllib.parse.urlencode({"title": title, "body": body}))
+' "${OUT_FILE}" "${HOST}" 2>/dev/null || echo "https://github.com/rajazahidi/unicore/issues/new")"
+    if [ -x /usr/bin/unicore-browser ]; then
+        /usr/bin/unicore-browser "${ISSUE_URL}" >/dev/null 2>&1 &
+    fi
+    printf '%s\n' "${OUT_FILE}"
+elif [ "${SAVE_USB}" = "1" ]; then
     USB_FNAME="unicore-diag-${HOST}-${STAMP}.txt"
     COPIED_USB=0
     for mp in /run/media/*/* /media/* /mnt/usb*; do

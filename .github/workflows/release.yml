@@ -159,7 +159,7 @@ jobs:
           curl -fsSL -o /tmp/win32-assets/cnc-ddraw-v7.1.0.0.zip https://github.com/FunkyFr3sh/cnc-ddraw/releases/download/v7.1.0.0/cnc-ddraw.zip
           curl -fsSL -o /tmp/win32-assets/otvdm-v0.9.0.zip https://github.com/otya128/winevdm/releases/download/v0.9.0/otvdm-v0.9.0.zip
           curl -fsSL -o /tmp/win32-assets/winetricks https://raw.githubusercontent.com/Winetricks/winetricks/master/src/winetricks
-          curl -fsSL -o /tmp/win32-assets/wine-mono-9.4.0-x86.msi https://github.com/madewokherd/wine-mono/releases/download/wine-mono-9.4.0/wine-mono-9.4.0-x86.msi
+          curl -fsSL -o /tmp/win32-assets/wine-mono-11.0.0-x86.msi https://github.com/madewokherd/wine-mono/releases/download/wine-mono-11.0.0/wine-mono-11.0.0-x86.msi
           if curl -fsSL --retry 2 -o /tmp/win32-assets/directx_Jun2010_redist.exe "https://download.microsoft.com/download/8/4/A/84A35BF1-DAFE-4AE8-82AF-AD2AE20B6B14/directx_Jun2010_redist.exe"; then
             sudo apt-get update -qq && sudo apt-get install -y -qq cabextract >/dev/null 2>&1 || true
             mkdir -p /tmp/dx-cab /tmp/dx-out/x86 /tmp/dx-out/x64
@@ -468,7 +468,7 @@ jobs:
             EXTRA_ENV="${EXTRA_ENV} -e MOK_KEY_OVERRIDE=/work/keys/mok.key -e MOK_CERT_OVERRIDE=/work/keys/mok.crt"
           fi
           if [ "${TARGET_ARCH}" = "x86_64" ]; then
-            EXTRA_ENV="${EXTRA_ENV} -e DXVK_ARCHIVE_OVERRIDE=/work/win32-assets/dxvk-2.4.1.tar.gz -e VKD3D_ARCHIVE_OVERRIDE=/work/win32-assets/vkd3d-proton-2.13.tar.zst -e CNCDDRAW_ARCHIVE_OVERRIDE=/work/win32-assets/cnc-ddraw-v7.1.0.0.zip -e OTVDM_ARCHIVE_OVERRIDE=/work/win32-assets/otvdm-v0.9.0.zip -e WINE_MONO_MSI_OVERRIDE=/work/win32-assets/wine-mono-9.4.0-x86.msi"
+            EXTRA_ENV="${EXTRA_ENV} -e DXVK_ARCHIVE_OVERRIDE=/work/win32-assets/dxvk-2.4.1.tar.gz -e VKD3D_ARCHIVE_OVERRIDE=/work/win32-assets/vkd3d-proton-2.13.tar.zst -e CNCDDRAW_ARCHIVE_OVERRIDE=/work/win32-assets/cnc-ddraw-v7.1.0.0.zip -e OTVDM_ARCHIVE_OVERRIDE=/work/win32-assets/otvdm-v0.9.0.zip -e WINE_MONO_MSI_OVERRIDE=/work/win32-assets/wine-mono-11.0.0-x86.msi"
             if [ -f /tmp/win32-assets/directx-redist.tar.gz ]; then
               EXTRA_ENV="${EXTRA_ENV} -e DIRECTX_REDIST_OVERRIDE=/work/win32-assets/directx-redist.tar.gz"
             fi

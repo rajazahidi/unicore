@@ -10,9 +10,14 @@
     <name>UniCore-Midnight</name>
     <cornerRadius>10</cornerRadius>
     <font name="Carlito" size="10" />
+    <titlebar>
+      <layout>icon:iconify,max,close</layout>
+      <showTitle>yes</showTitle>
+    </titlebar>
   </theme>
 
   <windowRules>
+    <windowRule identifier="*" serverDecoration="yes" />
     <windowRule title="Menu Mula UniCore" serverDecoration="no" skipTaskbar="yes">
       <action name="MoveToEdge" direction="down" />
     </windowRule>
@@ -143,6 +148,17 @@
 
   <mouse>
     <default />
+    <context name="Titlebar">
+      <mousebind button="Left" action="Drag">
+        <action name="Move" />
+      </mousebind>
+      <mousebind button="Left" action="DoubleClick">
+        <action name="ToggleMaximize" />
+      </mousebind>
+      <mousebind button="Right" action="Press">
+        <action name="ShowMenu" menu="client-menu" />
+      </mousebind>
+    </context>
     <context name="Root">
       <mousebind button="Left" action="Press" />
       <mousebind button="Middle" action="Press" />
