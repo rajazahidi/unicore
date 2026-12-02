@@ -1167,8 +1167,9 @@ fn v040_dualboot_taskbar_flatpak_proton_and_ai_copilot_work() {
     let root = make_temp_dir("v040_store_arch");
     let x64_gaming =
         load_store_views_for_arch(&[], &root, "gaming", "", false, "x86_64", None).unwrap();
-    assert_eq!(x64_gaming.len(), 4);
-    assert!(!x64_gaming.iter().any(|a| a.id == "bottles" || a.id == "lutris"));
+    assert_eq!(x64_gaming.len(), 5);
+    assert!(!x64_gaming.iter().any(|a| a.id == "bottles"));
+    assert!(x64_gaming.iter().any(|a| a.id == "lutris" && a.is_flatpak));
     assert!(x64_gaming.iter().any(|a| a.id == "steam" && a.is_flatpak));
     let arm_gaming =
         load_store_views_for_arch(&[], &root, "gaming", "", false, "aarch64", None).unwrap();
@@ -2270,7 +2271,7 @@ fn v210_win11_start_menu_and_docked_taskbar_work() {
     assert_eq!(pinned_en.len(), 12);
     assert_eq!(pinned_ms.len(), 12);
     assert!(pinned_en.iter().all(|a| a.pinned && !a.exec_cmd.is_empty()));
-    assert_eq!(pinned_en[0].name, "Google Chrome");
+    assert_eq!(pinned_en[0].name, "Chrome");
     assert_ne!(pinned_en[1].name, pinned_ms[1].name);
 
     let rec_en = builtin_win11_recommended_apps(UiLang::En);
@@ -2324,14 +2325,14 @@ fn v220_chrome_cdemu_and_retro_suite_work() {
     let raw_cat = include_str!("../../../os-builder/overlay/usr/share/unicore/catalog.json");
     assert!(!raw_cat.to_ascii_lowercase().contains("firefox"));
     let cat = parse_catalog_json(raw_cat).expect("catalog.json must parse cleanly");
-    assert_eq!(cat.apps.len(), 33);
-    for removed_id in ["86box", "dosbox-x", "lutris", "bottles"] {
+    assert_eq!(cat.apps.len(), 34);
+    for removed_id in ["86box", "dosbox-x", "bottles"] {
         assert!(
             !cat.apps.iter().any(|e| e.id == removed_id),
             "Redundant emulator '{removed_id}' should be removed from catalog.json"
         );
     }
-    for required_id in ["google-chrome", "steam", "heroic", "retroarch"] {
+    for required_id in ["google-chrome", "steam", "heroic", "retroarch", "lutris"] {
         assert!(
             cat.apps.iter().any(|e| e.id == required_id),
             "Missing required gaming/browser app '{required_id}' in catalog.json"
@@ -2444,7 +2445,7 @@ fn v400_unicore_imperial_leaf_icons_idle_safety_and_brand_safety_work() {
         assert!(!low_cat.contains(bad), "Unexpected brand '{bad}' in catalog.json");
     }
     let cat = parse_catalog_json(raw_cat).expect("catalog.json must parse cleanly");
-    assert_eq!(cat.apps.len(), 33);
+    assert_eq!(cat.apps.len(), 34);
     let top6: Vec<&str> = cat.apps.iter().take(6).map(|a| a.id.as_str()).collect();
     assert_eq!(
         top6,

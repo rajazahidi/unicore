@@ -6,9 +6,10 @@ use std::process::{Command, Stdio};
 
 use uniload::catalog::{
     filter_catalog_apps_for_arch, find_catalog_app, install_catalog_app, load_catalog,
-    sync_catalog_verified, validate_flatpak_id, CatalogApp, DEFAULT_DATA_CATALOG,
-    OFFICIAL_CATALOG_URL,
+    serialize_catalog_pretty, sync_catalog_verified, validate_catalog_id, validate_flatpak_id,
+    AppCatalog, CatalogApp, DEFAULT_DATA_CATALOG, OFFICIAL_CATALOG_URL,
 };
+use uniload::json_codec::{parse_json, JsonValue};
 use uniload::inspector::{AppPlatform, WinEra};
 use uniload::sandbox::{AppSandbox, SandboxManager};
 
@@ -85,6 +86,7 @@ pub fn store_icon_meta(id: &str, name: &str, category: &str) -> (String, (u8, u8
         "heroic" => ("HGL".to_string(), (3, 105, 161)),
         "prism-launcher" => ("MC".to_string(), (22, 163, 74)),
         "retroarch" => ("RA".to_string(), (71, 85, 105)),
+        "lutris" => ("LUT".to_string(), (217, 119, 6)),
         "gimp" => ("GMP".to_string(), (109, 40, 217)),
         "obs-studio" => ("OBS".to_string(), (30, 41, 59)),
         "inkscape" => ("SVG".to_string(), (15, 118, 110)),
@@ -446,12 +448,345 @@ pub fn uninstall_store_app_blocking(
     Ok(format!("Uninstalled {}.", entry.name))
 }
 
-/// Download, cryptographically verify (Ed25519 when pubkey configured), and store catalog JSON.
+pub const FDROID_INDEX_URL: &str = "https://f-droid.org/repo/index-v1.json";
+pub const ARCHIVE_RETRO_URL: &str = "https://archive.org/advancedsearch.php?q=collection:(classicpcgames%20OR%20softwarelibrary_msdos_games)%20AND%20mediatype:software&fl[]=identifier,title,description&sort[]=downloads%20desc&rows=25&page=1&output=json";
+
+fn map_fdroid_category(cats: &[String]) -> &'static str {
+    for c in cats {
+        let low = c.to_ascii_lowercase();
+        if low.contains("game") {
+            return "gaming";
+        }
+        if low.contains("internet") || low.contains("chat") || low.contains("messaging") {
+            return "social";
+        }
+        if low.contains("multimedia") || low.contains("graphics") || low.contains("video") {
+            return "creative";
+        }
+        if low.contains("development") {
+            return "dev";
+        }
+        if low.contains("office") || low.contains("reading") || low.contains("writing") {
+            return "office";
+        }
+    }
+    "utilities"
+}
+
+fn sync_fdroid_into_catalog(index_url: &str) -> Result<(usize, String), String> {
+    let out = Command::new("curl")
+        .args(["-fsSL", "--max-time", "45", index_url])
+        .output()
+        .map_err(|e| format!("Failed to invoke curl for F-Droid repo: {e}"))?;
+    if !out.status.success() {
+        return Err(format!(
+            "F-Droid repo download failed: {}",
+            String::from_utf8_lossy(&out.stderr).trim()
+        ));
+    }
+    let raw = String::from_utf8_lossy(&out.stdout);
+    let root = parse_json(&raw)?;
+    let obj = root
+        .as_object()
+        .ok_or_else(|| "Invalid F-Droid index JSON".to_string())?;
+    let apps_arr = obj
+        .get("apps")
+        .and_then(|v| v.as_array())
+        .ok_or_else(|| "F-Droid index missing apps array".to_string())?;
+    let pkgs_obj = obj
+        .get("packages")
+        .and_then(|v| v.as_object())
+        .ok_or_else(|| "F-Droid index missing packages map".to_string())?;
+
+    let mut catalog = load_catalog(None).unwrap_or(AppCatalog {
+        version: 1,
+        apps: Vec::new(),
+    });
+    let mut existing: BTreeSet<String> = catalog.apps.iter().map(|a| a.id.clone()).collect();
+    let mut added = 0usize;
+
+    for app_val in apps_arr {
+        if added >= 40 {
+            break;
+        }
+        let Some(app_obj) = app_val.as_object() else { continue };
+        let pkg_name = app_obj
+            .get("packageName")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .trim();
+        if pkg_name.is_empty() {
+            continue;
+        }
+        let id = format!(
+            "fdroid-{}",
+            pkg_name
+                .chars()
+                .map(|c| if c.is_ascii_alphanumeric() || c == '-' { c.to_ascii_lowercase() } else { '-' })
+                .collect::<String>()
+        );
+        if validate_catalog_id(&id).is_err() || existing.contains(&id) {
+            continue;
+        }
+        let Some(pkg_list) = pkgs_obj.get(pkg_name).and_then(|v| v.as_array()) else {
+            continue;
+        };
+        let Some(latest) = pkg_list.first().and_then(|v| v.as_object()) else {
+            continue;
+        };
+        let apk_name = latest.get("apkName").and_then(|v| v.as_str()).unwrap_or("").trim();
+        let hash = latest.get("hash").and_then(|v| v.as_str()).unwrap_or("").trim();
+        let hash_type = latest.get("hashType").and_then(|v| v.as_str()).unwrap_or("sha256");
+        if apk_name.is_empty() || hash.len() != 64 || !hash_type.eq_ignore_ascii_case("sha256") {
+            continue;
+        }
+        let name = app_obj
+            .get("name")
+            .and_then(|v| v.as_str())
+            .unwrap_or(pkg_name)
+            .trim()
+            .to_string();
+        let ver = latest
+            .get("versionName")
+            .and_then(|v| v.as_str())
+            .unwrap_or("1.0")
+            .trim()
+            .to_string();
+        let summary = app_obj
+            .get("summary")
+            .and_then(|v| v.as_str())
+            .unwrap_or("F-Droid Android open-source app")
+            .trim()
+            .to_string();
+        let size_bytes = match latest.get("size") {
+            Some(JsonValue::Number(n)) if *n > 0.0 => *n as u64,
+            _ => 0,
+        };
+        let size_label = if size_bytes > 0 {
+            format!("{:.1} MB", (size_bytes as f64) / (1024.0 * 1024.0))
+        } else {
+            "APK".to_string()
+        };
+        let cats: Vec<String> = app_obj
+            .get("categories")
+            .and_then(|v| v.as_array())
+            .map(|arr| {
+                arr.iter()
+                    .filter_map(|v| v.as_str().map(str::to_string))
+                    .collect()
+            })
+            .unwrap_or_default();
+
+        catalog.apps.push(CatalogApp {
+            id: id.clone(),
+            name,
+            version: ver,
+            size_label,
+            category: map_fdroid_category(&cats).to_string(),
+            platform: AppPlatform::AndroidApk,
+            win_era: None,
+            download_url: format!("https://f-droid.org/repo/{apk_name}"),
+            sha256: hash.to_ascii_lowercase(),
+            filename: apk_name.to_string(),
+            archive_entry: String::new(),
+            bundled_path: String::new(),
+            flatpak_id: String::new(),
+            arches: vec!["x86_64".to_string(), "aarch64".to_string()],
+            summary_en: summary.clone(),
+            summary_ms: summary,
+        });
+        existing.insert(id);
+        added += 1;
+    }
+
+    let dest = Path::new(DEFAULT_DATA_CATALOG);
+    if let Some(parent) = dest.parent() {
+        std::fs::create_dir_all(parent)
+            .map_err(|e| format!("Failed to create catalog directory: {e}"))?;
+    }
+    let tmp = dest.with_extension("json.tmp");
+    std::fs::write(&tmp, serialize_catalog_pretty(&catalog))
+        .map_err(|e| format!("Failed to write merged catalog: {e}"))?;
+    std::fs::rename(&tmp, dest)
+        .map_err(|e| format!("Failed to finalize merged catalog: {e}"))?;
+    Ok((catalog.apps.len(), format!("fdroid-merged (+{added})")))
+}
+
+fn sync_archive_retro_into_catalog(search_url: &str) -> Result<(usize, String), String> {
+    let out = Command::new("curl")
+        .args(["-fsSL", "--max-time", "30", search_url])
+        .output()
+        .map_err(|e| format!("Failed to invoke curl for Archive Retro repo: {e}"))?;
+    if !out.status.success() {
+        return Err(format!(
+            "Archive Retro search failed: {}",
+            String::from_utf8_lossy(&out.stderr).trim()
+        ));
+    }
+    let raw = String::from_utf8_lossy(&out.stdout);
+    let root = parse_json(&raw)?;
+    let docs = root
+        .as_object()
+        .and_then(|o| o.get("response"))
+        .and_then(|r| r.as_object())
+        .and_then(|r| r.get("docs"))
+        .and_then(|d| d.as_array())
+        .ok_or_else(|| "Invalid Archive Retro search JSON".to_string())?;
+
+    let mut catalog = load_catalog(None).unwrap_or(AppCatalog {
+        version: 1,
+        apps: Vec::new(),
+    });
+    let mut existing: BTreeSet<String> = catalog.apps.iter().map(|a| a.id.clone()).collect();
+    let mut added = 0usize;
+
+    for doc in docs {
+        if added >= 20 {
+            break;
+        }
+        let Some(dobj) = doc.as_object() else { continue };
+        let ident = dobj.get("identifier").and_then(|v| v.as_str()).unwrap_or("").trim();
+        if ident.is_empty() {
+            continue;
+        }
+        let id = format!(
+            "archive-{}",
+            ident
+                .chars()
+                .map(|c| if c.is_ascii_alphanumeric() || c == '-' { c.to_ascii_lowercase() } else { '-' })
+                .collect::<String>()
+        );
+        if validate_catalog_id(&id).is_err() || existing.contains(&id) {
+            continue;
+        }
+        let meta_url = format!("https://archive.org/metadata/{ident}/files");
+        let Ok(meta_out) = Command::new("curl")
+            .args(["-fsSL", "--max-time", "15", &meta_url])
+            .output()
+        else {
+            continue;
+        };
+        if !meta_out.status.success() {
+            continue;
+        }
+        let Ok(meta_json) = parse_json(&String::from_utf8_lossy(&meta_out.stdout)) else {
+            continue;
+        };
+        let Some(files) = meta_json
+            .as_object()
+            .and_then(|o| o.get("result"))
+            .and_then(|r| r.as_array())
+        else {
+            continue;
+        };
+        let mut chosen: Option<(String, String, u64)> = None;
+        for f in files {
+            let Some(fo) = f.as_object() else { continue };
+            let fname = fo.get("name").and_then(|v| v.as_str()).unwrap_or("").trim();
+            let low = fname.to_ascii_lowercase();
+            if !(low.ends_with(".zip") || low.ends_with(".exe")) || fname.contains('/') {
+                continue;
+            }
+            let sha = fo.get("sha256").and_then(|v| v.as_str()).unwrap_or("").trim();
+            if sha.len() != 64 {
+                continue;
+            }
+            let sz = fo
+                .get("size")
+                .and_then(|v| v.as_str())
+                .and_then(|s| s.parse::<u64>().ok())
+                .unwrap_or(0);
+            chosen = Some((fname.to_string(), sha.to_ascii_lowercase(), sz));
+            break;
+        }
+        let Some((fname, sha256, sz)) = chosen else {
+            continue;
+        };
+        let title = dobj
+            .get("title")
+            .and_then(|v| v.as_str())
+            .unwrap_or(ident)
+            .trim()
+            .to_string();
+        let desc = dobj
+            .get("description")
+            .and_then(|v| v.as_str())
+            .unwrap_or("Classic PC / MS-DOS archive release")
+            .trim()
+            .chars()
+            .take(140)
+            .collect::<String>();
+        let size_label = if sz > 0 {
+            format!("{:.1} MB", (sz as f64) / (1024.0 * 1024.0))
+        } else {
+            "Retro".to_string()
+        };
+        let is_exe = fname.to_ascii_lowercase().ends_with(".exe");
+        catalog.apps.push(CatalogApp {
+            id: id.clone(),
+            name: title,
+            version: "Archive".to_string(),
+            size_label,
+            category: "retro".to_string(),
+            platform: if is_exe { AppPlatform::WindowsPe } else { AppPlatform::Dos16 },
+            win_era: if is_exe { Some(WinEra::Win98) } else { None },
+            download_url: format!("https://archive.org/download/{ident}/{fname}"),
+            sha256,
+            filename: fname,
+            archive_entry: String::new(),
+            bundled_path: String::new(),
+            flatpak_id: String::new(),
+            arches: vec!["x86_64".to_string(), "aarch64".to_string()],
+            summary_en: desc.clone(),
+            summary_ms: desc,
+        });
+        existing.insert(id);
+        added += 1;
+    }
+
+    let dest = Path::new(DEFAULT_DATA_CATALOG);
+    if let Some(parent) = dest.parent() {
+        std::fs::create_dir_all(parent)
+            .map_err(|e| format!("Failed to create catalog directory: {e}"))?;
+    }
+    let tmp = dest.with_extension("json.tmp");
+    std::fs::write(&tmp, serialize_catalog_pretty(&catalog))
+        .map_err(|e| format!("Failed to write merged catalog: {e}"))?;
+    std::fs::rename(&tmp, dest)
+        .map_err(|e| format!("Failed to finalize merged catalog: {e}"))?;
+    Ok((catalog.apps.len(), format!("archive-retro-merged (+{added})")))
+}
+
+/// Download, cryptographically verify (Ed25519 when pubkey configured), and store catalog JSON,
+/// or sync F-Droid (Android) / Flathub (Desktop) / Archive Retro repositories.
 pub fn sync_store_catalog_blocking(url: &str) -> Result<(usize, String), String> {
-    let target = if url.trim().is_empty() {
+    let trimmed = url.trim();
+    if trimmed.eq_ignore_ascii_case("archive-retro") {
+        return sync_archive_retro_into_catalog(ARCHIVE_RETRO_URL);
+    }
+    if trimmed.eq_ignore_ascii_case("flathub") {
+        let out = Command::new(FLATPAK_HELPER_BIN)
+            .arg("ensure-flathub")
+            .output()
+            .map_err(|e| format!("Failed to configure Flathub: {e}"))?;
+        if !out.status.success() {
+            return Err(String::from_utf8_lossy(&out.stderr).trim().to_string());
+        }
+        let count = load_catalog(None).map(|c| c.apps.len()).unwrap_or(0);
+        return Ok((count, "flathub-ready".to_string()));
+    }
+    if trimmed.eq_ignore_ascii_case("fdroid") || trimmed.starts_with("https://f-droid.org") {
+        let target = if trimmed.eq_ignore_ascii_case("fdroid") {
+            FDROID_INDEX_URL
+        } else {
+            trimmed
+        };
+        return sync_fdroid_into_catalog(target);
+    }
+    let target = if trimmed.is_empty() {
         OFFICIAL_CATALOG_URL
     } else {
-        url.trim()
+        trimmed
     };
     let (catalog, sig_status) =
         sync_catalog_verified(target, Path::new(DEFAULT_DATA_CATALOG), false, false)?;

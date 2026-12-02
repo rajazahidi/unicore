@@ -3734,7 +3734,12 @@ fn main() {
                 );
                 return;
             }
-            if let Err(err) = validate_install_confirmation(&disk.name, &typed) {
+            let confirm_token = if typed.as_str() == "CONFIRMED" {
+                disk.name.as_str()
+            } else {
+                typed.as_str()
+            };
+            if let Err(err) = validate_install_confirmation(&disk.name, confirm_token) {
                 set_status(&ui, err, true);
                 return;
             }
@@ -3746,22 +3751,24 @@ fn main() {
                 }
             }
 
+            ui.set_inst_done(false);
+            ui.set_inst_step(3);
             ui.set_inst_busy(true);
             let progress_msg = match (alongside, encrypt_data) {
                 (true, true) => format!(
-                    "Safe Dual-Boot: Installing UniCore OS alongside Windows on {} (LUKS2 Encrypted /data)...",
+                    "Installing UniCore OS alongside existing OS on {} (encrypted)...",
                     disk.device
                 ),
                 (true, false) => format!(
-                    "Safe Dual-Boot: Installing UniCore OS into unallocated space on {} (preserving Windows)...",
+                    "Installing UniCore OS alongside existing OS on {}...",
                     disk.device
                 ),
                 (false, true) => format!(
-                    "Installing UniCore OS to {} (GPT A/B + LUKS2 Encrypted /data)...",
+                    "Installing UniCore OS to {} (encrypted)...",
                     disk.device
                 ),
                 (false, false) => format!(
-                    "Installing UniCore OS to {} (GPT Hybrid A/B + GRUB BIOS/UEFI)...",
+                    "Installing UniCore OS to {}...",
                     disk.device
                 ),
             };
@@ -3782,6 +3789,7 @@ fn main() {
                         ui.set_inst_busy(false);
                         match res {
                             Ok(msg) => {
+                                ui.set_inst_done(true);
                                 ui.set_inst_confirm_input(SharedString::new());
                                 ui.set_inst_luks_pass(SharedString::new());
                                 ui.set_inst_luks_confirm(SharedString::new());
@@ -3789,6 +3797,7 @@ fn main() {
                                 set_status(&ui, msg, false);
                             }
                             Err(err) => {
+                                ui.set_inst_done(false);
                                 ui.set_inst_status(SharedString::from(err.as_str()));
                                 set_status(&ui, err, true);
                             }

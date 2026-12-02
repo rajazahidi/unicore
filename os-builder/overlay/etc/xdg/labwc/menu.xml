@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <openbox_menu>
   <menu id="root-menu" label="UniCore Desktop">
-    <item label="Refresh Desktop">
+    <item label="Refresh">
       <action name="Execute" command="/usr/libexec/unicore-personalize apply" />
     </item>
     <menu id="new-menu" label="New">
@@ -13,18 +13,19 @@
       </item>
     </menu>
     <separator />
-    <item label="Wallpapers &amp; Screensavers">
-      <action name="Execute" command="/usr/bin/unicore-center --themes" />
+    <item label="Open in Terminal">
+      <action name="Execute" command="foot" />
     </item>
-    <item label="Display Settings">
+    <separator />
+    <item label="Display settings">
       <action name="Execute" command="/usr/bin/unicore-center --tab settings:display" />
+    </item>
+    <item label="Personalize">
+      <action name="Execute" command="/usr/bin/unicore-center --themes" />
     </item>
     <separator />
     <item label="This PC (Files)">
       <action name="Execute" command="pcmanfm /home/unicore" />
-    </item>
-    <item label="Open Terminal">
-      <action name="Execute" command="foot" />
     </item>
     <menu id="system-menu" label="System &amp; Settings">
       <item label="UniCore OS Update">

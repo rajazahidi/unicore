@@ -489,7 +489,7 @@ apply_configs() {
     USER_HOME="${HOME:-/home/unicore}"
     CFG_ROOT="${XDG_CONFIG_HOME:-${USER_HOME}/.config}"
     export XDG_CONFIG_HOME="${CFG_ROOT}"
-    mkdir -p "${CFG_ROOT}/gtk-3.0" "${CFG_ROOT}/waybar" "${CFG_ROOT}/fuzzel" "${CFG_ROOT}/labwc" "${CFG_ROOT}/libfm" "${CFG_ROOT}/foot" "${CFG_ROOT}/mako"
+    mkdir -p "${CFG_ROOT}/gtk-3.0" "${CFG_ROOT}/waybar" "${CFG_ROOT}/fuzzel" "${CFG_ROOT}/labwc" "${CFG_ROOT}/libfm" "${CFG_ROOT}/pcmanfm/default" "${CFG_ROOT}/foot" "${CFG_ROOT}/mako"
 
     if [ "${UNICORE_THEME}" = "light" ]; then
         GTK_THEME="Adwaita"
@@ -577,6 +577,33 @@ thumbnail_max=8192
 [ui]
 icon_theme=${ICON_THEME}
 show_thumbnail=1
+EOF
+
+    cat <<'EOF' > "${CFG_ROOT}/pcmanfm/default/pcmanfm.conf"
+[config]
+bm_open_method=0
+
+[desktop]
+wallpaper_mode=stretch
+
+[ui]
+always_show_tabs=0
+max_tab_chars=32
+win_width=1020
+win_height=640
+splitter_pos=210
+media_in_new_tab=0
+desktop_folder_new_win=0
+change_tab_on_drop=1
+close_on_unmount=1
+focus_previous=0
+side_pane_mode=places
+view_mode=icon
+show_hidden=0
+sort=asc;name;
+toolbar=newtab;navigation;home;
+show_statusbar=1
+pathbar_mode_buttons=0
 EOF
 
     WAYBAR_SRC="/usr/share/unicore/themes/waybar-${UNICORE_THEME_PRESET}.css"

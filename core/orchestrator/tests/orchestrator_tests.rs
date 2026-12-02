@@ -1255,7 +1255,7 @@ fn catalog_parse_filter_sha256_and_offline_install() {
 
     let catalog = parse_catalog_json(EMBEDDED_CATALOG_JSON).unwrap();
     assert_eq!(catalog.version, 2);
-    assert_eq!(catalog.apps.len(), 33);
+    assert_eq!(catalog.apps.len(), 34);
     for app in &catalog.apps {
         if !app.download_url.is_empty() {
             assert!(app.download_url.starts_with("https://"), "{}", app.id);
@@ -1273,9 +1273,10 @@ fn catalog_parse_filter_sha256_and_offline_install() {
     assert_eq!(office.len(), 3);
     assert!(office.iter().any(|a| a.id == "libreoffice-native" && a.is_flatpak()));
     let gaming_x64 = filter_catalog_apps_for_arch(&catalog.apps, "gaming", "", "x86_64");
-    assert_eq!(gaming_x64.len(), 4);
+    assert_eq!(gaming_x64.len(), 5);
     assert!(gaming_x64.iter().any(|a| a.id == "steam" && a.is_flatpak()));
-    assert!(!gaming_x64.iter().any(|a| a.id == "bottles" || a.id == "lutris"));
+    assert!(gaming_x64.iter().any(|a| a.id == "lutris" && a.is_flatpak()));
+    assert!(!gaming_x64.iter().any(|a| a.id == "bottles"));
     let gaming_arm = filter_catalog_apps_for_arch(&catalog.apps, "gaming", "", "aarch64");
     assert_eq!(gaming_arm.len(), 2);
     assert!(validate_flatpak_id("com.valvesoftware.Steam").is_ok());
@@ -1300,7 +1301,7 @@ fn catalog_parse_filter_sha256_and_offline_install() {
 
     let list_out = run_cli(&["store".to_string(), "list".to_string()]).unwrap();
     let list_json = parse_json(&list_out).unwrap();
-    assert_eq!(list_json.as_object().unwrap().get("apps").and_then(JsonValue::as_array).unwrap().len(), 33);
+    assert_eq!(list_json.as_object().unwrap().get("apps").and_then(JsonValue::as_array).unwrap().len(), 34);
 
     let dry_out = run_cli(&[
         "store".to_string(),

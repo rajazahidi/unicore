@@ -15,6 +15,7 @@ DEFAULT_VKD3D_URL="https://github.com/HansKristian-Work/vkd3d-proton/releases/do
 DEFAULT_OTVDM_URL="https://github.com/otya128/winevdm/releases/download/v0.9.0/otvdm-v0.9.0.zip"
 DEFAULT_CNCDDRAW_URL="https://github.com/FunkyFr3sh/cnc-ddraw/releases/download/v7.1.0.0/cnc-ddraw.zip"
 DEFAULT_RUNTIME_VERBS="d3dx9 d3dcompiler_43 d3dcompiler_47 vcrun6 vcrun2005 vcrun2008 vcrun2010 vcrun2015 directplay dsound corefonts"
+DEFAULT_DOTNET_VERBS="dotnet20 dotnet35 dotnet40 dotnet48"
 
 usage() {
     cat <<'EOF'
@@ -240,15 +241,19 @@ install_runtimes() {
         echo "Error: winetricks is not installed." >&2
         exit 127
     }
-    command -v wine >/dev/null 2>&1 || {
+    WINE_BIN="wine"
+    if [ -x /usr/share/unicore/x86_64-win32/run-wine-x86_64.sh ]; then
+        WINE_BIN="/usr/share/unicore/x86_64-win32/run-wine-x86_64.sh"
+        export WINE="${WINE_BIN}"
+    elif ! command -v wine >/dev/null 2>&1; then
         echo "Error: wine is not installed." >&2
         exit 127
-    }
+    fi
 
     mkdir -p "${prefix}"
     echo "==> Initializing Wine prefix at ${prefix}"
-    WINEPREFIX="${prefix}" WINEDEBUG=-all wineboot --init >/dev/null 2>&1 || true
-    echo "==> Installing classic DirectX 9 / VC++ runtimes: ${verbs}"
+    WINEPREFIX="${prefix}" WINEDEBUG=-all "${WINE_BIN}" wineboot --init >/dev/null 2>&1 || true
+    echo "==> Installing classic DirectX / .NET / VC++ runtimes: ${verbs}"
     # shellcheck disable=SC2086
     WINEPREFIX="${prefix}" WINEDEBUG=-all winetricks -q ${verbs}
     echo "==> Classic game runtimes installed cleanly for ${prefix}"
@@ -272,6 +277,10 @@ case "${cmd}" in
     install-runtimes)
         shift
         install_runtimes "$@"
+        ;;
+    install-dotnet)
+        shift
+        install_runtimes --verbs "${DEFAULT_DOTNET_VERBS}" "$@"
         ;;
     *)
         echo "Unknown subcommand: ${cmd}" >&2

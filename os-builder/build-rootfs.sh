@@ -306,7 +306,7 @@ BASE_PKGS=(
     bash
 )
 
-if [[ "${ARCH}" == "x86_64" || "${ARCH}" == "x86" ]]; then
+if [[ ( "${ARCH}" == "x86_64" || "${ARCH}" == "x86" ) && -z "${X86_64_WIN32_RUNTIME_OVERRIDE:-}" ]]; then
     BASE_PKGS+=(wine)
 fi
 
@@ -502,6 +502,18 @@ GRUB_EARLY_EOF
     fi
 fi
 
+if [[ -n "${X86_64_WIN32_RUNTIME_OVERRIDE:-}" && -f "${X86_64_WIN32_RUNTIME_OVERRIDE}" ]]; then
+    echo "==> Embedding isolated x86_64 glibc + Kron4ek Wine WoW64 runtime into /usr/share/unicore/x86_64-win32"
+    rm -rf "${ROOTFS_DIR}/usr/share/unicore/x86_64-win32"
+    mkdir -p "${ROOTFS_DIR}/usr/share/unicore/x86_64-win32" "${ROOTFS_DIR}/usr/bin"
+    tar --zstd -xf "${X86_64_WIN32_RUNTIME_OVERRIDE}" -C "${ROOTFS_DIR}/usr/share/unicore/x86_64-win32"
+    if [[ -f "${ROOTFS_DIR}/usr/share/unicore/x86_64-win32/run-wine-x86_64.sh" ]]; then
+        chmod 0755 "${ROOTFS_DIR}/usr/share/unicore/x86_64-win32/run-wine-x86_64.sh"
+        ln -snf /usr/share/unicore/x86_64-win32/run-wine-x86_64.sh "${ROOTFS_DIR}/usr/bin/wine"
+        ln -snf /usr/share/unicore/x86_64-win32/run-wine-x86_64.sh "${ROOTFS_DIR}/usr/bin/wineserver"
+    fi
+fi
+
 if [[ -n "${ARM64_WIN32_RUNTIME_OVERRIDE:-}" && -f "${ARM64_WIN32_RUNTIME_OVERRIDE}" ]]; then
     echo "==> Embedding isolated ARM64 Box64 + Wine x64 runtime into /usr/share/unicore/arm64-win32"
     rm -rf "${ROOTFS_DIR}/usr/share/unicore/arm64-win32"
@@ -669,6 +681,24 @@ fi
 
 if [[ -n "${WINETRICKS_SCRIPT_OVERRIDE:-}" && -f "${WINETRICKS_SCRIPT_OVERRIDE}" ]]; then
     install -m 0755 "${WINETRICKS_SCRIPT_OVERRIDE}" "${ROOTFS_DIR}/usr/bin/winetricks"
+fi
+
+if [[ -n "${WINE_MONO_MSI_OVERRIDE:-}" && -f "${WINE_MONO_MSI_OVERRIDE}" ]]; then
+    echo "==> Pre-bundling Wine Mono (.NET Framework 1.1-4.8 compatibility) into rootfs"
+    mono_name="$(basename "${WINE_MONO_MSI_OVERRIDE}")"
+    mkdir -p "${ROOTFS_DIR}/usr/share/wine/mono"
+    cp -f "${WINE_MONO_MSI_OVERRIDE}" "${ROOTFS_DIR}/usr/share/wine/mono/${mono_name}"
+    if [[ -d "${ROOTFS_DIR}/usr/share/unicore/x86_64-win32/opt/wine/share/wine" ]]; then
+        mkdir -p "${ROOTFS_DIR}/usr/share/unicore/x86_64-win32/opt/wine/share/wine/mono"
+        cp -f "${WINE_MONO_MSI_OVERRIDE}" "${ROOTFS_DIR}/usr/share/unicore/x86_64-win32/opt/wine/share/wine/mono/${mono_name}"
+    fi
+fi
+
+if [[ -n "${DIRECTX_REDIST_OVERRIDE:-}" && -f "${DIRECTX_REDIST_OVERRIDE}" ]]; then
+    echo "==> Pre-bundling DirectX End-User Runtimes (d3dx9/10/11, d3dcompiler, xinput, xaudio2) into /usr/share/unicore/directx"
+    rm -rf "${ROOTFS_DIR}/usr/share/unicore/directx"
+    mkdir -p "${ROOTFS_DIR}/usr/share/unicore/directx"
+    tar -xzf "${DIRECTX_REDIST_OVERRIDE}" -C "${ROOTFS_DIR}/usr/share/unicore/directx"
 fi
 
 if [[ -n "${CDEMU_PREBUILT_TARBALL_OVERRIDE:-}" && -f "${CDEMU_PREBUILT_TARBALL_OVERRIDE}" ]]; then
@@ -853,9 +883,15 @@ if [[ -d "${ROOTFS_DIR}/lib/modules/${KVER}" ]]; then
         cd "${ROOTFS_DIR}"
         find "lib/modules/${KVER}" -type f \( \
             -path "*/kernel/drivers/block/*" -o \
+            -path "*/kernel/drivers/gpu/drm/drm*.ko*" -o \
+            -path "*/kernel/drivers/gpu/drm/client/*" -o \
             -path "*/kernel/drivers/gpu/drm/tiny/simpledrm*" -o \
             -path "*/kernel/drivers/video/fbdev/core/*" -o \
+            -path "*/kernel/drivers/video/fbdev/simplefb*" -o \
+            -path "*/kernel/drivers/video/fbdev/vesafb*" -o \
+            -path "*/kernel/drivers/video/fbdev/efifb*" -o \
             -path "*/kernel/drivers/video/console/*" -o \
+            -path "*/kernel/drivers/firmware/sysfb*" -o \
             -path "*/kernel/drivers/virtio/*" -o \
             -path "*/kernel/drivers/ata/*" -o \
             -path "*/kernel/drivers/scsi/*" -o \
@@ -1059,8 +1095,14 @@ if command -v xorriso >/dev/null 2>&1 && { command -v grub-mkrescue >/dev/null 2
     fi
     cat <<EOF > "${ISO_DIR}/boot/grub/grub.cfg"
 insmod all_video
+insmod gfxterm
 set gfxmode=auto
-set gfxpayload=keep
+if loadfont /boot/grub/fonts/unicode.pf2; then
+    terminal_output gfxterm
+    set gfxpayload=keep
+else
+    set gfxpayload=1024x768x32,1280x720x32,800x600x32,keep
+fi
 set timeout=3
 set default=0
 

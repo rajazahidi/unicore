@@ -41,14 +41,27 @@ VK_BACKEND="${UNILOAD_VK_BACKEND:-dxvk+vkd3d}"
 ALLOW_GPU="${UNILOAD_ALLOW_GPU:-1}"
 RETRO_PRESET="${UNICORE_RETRO_PRESET:-auto}"
 FPS_CAP_60="${UNICORE_FPS_CAP_60:-0}"
-SINGLE_CORE="${UNICORE_SINGLE_CORE:-0}"
+SINGLE_CORE="${UNICORE_SINGLE_CORE:-}"
+if [ -z "${SINGLE_CORE}" ]; then
+    if [ "${ERA}" = "win98" ] || [ "${UNILOAD_WIN16_MODE:-0}" = "1" ]; then
+        SINGLE_CORE="1"
+    else
+        SINGLE_CORE="0"
+    fi
+fi
 CD_ISO="${UNICORE_CD_ISO:-}"
 
+if [ -z "${UNILOAD_HW_WIN32_MODE:-}" ] && [ -r /run/unicore/hw.env ]; then
+    # shellcheck disable=SC1091
+    . /run/unicore/hw.env
+fi
+HW_WIN32_MODE="${UNILOAD_HW_WIN32_MODE:-}"
+
 if [ "${RETRO_PRESET}" = "classic_2d" ]; then
-    VK_BACKEND="ddraw-compat+wined3d"
+    [ "${HW_WIN32_MODE}" = "gdi-legacy" ] || VK_BACKEND="ddraw-compat+wined3d"
     [ "${ERA}" = "win10" ] && ERA="win98"
 elif [ "${RETRO_PRESET}" = "classic_3d" ]; then
-    VK_BACKEND="dxvk-d3d8-d3d9"
+    [ "${HW_WIN32_MODE}" = "gdi-legacy" ] || VK_BACKEND="dxvk-d3d8-d3d9"
     [ "${ERA}" = "win10" ] && ERA="winxp"
 fi
 
@@ -68,9 +81,17 @@ if [ "${ALLOW_GPU}" = "1" ]; then
     esac
 fi
 
-if [ "${ALLOW_GPU}" = "0" ] || [ "${VK_BACKEND}" = "software" ]; then
+if [ "${ALLOW_GPU}" = "0" ] || [ "${VK_BACKEND}" = "software" ] || [ "${VK_BACKEND}" = "gdi-legacy" ] || [ "${HW_WIN32_MODE}" = "gdi-legacy" ]; then
     export LIBGL_ALWAYS_SOFTWARE=1
     export GALLIUM_DRIVER=llvmpipe
+    export MESA_LOADER_DRIVER_OVERRIDE=llvmpipe
+    export UNILOAD_VK_BACKEND="gdi-legacy"
+    VK_BACKEND="gdi-legacy"
+    if [ -f /usr/share/vulkan/icd.d/lvp_icd.x86_64.json ]; then
+        export VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.x86_64.json
+    elif [ -f /usr/share/vulkan/icd.d/lvp_icd.aarch64.json ]; then
+        export VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.aarch64.json
+    fi
 fi
 
 mkdir -p "${WINEPREFIX}/drive_c/users"
@@ -87,9 +108,12 @@ elif [ -L "${DOCS_LINK}" ]; then
 fi
 
 HOST_ARCH="$(uname -m 2>/dev/null || echo x86_64)"
+X86_64_WINE_WRAPPER="/usr/share/unicore/x86_64-win32/run-wine-x86_64.sh"
 ARM64_WINE_WRAPPER="/usr/share/unicore/arm64-win32/run-wine-box64.sh"
 WINE_CMD="wine"
-if [ "${HOST_ARCH}" = "aarch64" ] || [ "${HOST_ARCH}" = "arm64" ]; then
+if [ "${HOST_ARCH}" = "x86_64" ] && [ -x "${X86_64_WINE_WRAPPER}" ]; then
+    WINE_CMD="${X86_64_WINE_WRAPPER}"
+elif [ "${HOST_ARCH}" = "aarch64" ] || [ "${HOST_ARCH}" = "arm64" ]; then
     if [ -x "${ARM64_WINE_WRAPPER}" ]; then
         WINE_CMD="${ARM64_WINE_WRAPPER}"
     fi
@@ -219,8 +243,10 @@ provision_dxvk_vkd3d() {
 }
 
 provision_cnc_ddraw() {
-    [ "${ALLOW_GPU}" = "1" ] || return 0
-    [ "${VK_BACKEND}" = "ddraw-compat+wined3d" ] || return 0
+    case "${VK_BACKEND}:${ERA}" in
+        ddraw-compat+wined3d:*|*:win98) ;;
+        *) return 0 ;;
+    esac
 
     ddraw_root=""
     for cand in /data/uniload/cnc-ddraw /usr/share/cnc-ddraw; do
@@ -240,6 +266,10 @@ provision_cnc_ddraw() {
     # Generate crisp 4:3 aspect-preserving modern ddraw.ini (prevents Wayland mode corruption & rainbow palette bugs)
     maxfps_val="0"
     [ "${FPS_CAP_60}" = "1" ] && maxfps_val="60"
+    ddraw_renderer="auto"
+    if [ "${HW_WIN32_MODE:-}" = "gdi-legacy" ] || [ "${VK_BACKEND:-}" = "gdi-legacy" ]; then
+        ddraw_renderer="gdi"
+    fi
     for ddir in "${syswow}" "${sys32}"; do
         cat <<EOF > "${ddir}/ddraw.ini"
 [ddraw]
@@ -248,7 +278,7 @@ windowed=false
 maintas=true
 adjmouse=true
 vhack=true
-renderer=auto
+renderer=${ddraw_renderer}
 maxfps=${maxfps_val}
 border=true
 boxing=false
@@ -258,17 +288,46 @@ EOF
     export WINEDLLOVERRIDES="${WINEDLLOVERRIDES};ddraw=n,b"
 }
 
+provision_directx_redist() {
+    dx_marker="${WINEPREFIX}/.unicore_dx_ok"
+    [ -f "${dx_marker}" ] && return 0
+    dx_src="/usr/share/unicore/directx"
+    [ -d "${dx_src}" ] || return 0
+    sys32="${WINEPREFIX}/drive_c/windows/system32"
+    syswow="${WINEPREFIX}/drive_c/windows/syswow64"
+    mkdir -p "${sys32}" "${syswow}"
+    if [ -d "${dx_src}/x86" ]; then
+        cp -n "${dx_src}/x86/"*.dll "${syswow}/" 2>/dev/null || cp -f "${dx_src}/x86/"*.dll "${syswow}/" 2>/dev/null || true
+    fi
+    if [ -d "${dx_src}/x64" ]; then
+        cp -n "${dx_src}/x64/"*.dll "${sys32}/" 2>/dev/null || cp -f "${dx_src}/x64/"*.dll "${sys32}/" 2>/dev/null || true
+    fi
+    export WINEDLLOVERRIDES="${WINEDLLOVERRIDES};d3dx9_43=n,b;d3dx9_42=n,b;d3dcompiler_43=n,b;d3dcompiler_47=n,b;xinput1_3=n,b;xaudio2_7=n,b"
+    touch "${dx_marker}" 2>/dev/null || true
+}
+
+provision_directx_redist
 provision_dxvk_vkd3d
 provision_cnc_ddraw
 
-# Auto-mount per-app Game CD (.iso) as Wine Drive D:\ so classic Win98/XP CD-checks pass
+# Auto-mount per-app Game CD (.iso) or active CDEmu optical mount as Wine Drive D:\ so classic Win98/XP CD-checks pass
 if [ -n "${CD_ISO}" ] && [ -r "${CD_ISO}" ] && [ -x /usr/libexec/unicore-retro-media ]; then
     /usr/libexec/unicore-retro-media mount-prefix "${CD_ISO}" "${WINEPREFIX}" >/dev/null 2>&1 || true
+    "${WINE_CMD}" reg add "HKLM\\Software\\Wine\\Drives" /v "d:" /t REG_SZ /d "cdrom" /f >/dev/null 2>&1 || true
+elif [ -d /media/unicore/cd0 ] && [ -n "$(ls -A /media/unicore/cd0 2>/dev/null || true)" ]; then
+    mkdir -p "${WINEPREFIX}/dosdevices"
+    ln -snf /media/unicore/cd0 "${WINEPREFIX}/dosdevices/d:"
     "${WINE_CMD}" reg add "HKLM\\Software\\Wine\\Drives" /v "d:" /t REG_SZ /d "cdrom" /f >/dev/null 2>&1 || true
 fi
 
 if [ -n "${UNILOAD_APP_WORKDIR:-}" ] && [ -d "${UNILOAD_APP_WORKDIR}" ]; then
     cd "${UNILOAD_APP_WORKDIR}" || true
+elif [ -f "${1:-}" ]; then
+    cd "$(dirname "$1")" || true
+fi
+
+if [ "${ERA}" = "win98" ] || [ "${UNILOAD_WIN16_MODE:-0}" = "1" ]; then
+    unset WINEFSYNC
 fi
 
 # Optional Single-Core CPU Affinity (fixes classic Win98/XP multi-core stutter/freezes)

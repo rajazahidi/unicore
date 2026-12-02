@@ -10,9 +10,20 @@ if [ "$#" -lt 1 ]; then
     exit 1
 fi
 
-if [ "${UNILOAD_ALLOW_GPU:-1}" = "0" ] || [ "${UNILOAD_VK_BACKEND:-}" = "software" ]; then
+if [ -z "${UNILOAD_HW_WIN32_MODE:-}" ] && [ -r /run/unicore/hw.env ]; then
+    # shellcheck disable=SC1091
+    . /run/unicore/hw.env
+fi
+
+if [ "${UNILOAD_ALLOW_GPU:-1}" = "0" ] || [ "${UNILOAD_VK_BACKEND:-}" = "software" ] || [ "${UNILOAD_VK_BACKEND:-}" = "gdi-legacy" ] || [ "${UNILOAD_HW_WIN32_MODE:-}" = "gdi-legacy" ]; then
     export LIBGL_ALWAYS_SOFTWARE=1
     export GALLIUM_DRIVER=llvmpipe
+    export MESA_LOADER_DRIVER_OVERRIDE=llvmpipe
+    if [ -f /usr/share/vulkan/icd.d/lvp_icd.x86_64.json ]; then
+        export VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.x86_64.json
+    elif [ -f /usr/share/vulkan/icd.d/lvp_icd.aarch64.json ]; then
+        export VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.aarch64.json
+    fi
 fi
 
 if [ "${UNILOAD_ALLOW_MIC:-1}" = "0" ]; then
@@ -88,6 +99,16 @@ if command -v bwrap >/dev/null 2>&1 && bwrap --ro-bind / / -- true >/dev/null 2>
             --bind-try "${XDG_RUNTIME_DIR}/pulse" "${XDG_RUNTIME_DIR}/pulse"
     fi
 
+    if [ -d /media/unicore ]; then
+        set -- "$@" --ro-bind-try /media/unicore /media/unicore
+    fi
+    if [ -d /data/uniload/otvdm ]; then
+        set -- "$@" --ro-bind-try /data/uniload/otvdm /data/uniload/otvdm
+    fi
+    if [ -d /data/uniload/shader_cache ]; then
+        set -- "$@" --bind-try /data/uniload/shader_cache /data/uniload/shader_cache
+    fi
+
     if [ -d /tmp/.X11-unix ]; then
         set -- "$@" --bind-try /tmp/.X11-unix /tmp/.X11-unix
     fi
@@ -97,7 +118,9 @@ if command -v bwrap >/dev/null 2>&1 && bwrap --ro-bind / / -- true >/dev/null 2>
     fi
 
     if [ "${UNILOAD_ALLOW_GPU:-1}" != "0" ]; then
-        set -- "$@" --dev-bind-try /dev/dri /dev/dri
+        if [ "${UNILOAD_VK_BACKEND:-}" != "software" ] && [ "${UNILOAD_VK_BACKEND:-}" != "gdi-legacy" ] && [ "${UNILOAD_HW_WIN32_MODE:-}" != "gdi-legacy" ]; then
+            set -- "$@" --dev-bind-try /dev/dri /dev/dri
+        fi
         set -- "$@" --dev-bind-try /dev/input /dev/input
         for hdev in /dev/hidraw*; do
             if [ -e "${hdev}" ]; then

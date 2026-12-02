@@ -938,7 +938,13 @@ fn build_subsystem_invocation(
             if let Some(layer) = translation {
                 env.insert("UNILOAD_CPU_TRANSLATOR".to_string(), layer.to_string());
             }
-            if let Some(workdir) = store_app_workdir(&app.source_path) {
+            let workdir = store_app_workdir(&app.source_path).or_else(|| {
+                Path::new(&app.source_path)
+                    .parent()
+                    .filter(|p| is_safe_app_workdir(p))
+                    .map(|p| p.to_path_buf())
+            });
+            if let Some(workdir) = workdir {
                 env.insert(
                     "UNILOAD_APP_WORKDIR".to_string(),
                     workdir.display().to_string(),

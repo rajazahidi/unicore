@@ -17,9 +17,16 @@ case "${cmd}" in
             pid="$(cat "${PID_FILE}" 2>/dev/null || true)"
             [ -n "${pid}" ] && kill -0 "${pid}" 2>/dev/null && exit 0
         fi
-        modprobe -q simpledrm 2>/dev/null || true
+        for fbmod in fbcon simpledrm simplefb vesafb efifb; do
+            modprobe -q "${fbmod}" 2>/dev/null || true
+        done
+        fb_wait=0
+        while [ ! -c /dev/fb0 ] && [ "${fb_wait}" -lt 10 ]; do
+            sleep 0.1
+            fb_wait=$((fb_wait + 1))
+        done
         [ -c /dev/fb0 ] || exit 0
-        "${SPLASH_BIN}" --daemon --pidfile "${PID_FILE}" --timeout 45 >/dev/null 2>&1 || true
+        "${SPLASH_BIN}" --daemon --pidfile "${PID_FILE}" --max-secs 45 >/dev/null 2>&1 || true
         ;;
     stop)
         if [ -f "${PID_FILE}" ]; then

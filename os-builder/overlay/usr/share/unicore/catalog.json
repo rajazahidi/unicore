@@ -278,6 +278,26 @@
                      "summary_ms":  "Emulator konsol klasik serba boleh (NES, SNES, PS1, GBA, N64, Sega) dengan pemetaan gamepad automatik."
                  },
                  {
+                     "id":  "lutris",
+                     "name":  "Lutris Game Manager",
+                     "version":  "Flathub",
+                     "size_label":  "Flatpak",
+                     "category":  "gaming",
+                     "platform":  "linux_flatpak",
+                     "flatpak_id":  "net.lutris.Lutris",
+                     "arches":  [
+                                    "x86_64"
+                                ],
+                     "win_era":  null,
+                     "download_url":  "",
+                     "sha256":  "",
+                     "filename":  "net.lutris.Lutris",
+                     "archive_entry":  "",
+                     "bundled_path":  "",
+                     "summary_en":  "Open gaming platform for modern & classic Windows games (GOG, Epic, EA, ISO/DVD installers).",
+                     "summary_ms":  "Platform permainan terbuka untuk game Windows moden \u0026 klasik (GOG, Epic, EA, pemasang ISO/DVD)."
+                 },
+                 {
                      "id":  "inkscape",
                      "name":  "Inkscape Vector Studio",
                      "version":  "Flathub",

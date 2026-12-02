@@ -170,9 +170,16 @@ case "${cmd}" in
         audio_model="${audio_info%%|*}"
         [ -n "${audio_model}" ] || audio_model="PipeWire / Default ALSA"
 
+        hw_win32_mode=""
+        if [ -r /run/unicore/hw.env ]; then
+            hw_win32_mode="$(sed -n 's/^UNILOAD_HW_WIN32_MODE=//p' /run/unicore/hw.env 2>/dev/null | head -n1 || true)"
+        fi
+
         vk_ready=0
         vk_dev="Software / OpenGL fallback"
-        if command -v vulkaninfo >/dev/null 2>&1; then
+        if [ "${hw_win32_mode}" = "gdi-legacy" ]; then
+            vk_dev="Software llvmpipe (legacy GPU - hardware Vulkan disabled)"
+        elif command -v vulkaninfo >/dev/null 2>&1; then
             vk_out="$(vulkaninfo --summary 2>/dev/null | awk -F= '/deviceName/{gsub(/^[[:space:]]+/, "", $2); print $2; exit}' || true)"
             if [ -n "${vk_out}" ]; then
                 vk_ready=1

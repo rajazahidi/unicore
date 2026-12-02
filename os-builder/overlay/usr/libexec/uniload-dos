@@ -27,21 +27,36 @@ SANDBOX_DIR="${UNILOAD_SANDBOX_DIR:-${HOME:-/tmp}}"
 DOS_DRIVE_C="${UNILOAD_DOS_DRIVE_C:-${SANDBOX_DIR}/drive_c}"
 DOS_CONF="${UNILOAD_DOS_CONF:-${SANDBOX_DIR}/config/dos.conf}"
 
+if [ -r /run/unicore/hw.env ]; then
+    # shellcheck disable=SC1091
+    . /run/unicore/hw.env
+fi
+
+DOS_SDL_OUTPUT="texture"
+if [ "${UNILOAD_HW_WIN32_MODE:-}" = "gdi-legacy" ] || [ "${WLR_RENDERER:-}" = "pixman" ]; then
+    DOS_SDL_OUTPUT="surface"
+    export SDL_RENDER_DRIVER=software
+    export LIBGL_ALWAYS_SOFTWARE=1
+    export GALLIUM_DRIVER=llvmpipe
+fi
+
 mkdir -p "${DOS_DRIVE_C}" "$(dirname "${DOS_CONF}")"
 
 if [ ! -f "${DOS_CONF}" ]; then
-    cat <<'EOF' > "${DOS_CONF}"
+    cat <<EOF > "${DOS_CONF}"
 [sdl]
 fullscreen = false
 windowresolution = default
-output = texture
+output = ${DOS_SDL_OUTPUT}
 
 [dosbox]
 startup_verbosity = quiet
+memsize = 32
 
 [cpu]
 core = auto
-cycles = auto
+cputype = auto
+cycles = max
 
 [mixer]
 rate = 44100
@@ -58,13 +73,33 @@ export SDL_APP_NAME="UniCore DOS"
 export SDL_VIDEO_WAYLAND_WMCLASS="unicore-dos"
 
 if [ -n "${UNILOAD_DOS_WORKDIR:-}" ] && [ -d "${UNILOAD_DOS_WORKDIR}" ]; then
-    RUN_TARGET="${TARGET_BIN}"
+    C_MOUNT="${UNILOAD_DOS_WORKDIR}"
+    EXEC_NAME="$(basename "${TARGET_BIN}")"
 else
     SAFE_NAME="$(basename "${TARGET_BIN}")"
     cp -f "${TARGET_BIN}" "${DOS_DRIVE_C}/${SAFE_NAME}"
-    RUN_TARGET="${DOS_DRIVE_C}/${SAFE_NAME}"
+    C_MOUNT="${DOS_DRIVE_C}"
+    EXEC_NAME="${SAFE_NAME}"
+fi
+
+DOS_CMD="${EXEC_NAME}"
+if [ "$#" -gt 0 ]; then
+    DOS_CMD="${EXEC_NAME} $*"
+fi
+
+if [ -d /media/unicore/cd0 ] && [ -n "$(ls -A /media/unicore/cd0 2>/dev/null || true)" ]; then
+    exec /usr/libexec/uniload-sandbox-exec "${DOS_ENGINE}" \
+        -conf "${DOS_CONF}" -noprimaryconf -nolocalconf \
+        -c "mount c \"${C_MOUNT}\"" \
+        -c "mount d /media/unicore/cd0 -t cdrom" \
+        -c "c:" \
+        -c "${DOS_CMD}" \
+        -c "exit"
 fi
 
 exec /usr/libexec/uniload-sandbox-exec "${DOS_ENGINE}" \
     -conf "${DOS_CONF}" -noprimaryconf -nolocalconf \
-    -exit "${RUN_TARGET}" "$@"
+    -c "mount c \"${C_MOUNT}\"" \
+    -c "c:" \
+    -c "${DOS_CMD}" \
+    -c "exit"

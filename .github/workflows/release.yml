@@ -159,6 +159,97 @@ jobs:
           curl -fsSL -o /tmp/win32-assets/cnc-ddraw-v7.1.0.0.zip https://github.com/FunkyFr3sh/cnc-ddraw/releases/download/v7.1.0.0/cnc-ddraw.zip
           curl -fsSL -o /tmp/win32-assets/otvdm-v0.9.0.zip https://github.com/otya128/winevdm/releases/download/v0.9.0/otvdm-v0.9.0.zip
           curl -fsSL -o /tmp/win32-assets/winetricks https://raw.githubusercontent.com/Winetricks/winetricks/master/src/winetricks
+          curl -fsSL -o /tmp/win32-assets/wine-mono-9.4.0-x86.msi https://github.com/madewokherd/wine-mono/releases/download/wine-mono-9.4.0/wine-mono-9.4.0-x86.msi
+          if curl -fsSL --retry 2 -o /tmp/win32-assets/directx_Jun2010_redist.exe "https://download.microsoft.com/download/8/4/A/84A35BF1-DAFE-4AE8-82AF-AD2AE20B6B14/directx_Jun2010_redist.exe"; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq cabextract >/dev/null 2>&1 || true
+            mkdir -p /tmp/dx-cab /tmp/dx-out/x86 /tmp/dx-out/x64
+            cabextract -q -d /tmp/dx-cab /tmp/win32-assets/directx_Jun2010_redist.exe || true
+            for cab in /tmp/dx-cab/*_x86.cab; do
+              [ -f "${cab}" ] && cabextract -q -F '*.dll' -d /tmp/dx-out/x86 "${cab}" || true
+            done
+            for cab in /tmp/dx-cab/*_x64.cab; do
+              [ -f "${cab}" ] && cabextract -q -F '*.dll' -d /tmp/dx-out/x64 "${cab}" || true
+            done
+            tar -czf /tmp/win32-assets/directx-redist.tar.gz -C /tmp/dx-out .
+            rm -rf /tmp/dx-cab /tmp/dx-out /tmp/win32-assets/directx_Jun2010_redist.exe
+          fi
+
+      - name: Build isolated x86_64 glibc + Kron4ek Wine 11.0 WoW64 runtime (x86_64)
+        if: matrix.arch == 'x86_64'
+        run: |
+          set -eu
+          mkdir -p /tmp/x86_64-rt /tmp/x86_64-stage
+          echo "==> Staging Kron4ek Wine 11.0 WoW64 + isolated x86_64 glibc runtime (ubuntu:24.04)"
+          docker run --rm \
+            -v "/tmp/x86_64-stage:/stage" \
+            -v "${PWD}/os-builder/x86_64-run-wine.sh:/tmp/run-wine-x86_64.sh:ro" \
+            -v "/tmp/x86_64-rt:/out" \
+            ubuntu:24.04 /bin/bash -c '
+              set -euo pipefail
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get update -qq
+              EXTRA_PKGS=""
+              for pair in "libasound2t64:libasound2" "libgnutls30t64:libgnutls30" "libcups2t64:libcups2"; do
+                p1="${pair%%:*}"
+                p2="${pair#*:}"
+                if apt-cache show "${p1}" >/dev/null 2>&1; then
+                  EXTRA_PKGS="${EXTRA_PKGS} ${p1}"
+                else
+                  EXTRA_PKGS="${EXTRA_PKGS} ${p2}"
+                fi
+              done
+              apt-get install -y -qq --no-install-recommends \
+                ca-certificates curl xz-utils tar zstd patchelf binutils \
+                libunwind8 libfreetype6 libfontconfig1 libx11-6 libxext6 libxrender1 \
+                libxrandr2 libxfixes3 libxcursor1 libxi6 libxcomposite1 libwayland-client0 \
+                libwayland-egl1 libwayland-cursor0 libxkbcommon0 libpulse0 libvulkan1 \
+                libegl1 libegl-mesa0 libgl1 libglx0 libglx-mesa0 libgl1-mesa-dri mesa-vulkan-drivers \
+                libkrb5-3 libdbus-1-3 libudev1 ${EXTRA_PKGS}
+
+              mkdir -p /stage/opt/wine /stage/sysroot/lib/x86_64-linux-gnu/dri /stage/sysroot/share/vulkan/icd.d
+              curl -fsSL -o /tmp/wine.tar.xz https://github.com/Kron4ek/Wine-Builds/releases/download/11.0/wine-11.0-amd64-wow64.tar.xz
+              tar -xJf /tmp/wine.tar.xz -C /stage/opt/wine --strip-components=1
+
+              cp -L /lib/x86_64-linux-gnu/ld-linux-x86-64.so.2 /stage/sysroot/lib/ld-linux-x86-64.so.2
+              cp -a /usr/lib/x86_64-linux-gnu/*.so* /stage/sysroot/lib/x86_64-linux-gnu/ 2>/dev/null || true
+              cp -a /usr/lib/x86_64-linux-gnu/pulseaudio/*.so* /stage/sysroot/lib/x86_64-linux-gnu/ 2>/dev/null || true
+              cp -a /usr/lib/x86_64-linux-gnu/dri/*.so /stage/sysroot/lib/x86_64-linux-gnu/dri/ 2>/dev/null || true
+              if [ -f /usr/share/vulkan/icd.d/lvp_icd.x86_64.json ]; then
+                sed "s|/usr/lib/x86_64-linux-gnu|/usr/share/unicore/x86_64-win32/sysroot/lib/x86_64-linux-gnu|g" \
+                  /usr/share/vulkan/icd.d/lvp_icd.x86_64.json > /stage/sysroot/share/vulkan/icd.d/lvp_icd.x86_64.json
+              fi
+
+              RT_LIB="/usr/share/unicore/x86_64-win32/sysroot/lib/x86_64-linux-gnu:/usr/share/unicore/x86_64-win32/opt/wine/lib/wine/x86_64-unix"
+              for b in /stage/opt/wine/bin/*; do
+                [ -f "${b}" ] || continue
+                if patchelf --print-interpreter "${b}" >/dev/null 2>&1; then
+                  patchelf --set-interpreter /usr/share/unicore/x86_64-win32/sysroot/lib/ld-linux-x86-64.so.2 "${b}"
+                  patchelf --force-rpath --set-rpath "${RT_LIB}" "${b}" || true
+                fi
+              done
+              for so in /stage/opt/wine/lib/wine/x86_64-unix/*.so* /stage/sysroot/lib/x86_64-linux-gnu/dri/*.so /stage/sysroot/lib/x86_64-linux-gnu/libvulkan_lvp.so; do
+                [ -f "${so}" ] || continue
+                patchelf --force-rpath --set-rpath "${RT_LIB}" "${so}" 2>/dev/null || true
+              done
+              install -m 0755 /tmp/run-wine-x86_64.sh /stage/run-wine-x86_64.sh
+              tar --zstd -cf /out/x86_64-win32-runtime.tar.zst -C /stage .
+              ls -lh /out/x86_64-win32-runtime.tar.zst
+            '
+          sudo rm -rf /tmp/x86_64-stage
+
+          echo "==> Smoke-testing isolated x86_64 glibc Wine WoW64 inside Alpine 3.22 musl (x86_64)"
+          docker run --rm \
+            -v "/tmp/x86_64-rt:/rt:ro" \
+            alpine:3.22 /bin/sh -c '
+              set -eu
+              apk add --no-cache tar zstd
+              mkdir -p /usr/share/unicore/x86_64-win32
+              tar --zstd -xf /rt/x86_64-win32-runtime.tar.zst -C /usr/share/unicore/x86_64-win32
+              /usr/share/unicore/x86_64-win32/run-wine-x86_64.sh --version
+              OUT="$(WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" WINEPREFIX=/tmp/test-pfx /usr/share/unicore/x86_64-win32/run-wine-x86_64.sh cmd /c "echo UNICORE_X86_64_WIN32_OK" 2>&1 || true)"
+              printf "%s\n" "${OUT}"
+              printf "%s\n" "${OUT}" | grep -q "UNICORE_X86_64_WIN32_OK"
+            '
 
       - name: Build isolated ARM64 Box64 + Wine x64 WoW64 glibc runtime (aarch64)
         if: matrix.arch == 'aarch64'
@@ -369,7 +460,7 @@ jobs:
         run: |
           set -eu
           TARGET_ARCH="${{ matrix.arch }}"
-          mkdir -p /tmp/unicore-keys /tmp/win32-assets /tmp/arm64-rt /tmp/retro-assets os-builder/out
+          mkdir -p /tmp/unicore-keys /tmp/win32-assets /tmp/arm64-rt /tmp/x86_64-rt /tmp/retro-assets os-builder/out
           EXTRA_ENV=""
           if [ -n "${UNICORE_RELEASE_PUB}" ]; then
             printf '%s\n' "${UNICORE_RELEASE_PUB}" | tr -d '\r' > /tmp/unicore-keys/update.pub
@@ -387,7 +478,13 @@ jobs:
             EXTRA_ENV="${EXTRA_ENV} -e MOK_KEY_OVERRIDE=/work/keys/mok.key -e MOK_CERT_OVERRIDE=/work/keys/mok.crt"
           fi
           if [ "${TARGET_ARCH}" = "x86_64" ]; then
-            EXTRA_ENV="${EXTRA_ENV} -e DXVK_ARCHIVE_OVERRIDE=/work/win32-assets/dxvk-2.4.1.tar.gz -e VKD3D_ARCHIVE_OVERRIDE=/work/win32-assets/vkd3d-proton-2.13.tar.zst -e CNCDDRAW_ARCHIVE_OVERRIDE=/work/win32-assets/cnc-ddraw-v7.1.0.0.zip -e OTVDM_ARCHIVE_OVERRIDE=/work/win32-assets/otvdm-v0.9.0.zip"
+            EXTRA_ENV="${EXTRA_ENV} -e DXVK_ARCHIVE_OVERRIDE=/work/win32-assets/dxvk-2.4.1.tar.gz -e VKD3D_ARCHIVE_OVERRIDE=/work/win32-assets/vkd3d-proton-2.13.tar.zst -e CNCDDRAW_ARCHIVE_OVERRIDE=/work/win32-assets/cnc-ddraw-v7.1.0.0.zip -e OTVDM_ARCHIVE_OVERRIDE=/work/win32-assets/otvdm-v0.9.0.zip -e WINE_MONO_MSI_OVERRIDE=/work/win32-assets/wine-mono-9.4.0-x86.msi"
+            if [ -f /tmp/win32-assets/directx-redist.tar.gz ]; then
+              EXTRA_ENV="${EXTRA_ENV} -e DIRECTX_REDIST_OVERRIDE=/work/win32-assets/directx-redist.tar.gz"
+            fi
+            if [ -f /tmp/x86_64-rt/x86_64-win32-runtime.tar.zst ]; then
+              EXTRA_ENV="${EXTRA_ENV} -e X86_64_WIN32_RUNTIME_OVERRIDE=/work/x86_64-rt/x86_64-win32-runtime.tar.zst"
+            fi
           elif [ -f /tmp/arm64-rt/arm64-win32-runtime.tar.zst ]; then
             EXTRA_ENV="${EXTRA_ENV} -e ARM64_WIN32_RUNTIME_OVERRIDE=/work/arm64-rt/arm64-win32-runtime.tar.zst"
           fi
@@ -402,6 +499,7 @@ jobs:
             -v "/tmp/unicore-shim:/work/shim:ro" \
             -v "/tmp/win32-assets:/work/win32-assets:ro" \
             -v "/tmp/arm64-rt:/work/arm64-rt:ro" \
+            -v "/tmp/x86_64-rt:/work/x86_64-rt:ro" \
             -v "/tmp/retro-assets:/work/retro-assets:ro" \
             -e "TARGET_ARCH=${TARGET_ARCH}" \
             -e "FIRMWARE_PROFILE_OVERRIDE=${{ github.event.inputs.firmware_profile || 'slim' }}" \

@@ -72,7 +72,7 @@ if [ "${UNICORE_LIGHTWEIGHT_SHELL:-0}" != "1" ]; then
         swaybg -i "${WALLPAPER_PATH}" -m fill >/dev/null 2>&1 &
     fi
     if [ "${SHOW_DESKTOP_ICONS}" = "yes" ] && [ -x /usr/libexec/unicore-desktop-icons ]; then
-        GDK_BACKEND=wayland /usr/libexec/unicore-desktop-icons >/tmp/unicore-desktop-icons.log 2>&1 &
+        XDG_DATA_DIRS="${XDG_DATA_DIRS:-/usr/local/share:/usr/share}:/data/flatpak/exports/share" GDK_BACKEND=wayland /usr/libexec/unicore-desktop-icons >/tmp/unicore-desktop-icons.log 2>&1 &
     fi
     if command -v mako >/dev/null 2>&1; then
         mako >/dev/null 2>&1 &

@@ -31,7 +31,7 @@ load_modalias() {
 }
 
 # Load framebuffer / simpledrm early so the 30 FPS animated boot logo appears immediately on BIOS & UEFI.
-for fbmod in fb_sys_fops syscopyarea sysfillrect sysimgblt drm drm_kms_helper drm_shmem_helper simpledrm fbcon; do
+for fbmod in cfbcopyarea cfbfillrect cfbimgblt fb_io_fops fb_sys_fops syscopyarea sysfillrect sysimgblt drm drm_kms_helper drm_shmem_helper drm_client_lib simpledrm simplefb vesafb efifb fbcon; do
     modprobe -q "${fbmod}" 2>/dev/null || true
 done
 
@@ -82,9 +82,14 @@ SPLASH_FIFO="/tmp/unicore-splash.fifo"
 
 start_splash() {
     [ "${NO_SPLASH}" = "0" ] || return 0
+    fb_wait=0
+    while [ ! -c /dev/fb0 ] && [ "${fb_wait}" -lt 10 ]; do
+        sleep 0.1
+        fb_wait=$((fb_wait + 1))
+    done
     [ -c /dev/fb0 ] || return 0
     if [ -x /sbin/unicore-bootsplash ]; then
-        /sbin/unicore-bootsplash --pidfile /tmp/unicore-bootsplash.pid >/dev/null 2>&1 &
+        /sbin/unicore-bootsplash --pidfile /tmp/unicore-bootsplash.pid --max-secs 45 >/dev/null 2>&1 &
         SPLASH_PID="$!"
         return 0
     fi

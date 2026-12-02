@@ -239,7 +239,7 @@ pub fn builtin_win11_pinned_apps(lang: UiLang) -> Vec<DesktopAppItem> {
     vec![
         DesktopAppItem {
             id: "unicore-browser".to_string(),
-            name: "Google Chrome".to_string(),
+            name: "Chrome".to_string(),
             comment: if ms { "Pelayar web Chrome / Chromium" } else { "Web browser (Chrome / Chromium)" }.to_string(),
             category: "internet".to_string(),
             exec_cmd: "/usr/bin/unicore-browser".to_string(),
@@ -887,8 +887,10 @@ pub fn open_user_folder(folder: &str) -> Result<(), String> {
         "documents" => format!("{home}/Documents"),
         "downloads" => format!("{home}/Downloads"),
         "pictures" => format!("{home}/Pictures"),
+        "music" => format!("{home}/Music"),
         "videos" => format!("{home}/Videos"),
         "desktop" => format!("{home}/Desktop"),
+        "computer" => "computer:///".to_string(),
         _ => home,
     };
     if cfg!(target_os = "linux") {
