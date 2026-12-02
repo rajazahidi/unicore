@@ -3,8 +3,11 @@
 set -eu
 
 RT="${UNICORE_X86_64_WIN32_DIR:-/usr/share/unicore/x86_64-win32}"
-export WINELOADER="${RT}/opt/wine/bin/wine"
-export WINESERVER="${RT}/opt/wine/bin/wineserver"
+LD="${RT}/sysroot/lib/ld-linux-x86-64.so.2"
+LIBPATH="${RT}/sysroot/lib/x86_64-linux-gnu:${RT}/opt/wine/lib/wine/x86_64-unix"
+
+export WINELOADER="${RT}/run-wine-x86_64.sh"
+export WINESERVER="${RT}/wineserver"
 export WINEDLLPATH="${RT}/opt/wine/lib/wine/x86_64-unix:${RT}/opt/wine/lib/wine/x86_64-windows:${RT}/opt/wine/lib/wine/i386-windows"
 
 if [ -d "${RT}/sysroot/lib/x86_64-linux-gnu/dri" ]; then
@@ -17,12 +20,12 @@ fi
 
 case "${0##*/}" in
     wineserver)
-        exec "${RT}/opt/wine/bin/wineserver" "$@"
+        exec "${LD}" --library-path "${LIBPATH}" "${RT}/opt/wine/bin/wineserver" "$@"
         ;;
     wineboot|winecfg)
-        exec "${RT}/opt/wine/bin/wine" "${0##*/}" "$@"
+        exec "${LD}" --library-path "${LIBPATH}" "${RT}/opt/wine/bin/wine" "${0##*/}" "$@"
         ;;
     *)
-        exec "${RT}/opt/wine/bin/wine" "$@"
+        exec "${LD}" --library-path "${LIBPATH}" "${RT}/opt/wine/bin/wine" "$@"
         ;;
 esac
